@@ -2693,28 +2693,28 @@
       catSelect.appendChild(opt);
     });
 
-    // ---- Smart Pharmacy Drug Search Helpers (multi-word, unit-aware, dosage-form synonyms, typo fallback) ----
+    // ---- Smart Pharmacy Drug Search Helpers (multi-word, word-boundary, vitamin & dosage-form aware) ----
     const DRUG_TOKEN_SYNONYMS = {
       TAB: ["TAB"], TABS: ["TAB"], TABLET: ["TAB"], TABLETS: ["TAB"],
       CAP: ["CAP"], CAPS: ["CAP"], CAPSULE: ["CAP"], CAPSULES: ["CAP"],
       SUSP: ["SUSP"], SUSPENSION: ["SUSP"],
-      SOL: ["SOLN", "SOLUTION", "SOL"], SOLN: ["SOLN", "SOLUTION", "SOL"], SOLUTION: ["SOLN", "SOLUTION"],
+      SOL: ["SOLN", "SOLUTION", "SOL"], SOLN: ["SOLN", "SOLUTION"], SOLUTION: ["SOLN", "SOLUTION"],
       CRM: ["CREAM", "CRM"], CREAM: ["CREAM", "CRM"],
       OINT: ["OINT"], OINTMENT: ["OINT"], UNG: ["OINT"],
-      PATCH: ["PATCH", "PTCH"], PATCHES: ["PATCH", "PTCH"], PTCH: ["PATCH", "PTCH"], TRANSDERMAL: ["PATCH", "PTCH", "TD"],
+      PATCH: ["PATCH", "PTCH"], PATCHES: ["PATCH", "PTCH"], PTCH: ["PATCH", "PTCH"], TRANSDERMAL: ["PATCH", "PTCH"],
       INH: ["INH", "HFA", "DISKUS", "ELLIPTA", "RESPIMAT", "FLEXHALER", "TWISTHALER", "HANDIHALER"],
       INHALER: ["INH", "HFA", "DISKUS", "ELLIPTA", "RESPIMAT", "FLEXHALER", "TWISTHALER", "HANDIHALER"],
       INHALATION: ["INH", "HFA", "NEB"],
       PUFFER: ["INH", "HFA"],
-      SYR: ["SYR", "SYRINGE", "PEN"], SYRINGE: ["SYR", "SYRINGE", "PEN"], SYRINGES: ["SYR", "SYRINGE", "PEN"],
-      INJ: ["INJ", "VIAL", "SYR", "PEN", "AMP"], INJECTION: ["INJ", "VIAL", "SYR", "PEN"], INJECTABLE: ["INJ", "VIAL", "SYR", "PEN"],
+      SYR: ["SYR", "SYRINGE"], SYRINGE: ["SYR", "SYRINGE"], SYRINGES: ["SYR", "SYRINGE"],
+      INJ: ["INJ", "VIAL", "SYR", "PEN"], INJECTION: ["INJ", "VIAL", "SYR", "PEN"], INJECTABLE: ["INJ", "VIAL", "SYR", "PEN"],
       SPRAY: ["SPRAY", "SPR"], SPRAYS: ["SPRAY", "SPR"], SPR: ["SPRAY", "SPR"],
       SUPP: ["SUPP"], SUPPOSITORY: ["SUPP"], SUPPOSITORIES: ["SUPP"],
-      DROP: ["DROP", "DRP", "EYE", "OPHTH", "OTIC", "SOLN"], DROPS: ["DROP", "DRP", "EYE", "OPHTH", "OTIC", "SOLN"], DRP: ["DROP", "DRP"],
+      DROP: ["DROP", "DRP", "OPHTH", "OTIC"], DROPS: ["DROP", "DRP", "OPHTH", "OTIC"], DRP: ["DROP", "DRP"],
       OPHTH: ["EYE", "OPHTH", "OPH"], OPHTHALMIC: ["EYE", "OPHTH", "OPH"], EYE: ["EYE", "OPHTH", "OPH"],
       OTIC: ["OTIC", "EAR"], EAR: ["OTIC", "EAR"],
       NASAL: ["NASAL", "NAS"], NOSE: ["NASAL", "NAS"],
-      TOPICAL: ["TOP", "CREAM", "CRM", "OINT", "GEL", "LOT", "PATCH", "FOAM", "SOLN"],
+      TOPICAL: ["TOP", "CREAM", "CRM", "OINT", "GEL", "LOT", "PATCH", "FOAM"],
       LOZ: ["LOZ"], LOZENGE: ["LOZ"], LOZENGES: ["LOZ"],
       PKT: ["PKT", "PACK"], PACKET: ["PKT", "PACK"], PACKETS: ["PKT", "PACK"],
       PWD: ["PWD", "POWD"], PWDR: ["PWD", "POWD"], POWDER: ["PWD", "POWD"],
@@ -2723,13 +2723,13 @@
       LOT: ["LOT"], LOTION: ["LOT"],
       SHAMP: ["SHAMP"], SHAMPOO: ["SHAMP"],
       ODT: ["ODT", "DISINT"], DISINTEGRATING: ["ODT", "DISINT"],
-      ER: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "EXT"],
-      XR: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "EXT"],
-      XL: ["XL", "ER", "XR", "24HR"],
+      ER: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "TB24", "CP24", "EXTENDED"],
+      XR: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "TB24", "CP24", "EXTENDED"],
+      XL: ["XL", "ER", "XR", "24HR", "TB24"],
       SR: ["SR", "ER", "XR", "CR", "12HR"],
       CR: ["CR", "ER", "XR", "SR"],
-      EXTENDED: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "EXT"],
-      DR: ["DR", "EC", "ENT"], DELAYED: ["DR", "EC", "ENT"], EC: ["EC", "DR", "ENT"],
+      EXTENDED: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "TB24", "CP24", "EXTENDED"],
+      DR: ["DR", "EC", "DELAYED", "ENTERIC"], DELAYED: ["DR", "EC", "DELAYED", "ENTERIC"], EC: ["EC", "DR", "DELAYED", "ENTERIC"],
       PEN: ["PEN", "KWIKPEN", "SOLOSTAR", "FLEXPEN", "FLEXTOUCH", "AUTOINJ"],
       PENS: ["PEN", "KWIKPEN", "SOLOSTAR", "FLEXPEN", "FLEXTOUCH", "AUTOINJ"],
       NEEDLE: ["NEEDLE", "NDL"], NEEDLES: ["NEEDLE", "NDL"],
@@ -2739,8 +2739,25 @@
       UNIT: ["UNIT"], UNITS: ["UNIT"],
       GRAM: ["GM", "GRAM"], GRAMS: ["GM", "GRAM"], GM: ["GM", "GRAM"],
       HCL: ["HCL"], HYDROCHLORIDE: ["HCL"],
-      SODIUM: ["SOD", "NA"], POTASSIUM: ["POT", "KCL"]
+      SODIUM: ["SODIUM", "SOD"], POTASSIUM: ["POTASSIUM", "KCL"],
+      "VITAMIN D": ["VITAMIN D", "VIT D", "CHOLECALCIFEROL", "ERGOCALCIFEROL"],
+      "VITAMIN D2": ["VITAMIN D2", "VIT D2", "ERGOCALCIFEROL"],
+      "VITAMIN D3": ["VITAMIN D3", "VIT D3", "CHOLECALCIFEROL"],
+      "VITAMIN B": ["VITAMIN B", "VIT B", "B-COMPLEX", "B COMPLEX"],
+      "VITAMIN B1": ["VITAMIN B1", "VIT B1", "THIAMINE"],
+      "VITAMIN B2": ["VITAMIN B2", "VIT B2", "RIBOFLAVIN"],
+      "VITAMIN B3": ["VITAMIN B3", "VIT B3", "NIACIN"],
+      "VITAMIN B6": ["VITAMIN B6", "VITAMIN B-6", "VIT B6", "VIT B-6", "PYRIDOXINE"],
+      "VITAMIN B12": ["VITAMIN B12", "VITAMIN B-12", "VIT B12", "VIT B-12", "B-12", "B12", "CYANOCOBALAMIN"],
+      "VITAMIN C": ["VITAMIN C", "VIT C", "ASCORBIC"],
+      "VITAMIN E": ["VITAMIN E", "VIT E", "TOCOPHEROL"],
+      "VITAMIN K": ["VITAMIN K", "VIT K", "PHYTONADIONE"],
+      "VITAMIN K1": ["VITAMIN K1", "VITAMIN K", "VIT K", "PHYTONADIONE"],
+      "VITAMIN A": ["VITAMIN A", "VIT A"]
     };
+    const EXACT_WORD_3 = new Set(["EYE", "EAR", "PEN", "HFA", "NEB", "ODT", "GEL", "CRM", "PKT", "PWD", "DRP", "NDL", "HCL", "KCL", "SOL"]);
+    const UNIT_TOKENS = new Set(["MG", "MCG", "ML", "GM", "G", "MEQ", "IU", "HR"]);
+    const VIT_CODE_RE = /^(A|B|B-?1|B-?2|B-?3|B-?5|B-?6|B-?9|B-?12|C|D|D-?2|D-?3|E|K|K-?1)$/;
 
     function parseDrugTokens(raw) {
       const cleaned = String(raw || "")
@@ -2751,10 +2768,21 @@
         .replace(/\//g, " ")
         .trim();
       if (!cleaned) return [];
+      const rawParts = cleaned.split(/\s+/).map((p) => p.replace(/^[-.]+|[-.]+$/g, "")).filter(Boolean);
+      const merged = [];
+      for (let i = 0; i < rawParts.length; i++) {
+        const cur = rawParts[i];
+        const next = rawParts[i + 1];
+        if ((cur === "VITAMIN" || cur === "VIT") && next && VIT_CODE_RE.test(next)) {
+          merged.push(`VITAMIN ${next.replace(/-/g, "")}`);
+          i++;
+          continue;
+        }
+        merged.push(cur);
+      }
       const seen = new Set();
       const out = [];
-      for (const part of cleaned.split(/\s+/)) {
-        const t = part.replace(/^[-.]+|[-.]+$/g, "");
+      for (const t of merged) {
         if (!t || seen.has(t)) continue;
         seen.add(t);
         out.push(t);
@@ -2775,9 +2803,55 @@
       return [t];
     }
 
+    function escRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function compileVariantMatcher(variantUpper) {
+      const v = String(variantUpper || "").toUpperCase();
+      const ve = escRegex(v);
+      // Compound vitamin phrase like "VITAMIN D" or "VIT D": prevent matching "VITAMIN D..." word like "VITAMIN DAILY" while allowing D2/D3/B12
+      if (/^(VITAMIN|VIT) [A-Z]\d?$/.test(v)) {
+        return new RegExp(`(?:^|[^a-z])${ve}(?![a-z])`, "i");
+      }
+      // Pure number: exact numeric token so "5" does not match "25" or "500"
+      if (/^\d+(?:\.\d+)?$/.test(v)) {
+        return new RegExp(`(?:^|[^0-9.])${ve}(?:[^0-9.]|$)`, "i");
+      }
+      // Percentage: "5%" must not match "0.5%" or "25%"
+      if (/^\d+(?:\.\d+)?\s?%$/.test(v)) {
+        return new RegExp(`(?:^|[^0-9.])${ve}`, "i");
+      }
+      // Dosage units: allow preceding digit ("500MG") but not letters
+      if (UNIT_TOKENS.has(v)) {
+        return new RegExp(`(?:^|[^a-z])${ve}(?:[^a-z]|$)`, "i");
+      }
+      // Single letter (e.g., "D", "N", "R", "B"): word-start and not followed by another letter (allows D3, B12, -D)
+      if (v.length === 1) {
+        return new RegExp(`(?:^|[^a-z0-9])${ve}(?![a-z])`, "i");
+      }
+      // 2-char token (e.g., "ER", "XR", "DR", "PM", "DM"): exact word boundary
+      if (v.length === 2) {
+        return new RegExp(`(?:^|[^a-z0-9])${ve}(?:[^a-z0-9]|$)`, "i");
+      }
+      // 3-char exact codes (e.g., "PEN", "EYE", "GEL", "ODT", "HFA"): exact word boundary (optional plural s)
+      if (v.length === 3 && EXACT_WORD_3.has(v)) {
+        return new RegExp(`(?:^|[^a-z0-9])${ve}s?(?:[^a-z0-9]|$)`, "i");
+      }
+      // 3-char prefix abbreviations (e.g., "TAB", "CAP", "LOT", "INJ", "SYR", "TOP", "NAS"): word-start boundary
+      if (v.length === 3) {
+        return new RegExp(`(?:^|[^a-z0-9])${ve}`, "i");
+      }
+      return v.toLowerCase();
+    }
+
     function compileSmartDrugQuery(raw) {
       const tokens = parseDrugTokens(raw);
-      return tokens.map((t) => expandDrugToken(t).map((v) => v.toLowerCase()));
+      return tokens.map((t) => expandDrugToken(t).map(compileVariantMatcher));
+    }
+
+    function testCompiledVariant(haystackLower, matcher) {
+      return typeof matcher === "string" ? haystackLower.includes(matcher) : matcher.test(haystackLower);
     }
 
     function matchesSmartDrugQuery(haystackLower, compiled) {
@@ -2786,7 +2860,7 @@
         const variants = compiled[i];
         let hit = false;
         for (let j = 0; j < variants.length; j++) {
-          if (haystackLower.includes(variants[j])) { hit = true; break; }
+          if (testCompiledVariant(haystackLower, variants[j])) { hit = true; break; }
         }
         if (!hit) return false;
       }
@@ -2964,48 +3038,63 @@
         </div>`;
     }
 
+    function buildNdcVariantSql(col, v, sqlEsc) {
+      const s = sqlEsc(v);
+      if (v.length === 1) {
+        return `${col} like '% ${s}%' OR ${col} like '${s} %' OR ${col} like '%-${s}%' OR ${col} like '%/${s}%'`;
+      }
+      if (v.length === 2 && !UNIT_TOKENS.has(v)) {
+        return `${col} like '% ${s}%' OR ${col} like '${s} %' OR ${col} like '%-${s}%' OR ${col} like '%/${s}%'`;
+      }
+      return `${col} like '%${s}%'`;
+    }
+
     function buildNdcTokenClause(tok, sqlEsc) {
       const variants = expandDrugToken(tok);
-      const parts = variants.map((v) => {
-        const s = sqlEsc(v);
-        return `upper(description) like '%${s}%' OR upper(generic_name) like '%${s}%'`;
-      });
+      const parts = variants.map((v) => `${buildNdcVariantSql("upper(description)", v, sqlEsc)} OR ${buildNdcVariantSql("upper(generic_name)", v, sqlEsc)}`);
       return `(${parts.join(" OR ")})`;
     }
 
     function rankNdcRows(rows, tokens, rawUpper) {
       const primary = tokens.find((t) => /[A-Z]{2,}/.test(t)) || tokens[0] || "";
+      const primaryVars = primary ? expandDrugToken(primary) : [];
+      const compiledByTok = tokens.map((tok) => ({
+        tok,
+        exact: compileVariantMatcher(tok),
+        vars: expandDrugToken(tok).map(compileVariantMatcher)
+      }));
       const scored = rows.map((r) => {
         const desc = String(r.description || "").toUpperCase();
         const gen = String(r.generic_name || "").toUpperCase();
-        const full = `${desc} ${gen}`;
+        const fullLower = `${desc} ${gen}`.toLowerCase();
         let score = 0;
-        if (primary && desc.startsWith(primary)) score += 80;
-        else if (primary && gen.startsWith(primary)) score += 50;
-        else if (primary && (desc.includes(primary) || gen.includes(primary))) score += 25;
+        if (primary && (desc.startsWith(primary) || primaryVars.some((v) => desc.startsWith(v)))) score += 80;
+        else if (primary && (gen.startsWith(primary) || primaryVars.some((v) => gen.startsWith(v)))) score += 60;
+        else if (primary && (desc.includes(primary) || primaryVars.some((v) => desc.includes(v)))) score += 35;
+        else if (primary && (gen.includes(primary) || primaryVars.some((v) => gen.includes(v)))) score += 20;
         if (rawUpper && desc.includes(rawUpper)) score += 20;
+        // Mild preference for single-ingredient generic_name (no "/" combo) when user searched a single drug
+        if (tokens.length === 1 && gen && !gen.includes("/")) score += 12;
         let matchedTokens = 0;
-        for (const tok of tokens) {
-          if (full.includes(tok)) {
+        for (const item of compiledByTok) {
+          const { tok, exact, vars } = item;
+          if (testCompiledVariant(fullLower, exact)) {
             score += 22;
             matchedTokens++;
-          } else {
-            const vars = expandDrugToken(tok);
-            if (vars.some((v) => full.includes(v))) {
-              score += 15;
-              matchedTokens++;
-            } else if (tok.length >= 4) {
-              const words = full.split(/[^A-Z0-9%]+/).filter((w) => w.length >= 3);
-              let bestDist = 99;
-              for (const w of words) {
-                if (Math.abs(w.length - tok.length) > 3) continue;
-                const d = levenshteinDist(tok, w);
-                if (d < bestDist) bestDist = d;
-              }
-              if (bestDist <= 1) { score += 24; matchedTokens++; }
-              else if (bestDist === 2 && tok.length >= 6) { score += 14; }
-              else if (full.includes(tok.slice(0, 4))) { score += 6; }
+          } else if (vars.some((m) => testCompiledVariant(fullLower, m))) {
+            score += 15;
+            matchedTokens++;
+          } else if (tok.length >= 4 && !tok.includes(" ")) {
+            const words = `${desc} ${gen}`.split(/[^A-Z0-9%]+/).filter((w) => w.length >= 3);
+            let bestDist = 99;
+            for (const w of words) {
+              if (Math.abs(w.length - tok.length) > 3) continue;
+              const d = levenshteinDist(tok, w);
+              if (d < bestDist) bestDist = d;
             }
+            if (bestDist <= 1) { score += 24; matchedTokens++; }
+            else if (bestDist === 2 && tok.length >= 6) { score += 14; }
+            else if (fullLower.includes(tok.slice(0, 4).toLowerCase())) { score += 6; }
           }
         }
         const pdp = String(r.preferred_drug_code || "").toUpperCase();
@@ -3054,18 +3143,25 @@
             status.textContent = "Enter a drug name or NDC to search.";
             return;
           }
+          const compiled = compileSmartDrugQuery(raw);
           const strictWhere = tokens.map((t) => buildNdcTokenClause(t, sqlEsc)).join(" AND ");
-          rows = await fetchNdcSocrata(strictWhere, "description,ndc", 100);
+          const rawStrict = await fetchNdcSocrata(strictWhere, "description,ndc", 150);
           if (seq !== ndcLiveSeq) return;
+          // Apply strict client-side word-boundary filter to eliminate loose SQL substring noise (e.g. "D" matching "DROPS")
+          rows = rawStrict.filter((r) => matchesSmartDrugQuery(`${r.description || ""} ${r.generic_name || ""}`.toLowerCase(), compiled));
 
           // Fallback 1: multi-word query had no exact all-word match -> query primary drug token and rank closest matches
           if (!rows.length && tokens.length >= 2) {
-            const primary = tokens.find((t) => /[A-Z]{3,}/.test(t)) || tokens[0];
-            const broad = await fetchNdcSocrata(buildNdcTokenClause(primary, sqlEsc), "description,ndc", 150);
-            if (seq !== ndcLiveSeq) return;
-            if (broad.length) {
-              rows = broad;
-              fallbackNote = `No exact match for all words — showing closest matches for “${primary.toLowerCase()}”. `;
+            const primary = tokens.find((t) => /[A-Z]{3,}/.test(t) && t !== "VITAMIN" && t !== "VIT") || tokens[0];
+            if (primary && primary !== "VITAMIN" && primary !== "VIT") {
+              const primaryComp = compileSmartDrugQuery(primary);
+              const broadRaw = await fetchNdcSocrata(buildNdcTokenClause(primary, sqlEsc), "description,ndc", 150);
+              if (seq !== ndcLiveSeq) return;
+              const broad = broadRaw.filter((r) => matchesSmartDrugQuery(`${r.description || ""} ${r.generic_name || ""}`.toLowerCase(), primaryComp));
+              if (broad.length) {
+                rows = broad;
+                fallbackNote = `No exact match for all words — showing closest matches for “${primary.toLowerCase()}”. `;
+              }
             }
           }
 
@@ -3103,7 +3199,7 @@
         const totalFetched = rows.length;
         const shown = rows.slice(0, 40);
         results.innerHTML = shown.map(renderNdcLiveCard).join("");
-        const moreLabel = totalFetched > 40 ? ` (showing top 40 of ${totalFetched}${totalFetched >= 100 ? "+" : ""} — add strength or form to narrow)` : "";
+        const moreLabel = totalFetched > 40 ? ` (showing top 40 of ${totalFetched}${totalFetched >= 150 ? "+" : ""} — add strength or form to narrow)` : "";
         status.textContent = `${fallbackNote}${shown.length} result${shown.length === 1 ? "" : "s"} for ${isNdc ? "NDC" : "drug"} “${raw}”${moreLabel}. Tap an NDC to copy.`;
         lucide.createIcons();
       } catch (err) {
