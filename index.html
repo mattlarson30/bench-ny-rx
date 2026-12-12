@@ -949,9 +949,10 @@
               <h2 id="sm-title" class="text-base font-bold text-slate-900"></h2>
               <p id="sm-subtitle" class="text-xs text-slate-500"></p>
             </div>
-            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
               <button type="button" id="sm-sub-pdl" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">PDL Formulary (<span id="sm-total-count">0</span>)</button>
               <button type="button" id="sm-sub-info" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Billing &amp; Diabetic Supplies</button>
+              <button type="button" id="sm-sub-dur" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">DUR &amp; POS Rejects</button>
             </div>
           </div>
 
@@ -989,6 +990,9 @@
 
           <!-- State Billing & Diabetic Supplies Sub-view -->
           <div id="sm-info-view" class="hidden space-y-4"></div>
+
+          <!-- State DUR & POS Rejects Sub-view -->
+          <div id="sm-dur-view" class="hidden space-y-4"></div>
         </div>
       </div>
     </section>
@@ -1554,48 +1558,73 @@
     <!-- ==================== TAB 9: PRESCRIBER & VET LOOKUP ==================== -->
     <section id="panel-prescribers" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Live NYS Medicaid / NPPES Provider Search -->
+        <!-- Live NYS Medicaid / Nationwide NPPES Provider Search -->
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold text-slate-900">Prescriber Directory (Address, Phone, NPI &amp; NYRx Status)</h2>
-              <p class="text-xs text-slate-500">Live NYSDOH Medicaid Enrolled Provider API (FFS / MCO / OPRA) + CMS NPPES NPI Registry.</p>
+              <p class="text-xs text-slate-500">Nationwide CMS NPPES NPI Registry (all 50 states) + Live NYSDOH Medicaid Enrolled Provider API.</p>
             </div>
             <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
               <button type="button" id="prov-src-ny" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">NYRx / Medicaid</button>
-              <button type="button" id="prov-src-npi" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">CMS NPI (Netlify)</button>
+              <button type="button" id="prov-src-npi" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">CMS NPI (Nationwide)</button>
             </div>
           </div>
 
           <form id="prov-search-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <div class="sm:col-span-6 relative">
+            <div class="sm:col-span-5 relative">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input id="prov-query" type="text" placeholder="Last name, facility, or 10-digit NPI..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
             </div>
             <div class="sm:col-span-3">
-              <input id="prov-loc" type="text" placeholder="NY City or ZIP (opt.)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+              <input id="prov-loc" type="text" placeholder="City or ZIP (opt.)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
             </div>
-            <div class="sm:col-span-3">
-              <button type="submit" class="w-full px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl transition">Search</button>
+            <div class="sm:col-span-2">
+              <select id="prov-state" aria-label="State filter for NPPES search" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-600">
+                <option value="">All States</option>
+                <optgroup label="Medicaid States">
+                  <option value="NY" selected>NY</option>
+                  <option value="IL">IL</option>
+                  <option value="OH">OH</option>
+                  <option value="PA">PA</option>
+                  <option value="CO">CO</option>
+                </optgroup>
+                <optgroup label="All US States &amp; DC">
+                  <option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option><option value="CA">CA</option>
+                  <option value="CT">CT</option><option value="DE">DE</option><option value="DC">DC</option><option value="FL">FL</option><option value="GA">GA</option>
+                  <option value="HI">HI</option><option value="ID">ID</option><option value="IN">IN</option><option value="IA">IA</option><option value="KS">KS</option>
+                  <option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option><option value="MD">MD</option><option value="MA">MA</option>
+                  <option value="MI">MI</option><option value="MN">MN</option><option value="MS">MS</option><option value="MO">MO</option><option value="MT">MT</option>
+                  <option value="NE">NE</option><option value="NV">NV</option><option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option>
+                  <option value="NC">NC</option><option value="ND">ND</option><option value="OK">OK</option><option value="OR">OR</option><option value="RI">RI</option>
+                  <option value="SC">SC</option><option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option><option value="UT">UT</option>
+                  <option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option><option value="WV">WV</option><option value="WI">WI</option>
+                  <option value="WY">WY</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full px-3 py-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl transition">Search</button>
             </div>
           </form>
 
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <span class="text-slate-500">Quick tests:</span>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-q="" data-loc="14221">ZIP 14221 (Williamsville)</button>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-q="SMITH" data-loc="BUFFALO">Smith • Buffalo</button>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-q="PATEL" data-loc="10016">Patel • NYC 10016</button>
+            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="ny" data-state="NY" data-q="" data-loc="14221">ZIP 14221 (NYRx)</button>
+            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="ny" data-state="NY" data-q="SMITH" data-loc="BUFFALO">Smith • Buffalo</button>
+            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="npi" data-state="IL" data-q="SMITH" data-loc="CHICAGO">Smith • Chicago, IL (NPI)</button>
+            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="npi" data-state="CO" data-q="PATEL" data-loc="DENVER">Patel • Denver, CO (NPI)</button>
           </div>
 
           <div id="prov-status" class="hidden text-xs p-3 rounded-xl border"></div>
           <div id="prov-results" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
             <div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
-              Enter a prescriber last name, 10-digit NPI, or NY city/ZIP above to pull live <strong>service address, phone number, NPI, and NYRx enrollment status</strong> (FFS / MCO / OPRA).
+              Enter a prescriber last name, 10-digit NPI, or city/ZIP above to pull live <strong>service address, phone/fax, NPI, and NYRx enrollment status</strong>. Choose any state (or <strong>All States</strong>) to search nationwide via CMS NPPES.
             </div>
           </div>
         </div>
 
-        <!-- Right Column: DEA Checksum Validator + NY Vet / License Portals -->
+        <!-- Right Column: DEA Checksum Validator + Multi-State Vet / License Portals -->
         <div class="lg:col-span-4 space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
             <div>
@@ -1612,11 +1641,27 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
-            <h3 class="text-sm font-bold text-slate-900">Official NY Vet &amp; License Portals</h3>
-            <p class="text-xs text-slate-500">Veterinarians do not have NPIs — verify NY vet &amp; human state licenses directly via NYSED:</p>
+            <h3 class="text-sm font-bold text-slate-900">Official Vet &amp; License Portals</h3>
+            <p class="text-xs text-slate-500">Veterinarians do not have NPIs — verify state vet &amp; human prescriber licenses directly:</p>
             <div class="space-y-2 text-xs">
               <a href="https://www.op.nysed.gov/verification-search" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-semibold transition">
-                <span>NYSED Vet &amp; Prescriber License Search</span>
+                <span>NY • NYSED Vet &amp; License Search</span>
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
+              </a>
+              <a href="https://idfpr.illinois.gov/checklicense.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-semibold transition">
+                <span>IL • IDFPR License Lookup</span>
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
+              </a>
+              <a href="https://elicense.ohio.gov/OH_verifylicense" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-semibold transition">
+                <span>OH • eLicense Verification</span>
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
+              </a>
+              <a href="https://www.pals.pa.gov/#!/page/search" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-semibold transition">
+                <span>PA • PALS License Search</span>
+                <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
+              </a>
+              <a href="https://apps.colorado.gov/dora/licensing/Lookup/LicenseLookup.aspx" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-semibold transition">
+                <span>CO • DORA License Lookup</span>
                 <i data-lucide="external-link" class="w-4 h-4 shrink-0"></i>
               </a>
               <a href="https://npiregistry.cms.hhs.gov/search" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-950 font-semibold transition">
@@ -2924,12 +2969,10 @@
       link.href = meta.pdlUrl;
       link.innerHTML = `${esc(meta.pdlLabel)} <i data-lucide="external-link" class="w-3 h-3"></i>`;
       renderSmQuickCards(meta);
+      renderSmDur(stCode);
 
       // Default to PDL sub-tab immediately
-      document.getElementById("sm-pdl-view").classList.remove("hidden");
-      document.getElementById("sm-info-view").classList.add("hidden");
-      document.getElementById("sm-sub-pdl").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm";
-      document.getElementById("sm-sub-info").className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+      setSmSub("pdl");
       document.getElementById("sm-search").value = "";
       activeSmStatus = "ALL";
       document.querySelectorAll(".sm-st-btn").forEach((b) => b.classList.remove("ring-2", "ring-orange-600"));
@@ -2967,6 +3010,408 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    const STATE_DUR_GUIDES = {
+      IL: {
+        heading: "Illinois HFS ProDUR & POS Reject Override Guide",
+        source: "Sources: IL HFS Handbook for Pharmacies (P-208.34) • 2026 HFS PDL & Diabetic Supplies Notices",
+        filters: [
+          { key: "ALL", label: "All" },
+          { key: "EMERG", label: "72-Hr Grace" },
+          { key: "ER", label: "Auto-Refill / ER" },
+          { key: "88", label: "Reject 88 (DUR)" },
+          { key: "DIAB", label: "2026 Diabetic / Insulin" }
+        ],
+        contacts: [
+          { label: "HFS Drug PA Hotline", phone: "1-800-252-8942", tel: "18002528942", sub: "Drug prior authorizations & clinical PA", tone: "orange" },
+          { label: "HFS Provider Help Desk", phone: "1-877-782-5565", tel: "18777825565", sub: "Claims billing, lost/stolen ER & dose changes", tone: "emerald" }
+        ],
+        cards: [
+          {
+            key: "EMERG",
+            tone: "amber",
+            title: "72-Hour Emergency Grace Fill — HFS Policy P-208.34",
+            badge: "1 per 30d Limit",
+            badgeTone: "amber",
+            body: `
+              <p class="text-xs text-slate-700">When a drug rejects for Prior Authorization, Illinois HFS permits a <strong>72-hour emergency grace fill</strong> under <strong>P-208.34</strong>—limited to <strong>1 grace fill per 30 days per product</strong> while prescriber PA is obtained via <strong>1-800-252-8942</strong>.</p>
+              <p class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5"><strong>Hard Stop:</strong> Emergency grace fill is <strong>blocked if a PA denial is already on file</strong> for the product.</p>`
+          },
+          {
+            key: "ER",
+            tone: "indigo",
+            title: "No Auto-Refills & Early Refill Carryover",
+            badge: "Patient-Initiated Only",
+            badgeTone: "indigo",
+            body: `
+              <p class="text-xs text-slate-700">Illinois HFS <strong>prohibits automatic refills</strong>—every refill must be explicitly <strong>patient- or prescriber-initiated</strong>. Early refill carryover tracks accumulated excess days' supply.</p>
+              <div class="p-3 rounded-lg bg-white border border-indigo-200 text-xs text-slate-700">
+                <strong>Lost, Stolen, Damaged Meds, or Dose Change:</strong> Call the HFS Provider Help Desk at <a href="tel:18777825565" class="font-mono font-bold text-orange-700 hover:underline">1-877-782-5565</a> for an early-refill override.
+              </div>`
+          },
+          {
+            key: "88",
+            tone: "white",
+            title: 'Standard Clinical ProDUR Overrides — NCPDP Reject <span class="font-mono text-orange-700">88</span>',
+            badge: "POS Overridable",
+            badgeTone: "emerald",
+            body: `
+              <p class="text-xs text-slate-600">Applies to clinical DUR conflict alerts (<strong>TD</strong>, <strong>DD</strong>, <strong>HD</strong>, <strong>LD</strong>, <strong>DC</strong>). Match the returned conflict code and document pharmacist intervention.</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900 font-mono">439-E4 <span class="font-sans font-semibold text-slate-500">Reason for Service</span></div>
+                  <p class="text-slate-700 mt-1">Match the returned 2-character DUR Conflict Code (e.g., <code class="px-1 bg-white border rounded">TD</code>, <code class="px-1 bg-white border rounded">DD</code>, <code class="px-1 bg-white border rounded">HD</code>).</p>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900 font-mono">440-E5 <span class="font-sans font-semibold text-slate-500">Professional Service</span></div>
+                  <p class="text-slate-700 mt-1">Submit <code class="px-1 bg-white border rounded">M0</code> (Prescriber consulted), <code class="px-1 bg-white border rounded">P0</code> (Patient consulted), or <code class="px-1 bg-white border rounded">R0</code> (Other source).</p>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900 font-mono">441-E6 <span class="font-sans font-semibold text-slate-500">Result of Service</span></div>
+                  <p class="text-slate-700 mt-1">Submit <code class="px-1 bg-white border rounded font-bold">1A</code> (False positive), <code class="px-1 bg-white border rounded font-bold">1B</code> (Filled as is), or <code class="px-1 bg-white border rounded font-bold">1G</code> (Filled w/ prescriber approval).</p>
+                </div>
+              </div>`
+          },
+          {
+            key: "DIAB",
+            tone: "rose",
+            title: "2026 Diabetic Supply & Insulin POS Rejects",
+            badge: "PDL Preferred",
+            badgeTone: "rose",
+            body: `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-white border border-emerald-200">
+                  <div class="font-bold text-emerald-900">Preferred Meters &amp; Test Strips (Eff. 04/15/2026)</div>
+                  <p class="text-slate-700 mt-1"><strong>Contour Plus Blue</strong> meters and strips are preferred. <strong>OneTouch</strong>, <strong>Accu-Chek</strong>, and <strong>FreeStyle</strong> reject at POS and <strong>require PA</strong>.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-amber-200">
+                  <div class="font-bold text-amber-900">2026 Preferred Insulins</div>
+                  <p class="text-slate-700 mt-1">Switch non-preferred rapid/basal rejects to preferred <strong>Humalog</strong>, generic <strong>insulin lispro</strong>, or brand <strong>Lantus</strong> (no PA required).</p>
+                </div>
+              </div>`
+          }
+        ]
+      },
+      OH: {
+        heading: "Ohio ODM / Gainwell SPBM — DUR & POS Reject Override Guide",
+        source: "Sources: Ohio Medicaid Single PBM (Gainwell) NCPDP D.0 Companion Guide • UPDL (Eff. 10/01/2026)",
+        filters: [
+          { key: "ALL", label: "All" },
+          { key: "EMERG", label: "72-Hr (SCC 99)" },
+          { key: "ER", label: "Dose Inc (SCC 05)" },
+          { key: "DS340B", label: "Days' Supply / 340B" },
+          { key: "BVG", label: "BvG / Legacy (*)" }
+        ],
+        contacts: [
+          { label: "24/7 Gainwell SPBM Help Desk", phone: "1-833-491-0344", tel: "18334910344", sub: "24/7 POS overrides, PA & claims support (BIN 024251)", tone: "orange" },
+          { label: "Agadia PAHub & Member ID", phone: "Agadia PAHub", tel: "", sub: "Electronic PA portal • Requires 12-digit Ohio Medicaid ID", tone: "emerald" }
+        ],
+        cards: [
+          {
+            key: "EMERG",
+            tone: "white",
+            title: "72-Hour Emergency Supply (PA Pending)",
+            badge: "POS Overridable",
+            badgeTone: "emerald",
+            body: `
+              <p class="text-xs text-slate-700">When a claim rejects for Prior Authorization pending review via <strong>Agadia PAHub</strong>, pharmacies may override at POS for up to a 3-day emergency supply:</p>
+              <div class="flex flex-wrap gap-2 font-mono text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><strong>420-DK</strong> (SCC) = 99</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><strong>Days' Supply</strong> ≤ 3</span>
+              </div>
+              <p class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5"><strong>Exclusions:</strong> Not allowed for <strong>controlled substances</strong>, <strong>partial fills</strong>, or <strong>CSP (Coordinated Services Program) lock-in</strong> members.</p>`
+          },
+          {
+            key: "ER",
+            tone: "amber",
+            title: "Dose-Increase Early Refill Override",
+            badge: "POS Overridable",
+            badgeTone: "amber",
+            body: `
+              <p class="text-xs text-slate-700">For legitimate prescriber-ordered dose escalations triggering Early Refill / Refill Too Soon on <strong>non-controlled</strong> medications:</p>
+              <div class="flex flex-wrap gap-2 font-mono text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200"><strong>420-DK</strong> (SCC) = 05</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200">Non-Controlled Only</span>
+              </div>
+              <p class="text-xs text-slate-700"><strong>Requirement:</strong> The <strong>new daily dose must exceed</strong> the prior paid claim's daily dose (calculated quantity ÷ days' supply).</p>`
+          },
+          {
+            key: "DS340B",
+            tone: "indigo",
+            title: "Days' Supply Limits & 340B Claim Identification",
+            badge: "Billing Edits",
+            badgeTone: "indigo",
+            body: `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-white border border-indigo-200">
+                  <div class="font-bold text-indigo-900">Maximum Days' Supply</div>
+                  <p class="text-slate-700 mt-1"><strong>Acute medications:</strong> Max <strong>34 days</strong>.<br/><strong>Maintenance medications:</strong> Max <strong>102 days</strong>.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-indigo-200">
+                  <div class="font-bold text-indigo-900">340B Claim Edits</div>
+                  <div class="mt-1 font-mono text-[11px] text-slate-800 space-y-0.5">
+                    <div><strong>420-DK</strong> (SCC) = <span class="px-1.5 py-0.5 rounded bg-indigo-100 font-bold">20</span></div>
+                    <div><strong>423-DN</strong> (Basis of Cost) = <span class="px-1.5 py-0.5 rounded bg-indigo-100 font-bold">08</span></div>
+                  </div>
+                </div>
+              </div>`
+          },
+          {
+            key: "BVG",
+            tone: "white",
+            title: "BvG (Brand Preferred) & Legacy (*) 120-Day Continuity",
+            badge: "UPDL Auto-Rules",
+            badgeTone: "emerald",
+            body: `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900">BvG — Brand Preferred Over Generic</div>
+                  <p class="text-slate-700 mt-1">When a generic rejects on a <strong>BvG</strong> UPDL drug, switch to the <strong>Brand NDC</strong> (no PA required for preferred brand).</p>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-900">Legacy Category (*) Continuity</div>
+                  <p class="text-slate-700 mt-1">Claims in Legacy (<strong>*</strong>) categories receive <strong>automatic 120-day continuity approval</strong> at POS if a paid claim exists in the prior <strong>120 days</strong>.</p>
+                </div>
+              </div>`
+          }
+        ]
+      },
+      PA: {
+        heading: "Pennsylvania DHS PROMISe / HealthChoices — DUR & POS Reject Guide",
+        source: "Sources: PA DHS PROMISe NCPDP D.0 Companion Guide • 2026 Statewide PDL & MAB 2026-11-23",
+        filters: [
+          { key: "ALL", label: "All" },
+          { key: "EMERG", label: "Emergency / Temp" },
+          { key: "PA88", label: "PA & Reject 88" },
+          { key: "DIAB", label: "2026 CGM / NDC" }
+        ],
+        contacts: [
+          { label: "PA FFS PROMISe Help Desk", phone: "1-800-537-8862", tel: "18005378862", sub: "Mon–Fri 8:00 AM–4:30 PM ET • FFS BIN 600760", tone: "orange" },
+          { label: "Keystone First PA Desk", phone: "1-800-588-6767", tel: "18005886767", sub: "MCO prior authorizations & temporary supply", tone: "emerald" }
+        ],
+        cards: [
+          {
+            key: "EMERG",
+            tone: "amber",
+            title: "Emergency & Temporary Supply (PA Pending)",
+            badge: "PA Pending",
+            badgeTone: "amber",
+            body: `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-white border border-amber-200">
+                  <div class="font-bold text-amber-900">New Prescriptions</div>
+                  <p class="text-slate-700 mt-1">Dispense <strong>≥ 72-hour</strong> emergency supply on FFS PROMISe (or <strong>5-day POS temporary supply</strong> on HealthChoices MCOs) while awaiting PA.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-amber-200">
+                  <div class="font-bold text-amber-900">Ongoing Medications</div>
+                  <p class="text-slate-700 mt-1">Dispense up to a <strong>15-day supply</strong> for ongoing/continuation therapy pending PA determination.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-amber-200">
+                  <div class="font-bold text-amber-900">Non-Divisible Packages</div>
+                  <p class="text-slate-700 mt-1">If the medication cannot be split (inhaler, drops, pen box), dispense the <strong>smallest unbreakable commercial package</strong>.</p>
+                </div>
+              </div>`
+          },
+          {
+            key: "PA88",
+            tone: "white",
+            title: 'Approved PA Fields & ProDUR Reject <span class="font-mono text-orange-700">88</span>',
+            badge: "NCPDP Fields",
+            badgeTone: "indigo",
+            body: `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                  <div class="font-bold text-slate-900">Approved FFS PROMISe PA</div>
+                  <div class="font-mono text-[11px] text-slate-800 space-y-0.5">
+                    <div><strong>461-EU</strong> (PA Type Code) = <span class="px-1.5 py-0.5 rounded bg-white border font-bold">1</span></div>
+                    <div><strong>462-EV</strong> (PA Number) = <span class="px-1.5 py-0.5 rounded bg-white border font-bold">10-digit PA #</span></div>
+                  </div>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                  <div class="font-bold text-slate-900">ProDUR Reject 88 Override</div>
+                  <div class="font-mono text-[11px] text-slate-800 space-y-0.5">
+                    <div><strong>439-E4</strong> = Matched DUR conflict code</div>
+                    <div><strong>440-E5</strong> = <span class="px-1 bg-white border rounded">M0</span> / <span class="px-1 bg-white border rounded">P0</span> / <span class="px-1 bg-white border rounded">R0</span></div>
+                    <div><strong>441-E6</strong> = <span class="px-1 bg-white border rounded font-bold">1B</span> or <span class="px-1 bg-white border rounded font-bold">1G</span></div>
+                  </div>
+                </div>
+              </div>`
+          },
+          {
+            key: "DIAB",
+            tone: "indigo",
+            title: "Late-2026 CGM & Insulin Syringe / Pen Needle NDC Edits",
+            badge: "NDC Required",
+            badgeTone: "indigo",
+            body: `
+              <p class="text-xs text-slate-700"><strong>CGMs (eff. 11/02/2026)</strong> and <strong>Insulin Syringes &amp; Pen Needles (Nov 2026, MAB 2026-11-23)</strong> are covered on the PA Statewide PDL. Claims <strong>must submit a valid NDC</strong> matching a preferred Statewide PDL item—non-preferred NDCs reject for PA via CoverMyMeds/Surescripts or MCO pharmacy services.</p>`
+          }
+        ]
+      },
+      CO: {
+        heading: "Health First Colorado (MedImpact) — DUR & POS Reject Override Guide",
+        source: "Sources: HCPF Pharmacy Billing Manual • MedImpact PDL V4 (Eff. 10/01/2026) & Appendix P",
+        filters: [
+          { key: "ALL", label: "All" },
+          { key: "EMERG", label: "72-Hr / ER" },
+          { key: "BNR", label: "BNR / DAW 1/9" },
+          { key: "DIAB", label: "Diabetic DME" },
+          { key: "DS", label: "Days' Supply" }
+        ],
+        contacts: [
+          { label: "24/7 MedImpact Call Center", phone: "1-888-672-7203", tel: "18886727203", sub: "24/7 PA, 72-hr emergency & early refill overrides", tone: "orange" },
+          { label: "MedImpact PA Fax", phone: "1-833-465-8957", tel: "18334658957", sub: "Written PA fax • ePA via CoverMyMeds / EHR", tone: "emerald" }
+        ],
+        cards: [
+          {
+            key: "EMERG",
+            tone: "amber",
+            title: "72-Hour Emergency Supply & Early Refill Overrides",
+            badge: "Call MedImpact",
+            badgeTone: "amber",
+            body: `
+              <p class="text-xs text-slate-700">For a <strong>72-hour emergency supply</strong> while PA is pending, or for <strong>early refill overrides</strong> (lost, stolen, dose increase, or vacation), call the 24/7 MedImpact Pharmacy Call Center at <a href="tel:18886727203" class="font-mono font-bold text-orange-700 hover:underline">1-888-672-7203</a>.</p>`
+          },
+          {
+            key: "BNR",
+            tone: "white",
+            title: "Brand-Favored / BNR (Brand Name Required) Rejects",
+            badge: "DAW 1 or 9",
+            badgeTone: "emerald",
+            body: `
+              <p class="text-xs text-slate-700">On <strong>Brand-Favored / BNR</strong> PDL medications, generic claims reject for PA. Resubmit using the <strong>Brand NDC</strong> with:</p>
+              <div class="flex flex-wrap gap-2 font-mono text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><strong>DAW 1</strong> (Brand Medically Necessary)</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200"><strong>DAW 9</strong> (Plan Requests Brand)</span>
+              </div>`
+          },
+          {
+            key: "DIAB",
+            tone: "rose",
+            title: "Diabetic Supply POS Rejects — Medical / DME Benefit",
+            badge: "Bill DME-Supplies",
+            badgeTone: "rose",
+            body: `
+              <p class="text-xs text-slate-700">Under Health First Colorado, <strong>blood glucose test strips, lancets, and insulin syringes</strong> are covered under the <strong>medical benefit</strong> rather than pharmacy POS.</p>
+              <p class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5"><strong>Action:</strong> Do not resubmit as pharmacy POS—bill via <strong>DME-Supplies</strong> (medical benefit).</p>`
+          },
+          {
+            key: "DS",
+            tone: "indigo",
+            title: "Days' Supply Limits (Non-Maintenance vs. Maintenance)",
+            badge: "30d / 100d",
+            badgeTone: "indigo",
+            body: `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-lg bg-white border border-indigo-200">
+                  <div class="font-bold text-indigo-900">Non-Maintenance Medications</div>
+                  <p class="text-slate-700 mt-1">Maximum <strong>30-day supply</strong> per fill.</p>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-indigo-200">
+                  <div class="font-bold text-indigo-900">Maintenance Medications</div>
+                  <p class="text-slate-700 mt-1">Up to <strong>100-day supply</strong> allowed per fill (Group: <code class="px-1 bg-white border rounded font-mono">COMedicaid</code>).</p>
+                </div>
+              </div>`
+          }
+        ]
+      }
+    };
+
+    function renderSmDur(stCode) {
+      const g = STATE_DUR_GUIDES[stCode];
+      const box = document.getElementById("sm-dur-view");
+      if (!g || !box) return;
+      const contactTones = {
+        orange: "bg-orange-50 border-orange-200 hover:bg-orange-100/70",
+        emerald: "bg-emerald-50 border-emerald-200 hover:bg-emerald-100/70",
+        amber: "bg-amber-50 border-amber-200 hover:bg-amber-100/70",
+        slate: "bg-slate-50 border-slate-200 hover:bg-slate-100"
+      };
+      const contactLabelTones = {
+        orange: "text-orange-800",
+        emerald: "text-emerald-800",
+        amber: "text-amber-800",
+        slate: "text-slate-700"
+      };
+      const cardTones = {
+        white: "border-slate-200 bg-white",
+        amber: "border-amber-200 bg-amber-50/40",
+        indigo: "border-indigo-200 bg-indigo-50/40",
+        rose: "border-rose-200 bg-rose-50/30"
+      };
+      const badgeTones = {
+        emerald: "bg-emerald-100 text-emerald-800",
+        amber: "bg-amber-100 text-amber-900",
+        indigo: "bg-indigo-100 text-indigo-800",
+        rose: "bg-rose-100 text-rose-800"
+      };
+
+      const contactsHtml = g.contacts.map((c) => {
+        const cls = `p-3 rounded-xl border transition block ${contactTones[c.tone] || contactTones.slate}`;
+        const inner = `
+          <div class="text-[10px] font-bold uppercase ${contactLabelTones[c.tone] || "text-slate-700"}">${esc(c.label)}</div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5 font-mono">${esc(c.phone)}</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">${esc(c.sub)}</div>`;
+        return c.tel
+          ? `<a href="tel:${esc(c.tel)}" class="${cls}">${inner}</a>`
+          : `<div class="${cls}">${inner}</div>`;
+      }).join("");
+
+      const filtersHtml = g.filters.map((f, idx) => `
+        <button type="button" class="sm-dur-filter-btn px-2.5 py-1 rounded-lg text-[11px] ${idx === 0 ? "font-bold bg-orange-600 text-white" : "font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200"}" data-dur="${esc(f.key)}">${esc(f.label)}</button>
+      `).join("");
+
+      const cardsHtml = g.cards.map((card) => `
+        <div class="sm-dur-card p-4 rounded-xl border ${cardTones[card.tone] || cardTones.white} space-y-2.5" data-dur="${esc(card.key)}">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-slate-900">${card.title}</h4>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeTones[card.badgeTone] || badgeTones.emerald}">${esc(card.badge)}</span>
+          </div>
+          ${card.body}
+        </div>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">${esc(g.heading)}</h3>
+            <p class="text-[11px] text-slate-500">${esc(g.source)}</p>
+          </div>
+          <div class="flex flex-wrap gap-1" id="sm-dur-filter-bar">${filtersHtml}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${contactsHtml}</div>
+        <div class="space-y-3">${cardsHtml}</div>
+      `;
+
+      box.querySelectorAll(".sm-dur-filter-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const target = b.dataset.dur;
+          box.querySelectorAll(".sm-dur-filter-btn").forEach((x) => {
+            x.className = x === b
+              ? "sm-dur-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-600 text-white"
+              : "sm-dur-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+          });
+          box.querySelectorAll(".sm-dur-card").forEach((card) => {
+            card.classList.toggle("hidden", target !== "ALL" && card.dataset.dur !== target);
+          });
+        });
+      });
+    }
+
+    function setSmSub(which) {
+      const views = { pdp: "sm-pdl-view", pdl: "sm-pdl-view", info: "sm-info-view", dur: "sm-dur-view" };
+      const btns = {
+        pdl: document.getElementById("sm-sub-pdl"),
+        info: document.getElementById("sm-sub-info"),
+        dur: document.getElementById("sm-sub-dur")
+      };
+      ["pdl", "info", "dur"].forEach((k) => {
+        document.getElementById(views[k]).classList.toggle("hidden", k !== which);
+        btns[k].className = k === which
+          ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm"
+          : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+      });
+    }
+
     document.querySelectorAll(".mc-state-btn").forEach((b) => {
       b.addEventListener("click", () => switchMedicaidState(b.dataset.state));
     });
@@ -2980,18 +3425,9 @@
         renderSmDrugs();
       });
     });
-    document.getElementById("sm-sub-pdl").addEventListener("click", () => {
-      document.getElementById("sm-pdl-view").classList.remove("hidden");
-      document.getElementById("sm-info-view").classList.add("hidden");
-      document.getElementById("sm-sub-pdl").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm";
-      document.getElementById("sm-sub-info").className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
-    });
-    document.getElementById("sm-sub-info").addEventListener("click", () => {
-      document.getElementById("sm-pdl-view").classList.add("hidden");
-      document.getElementById("sm-info-view").classList.remove("hidden");
-      document.getElementById("sm-sub-info").className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm";
-      document.getElementById("sm-sub-pdl").className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
-    });
+    document.getElementById("sm-sub-pdl").addEventListener("click", () => setSmSub("pdl"));
+    document.getElementById("sm-sub-info").addEventListener("click", () => setSmSub("info"));
+    document.getElementById("sm-sub-dur").addEventListener("click", () => setSmSub("dur"));
 
     // ==================== TAB 3: OPIOID MME CALCULATOR ====================
     let mmeEntries = [{ id: 1, drug: "oxycodone", strength: 10, perDay: 3 }];
@@ -3582,6 +4018,11 @@
       btnProvNpi.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm";
       btnProvNy.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
     });
+    document.getElementById("prov-state").addEventListener("change", (e) => {
+      if (e.target.value !== "NY" && provSource === "ny") {
+        btnProvNpi.click();
+      }
+    });
 
     function fmtPhone(p) {
       const digits = String(p || "").replace(/\D/g, "");
@@ -3608,14 +4049,17 @@
     async function searchProviders() {
       const q = document.getElementById("prov-query").value.trim();
       const loc = document.getElementById("prov-loc").value.trim();
+      const stSel = document.getElementById("prov-state").value;
       if (!q && !loc) {
-        showToast("Enter a name, NPI, or NY city/ZIP");
+        showToast("Enter a name, NPI, or city/ZIP");
         return;
       }
       const status = document.getElementById("prov-status");
       const out = document.getElementById("prov-results");
       status.className = "text-xs p-3 rounded-xl border bg-slate-100 border-slate-200 text-slate-700";
-      status.textContent = provSource === "ny" ? "Searching live NYSDOH Medicaid Enrolled Providers..." : "Searching CMS NPPES NPI Registry...";
+      status.textContent = provSource === "ny"
+        ? "Searching live NYSDOH Medicaid Enrolled Providers..."
+        : `Searching CMS NPPES NPI Registry (${stSel || "All States"})...`;
       status.classList.remove("hidden");
 
       if (provSource === "ny") {
@@ -3637,7 +4081,7 @@
           const rows = await res.json();
           status.classList.add("hidden");
           if (!rows.length) {
-            out.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">No active NYS Medicaid enrolled provider matched. Try last name only, a 5-digit ZIP, or check NYSED / NPPES links.</div>`;
+            out.innerHTML = `<div class="text-center py-6 text-xs text-slate-500">No active NYS Medicaid enrolled provider matched. Try last name only, a 5-digit ZIP, or switch to CMS NPI (Nationwide).</div>`;
             return;
           }
           out.innerHTML = rows.map((r) => {
@@ -3674,7 +4118,8 @@
           else if (q) params.set("last_name", q);
           if (/^\d{5}/.test(loc)) params.set("postal_code", loc.slice(0,5));
           else if (loc) params.set("city", loc);
-          params.set("state", "NY");
+          const st = document.getElementById("prov-state").value;
+          if (st) params.set("state", st);
           const res = await fetch(`./api/npi?${params.toString()}`);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
@@ -3722,8 +4167,12 @@
     });
     document.querySelectorAll(".prov-quick").forEach((b) => {
       b.addEventListener("click", () => {
-        provSource = "ny";
-        btnProvNy.click();
+        const src = b.dataset.src || "ny";
+        if (b.dataset.state !== undefined) {
+          document.getElementById("prov-state").value = b.dataset.state;
+        }
+        if (src === "npi") btnProvNpi.click();
+        else btnProvNy.click();
         document.getElementById("prov-query").value = b.dataset.q;
         document.getElementById("prov-loc").value = b.dataset.loc;
         searchProviders();
