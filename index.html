@@ -487,7 +487,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-sm font-extrabold tracking-tight leading-tight truncate">Bench</div>
-              <div class="text-[11px] font-semibold truncate" style="color: #6ee7b7;">Clinical Rx</div>
+              <div class="text-[11px] font-semibold truncate" style="color: #6ee7b7;">Clinical Rx Assistant</div>
             </div>
           </div>
           <button id="drawer-close" type="button" autofocus aria-label="Close menu" class="chrome-btn p-1.5 rounded-lg">
@@ -577,27 +577,27 @@
   <!-- Slim Single-Row Dark-Chrome Top Header (~52px) -->
   <header class="bench-topbar sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 h-13 py-2 flex items-center justify-between gap-2">
-      <!-- Left: Menu Trigger + White-Tile Logo 5 + Active Module Switcher Pill -->
-      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+      <!-- Left: Menu Trigger + White-Tile Logo 5 + Bench Name + Active Module Switcher Pill -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
         <button id="drawer-open" type="button" aria-label="Open clinical modules menu" aria-expanded="false" aria-controls="nav-drawer"
           class="chrome-btn inline-flex items-center justify-center w-9 h-9 rounded-lg shrink-0" title="Modules (⌘K)">
           <i data-lucide="panel-left" class="w-4 h-4"></i>
         </button>
 
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div class="logo-tile w-8 h-8 rounded-lg p-0.5 shrink-0 shadow-sm flex items-center justify-center overflow-hidden">
             <img src="./icon-192.png" alt="Bench logo" class="w-full h-full object-contain" />
           </div>
-          <div class="hidden sm:block leading-tight">
+          <div class="leading-tight">
             <h1 class="text-sm font-extrabold tracking-tight leading-none">Bench</h1>
-            <p class="text-[10px] font-semibold mt-0.5" style="color: #6ee7b7;">Clinical Rx</p>
+            <p class="hidden sm:block text-[10px] font-semibold mt-0.5" style="color: #6ee7b7;">Clinical Rx</p>
           </div>
         </div>
 
         <span class="hidden sm:inline-block h-4 w-px mx-0.5" style="background: var(--chrome-border);"></span>
 
         <button id="active-module-pill" type="button" aria-controls="nav-drawer"
-          class="chrome-pill-active inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate max-w-[140px] sm:max-w-xs transition"
+          class="chrome-pill-active inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate max-w-[116px] sm:max-w-xs transition"
           title="Switch clinical module">
           <span id="active-module-name" class="truncate">PI &amp; NDC</span>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
@@ -607,14 +607,14 @@
       <!-- Right: Phone Install + Theme Switcher + No PHI + Sources -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="open-install-btn" type="button"
-          class="chrome-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
+          class="chrome-btn inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold"
           aria-label="Add Bench to Home Screen" title="Add Bench to Home Screen (iPhone &amp; Android)">
           <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-400"></i>
           <span id="install-btn-label" class="hidden sm:inline">Get App</span>
         </button>
 
         <button id="theme-toggle-btn" type="button"
-          class="chrome-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
+          class="chrome-btn inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold"
           aria-label="Toggle color theme" title="Switch between Night Shift Slate and Dark Chrome Mint">
           <span class="show-in-dark items-center gap-1.5">
             <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -631,7 +631,7 @@
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> No PHI
         </span>
 
-        <button id="open-info-btn" type="button" class="chrome-btn inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg" aria-label="Clinical sources and disclaimer">
+        <button id="open-info-btn" type="button" class="chrome-btn inline-flex items-center gap-1.5 text-xs font-semibold px-2 sm:px-2.5 py-1.5 rounded-lg" aria-label="Clinical sources and disclaimer">
           <i data-lucide="info" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Sources</span>
         </button>
