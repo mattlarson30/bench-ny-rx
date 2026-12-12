@@ -1,4 +1,4 @@
-const APP_VERSION = "v4";
+const APP_VERSION = "v6";
 const CACHE_NAME = `bench-ny-rx-${APP_VERSION}`;
 const APP_SHELL = [
   "./",
@@ -6,7 +6,8 @@ const APP_SHELL = [
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./data/states_medicaid_bundle.json"
 ];
 
 self.addEventListener("install", (event) => {

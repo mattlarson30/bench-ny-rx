@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Bench \u2014 NY Clinical Rx",
+  "name": "Bench \u2014 Clinical Rx",
   "short_name": "Bench",
-  "description": "New York community pharmacist clinical reference: live FDA package inserts, NYRx formulary, CDC 2026 vaccines, travel vaccines, MME, renal/peds DUR, conversions, and Vet Rx.",
+  "description": "Community pharmacist clinical reference: live FDA package inserts, 5-state Medicaid PDLs (NY, IL, OH, PA, CO), DUR & POS rejects, CDC 2026 vaccines, travel Rx, MME, renal/peds DUR, conversions, and Vet Rx.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
