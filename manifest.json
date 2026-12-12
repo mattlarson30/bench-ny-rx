@@ -4,7 +4,7 @@
   "description": "New York community pharmacist clinical reference: live FDA package inserts, NYRx formulary, CDC 2026 vaccines, travel vaccines, MME, renal/peds DUR, conversions, and NY vet Rx.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#0e1319",
   "theme_color": "#ea580c",
   "icons": [
     {

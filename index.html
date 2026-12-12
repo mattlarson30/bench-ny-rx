@@ -1,12 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bench — NY Clinical Rx</title>
-  <meta name="theme-color" content="#ea580c" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#121821" />
+  <script>
+    (function () {
+      var saved = "dark";
+      try {
+        var v = localStorage.getItem("bench_theme");
+        if (v === "light" || v === "dark") saved = v;
+      } catch (_) {}
+      document.documentElement.dataset.theme = saved;
+      var cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.content = saved;
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = saved === "dark" ? "#121821" : "#141d1b";
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bench" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -17,15 +32,211 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    :root {
+      color-scheme: light dark;
+      --chrome-bg: #121821;
+      --chrome-surface: #1b2432;
+      --chrome-hover: #243043;
+      --chrome-border: #253245;
+      --chrome-text: #f1f5f9;
+      --chrome-muted: #94a3b8;
+      --accent: #f97316;
+      --accent-strong: #ea580c;
+      --page-bg: #0e1319;
+      --card-bg: #18202b;
+      --surface-alt: #131a24;
+      --surface-subtle: #1e2836;
+      --border-soft: #243041;
+      --border-mid: #2a3647;
+      --border-strong: #37465c;
+      --text-main: #f1f5f9;
+      --text-body: #cbd5e1;
+      --text-muted: #94a3b8;
+      --input-bg: #10161f;
+      --input-border: #334155;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]),
+    html[data-theme="dark"] {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]),
+    html[data-theme="light"] {
+      color-scheme: light;
+      --chrome-bg: #141d1b;
+      --chrome-surface: #1e2c29;
+      --chrome-hover: #263834;
+      --chrome-border: #273935;
+      --chrome-text: #ecfdf5;
+      --chrome-muted: #93b0a7;
+      --accent: #ea580c;
+      --accent-strong: #c2410c;
+      --page-bg: #dfe9e5;
+      --card-bg: #f6faf8;
+      --surface-alt: #eaf2ee;
+      --surface-subtle: #e0ebe6;
+      --border-soft: #cddcd6;
+      --border-mid: #c1d3cc;
+      --border-strong: #aec5bc;
+      --text-main: #0f1f1b;
+      --text-body: #243933;
+      --text-muted: #4b635c;
+      --input-bg: #ffffff;
+      --input-border: #b4c9c1;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--page-bg);
+      color: var(--text-main);
+      transition: background-color 160ms ease, color 160ms ease;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .tab-btn[aria-selected="true"] {
-      background-color: #ea580c;
-      color: #ffffff;
-      border-color: #ea580c;
-      box-shadow: 0 1px 2px rgba(234, 88, 12, 0.28);
+
+    /* Brand logo tile stays crisp white in all themes */
+    html .logo-tile {
+      background-color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
+
+    /* Slim Dark-Chrome Top Bar */
+    .bench-topbar {
+      background-color: var(--chrome-bg);
+      border-bottom: 1px solid var(--chrome-border);
+      color: var(--chrome-text);
+    }
+    .chrome-btn {
+      background-color: var(--chrome-surface);
+      border: 1px solid var(--chrome-border);
+      color: var(--chrome-text);
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .chrome-btn:hover {
+      background-color: var(--chrome-hover);
+      border-color: rgba(249, 115, 22, 0.55);
+    }
+    .chrome-pill-active {
+      background-color: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(249, 115, 22, 0.42);
+      color: #fdba74;
+    }
+    .chrome-pill-active:hover {
+      background-color: rgba(249, 115, 22, 0.26);
+    }
+
+    /* Theme switcher visibility without JS drift */
+    html[data-theme="dark"] .show-in-dark { display: inline-flex; }
+    html[data-theme="dark"] .show-in-light { display: none; }
+    html[data-theme="light"] .show-in-dark { display: none; }
+    html[data-theme="light"] .show-in-light { display: inline-flex; }
+
+    /* Pop-Out Auto-Hide Navigation Drawer (top-layer <dialog> + scroll-snap swipe) */
+    .Drawer {
+      --drawer-width: min(17.5rem, 84dvw, 100dvw - 24px);
+      --drawer-backdrop: 0;
+      inset: 0;
+      width: auto;
+      height: auto;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      overflow: visible;
+    }
+    .Drawer::backdrop {
+      background: #020617;
+      opacity: calc(var(--drawer-backdrop) * 0.62);
+    }
+    .Drawer-scroller {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--drawer-width) 100%;
+      overflow-x: scroll;
+      overscroll-behavior: none;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+    }
+    .Drawer-scroller::-webkit-scrollbar { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .Drawer-scroller { scroll-behavior: smooth; }
+    }
+    .Drawer-scroller::after {
+      content: '';
+      scroll-snap-align: end;
+      scroll-initial-target: nearest;
+    }
+    .Drawer-sheet {
+      display: flex;
+      flex-direction: column;
+      height: 100svh;
+      background-color: var(--chrome-bg);
+      color: var(--chrome-text);
+      border-right: 1px solid var(--chrome-border);
+      box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
+      overflow-y: auto;
+      scroll-snap-align: start;
+      scrollbar-width: none;
+    }
+    .Drawer-sheet::-webkit-scrollbar { display: none; }
+
+    @supports (animation-timeline: scroll()) {
+      .Drawer {
+        timeline-scope: --drawer-fade;
+        animation: fade-drawer-backdrop linear both;
+        animation-timeline: --drawer-fade;
+      }
+      .Drawer-scroller {
+        scroll-timeline: --drawer-fade x;
+      }
+      @property --drawer-backdrop {
+        syntax: '<number>';
+        inherits: true;
+        initial-value: 0;
+      }
+      @keyframes fade-drawer-backdrop {
+        0% { --drawer-backdrop: 1; }
+        100% { --drawer-backdrop: 0; }
+      }
+    }
+
+    /* Drawer Nav Items */
+    .Drawer .tab-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.625rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--chrome-text);
+      background: transparent;
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .Drawer .tab-btn:hover {
+      background-color: var(--chrome-hover);
+    }
+    .Drawer .tab-btn[aria-selected="true"] {
+      background-color: var(--accent-strong);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+    }
+    .Drawer .drawer-group-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--chrome-muted);
+      padding: 0 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Excipient Highlight */
     .excipient-hit {
       background-color: #fee2e2;
       color: #991b1b;
@@ -33,76 +244,324 @@
       padding: 0 4px;
       border-radius: 4px;
     }
+    html[data-theme="dark"] .excipient-hit {
+      background-color: rgba(244, 63, 94, 0.28);
+      color: #fecdd3;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+
+    /* ==================== NIGHT SHIFT SLATE (DARK DEFAULT) ==================== */
+    html[data-theme="dark"] body { background-color: #0e1319; color: #f1f5f9; }
+    html[data-theme="dark"] main .bg-white,
+    html[data-theme="dark"] #info-modal .bg-white { background-color: #18202b; }
+    html[data-theme="dark"] main .bg-slate-50,
+    html[data-theme="dark"] #info-modal .bg-slate-50 { background-color: #131a24; }
+    html[data-theme="dark"] main .bg-slate-50\/60,
+    html[data-theme="dark"] main .bg-slate-50\/70 { background-color: rgba(19, 26, 36, 0.85); }
+    html[data-theme="dark"] main .bg-slate-100,
+    html[data-theme="dark"] #info-modal .bg-slate-100 { background-color: #1f2937; }
+    html[data-theme="dark"] main .bg-slate-200 { background-color: #283445; }
+    html[data-theme="dark"] main .hover\:bg-slate-50:hover,
+    html[data-theme="dark"] main .hover\:bg-slate-100:hover { background-color: #253244; }
+    html[data-theme="dark"] main .hover\:bg-slate-200:hover { background-color: #2f3f56; }
+
+    html[data-theme="dark"] main .border-slate-100,
+    html[data-theme="dark"] main .border-slate-200,
+    html[data-theme="dark"] main .border-slate-200\/70,
+    html[data-theme="dark"] main .border-slate-200\/80,
+    html[data-theme="dark"] #info-modal .border-slate-200 { border-color: #2a3647; }
+    html[data-theme="dark"] main .border-slate-300 { border-color: #3a4a61; }
+    html[data-theme="dark"] main .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html[data-theme="dark"] main .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #263244; }
+
+    html[data-theme="dark"] main .text-slate-900,
+    html[data-theme="dark"] #info-modal .text-slate-900 { color: #f1f5f9; }
+    html[data-theme="dark"] main .text-slate-800,
+    html[data-theme="dark"] #info-modal .text-slate-800 { color: #e2e8f0; }
+    html[data-theme="dark"] main .text-slate-700,
+    html[data-theme="dark"] #info-modal .text-slate-700 { color: #cbd5e1; }
+    html[data-theme="dark"] main .text-slate-600,
+    html[data-theme="dark"] #info-modal .text-slate-600 { color: #94a3b8; }
+    html[data-theme="dark"] main .text-slate-500 { color: #8b9bb0; }
+    html[data-theme="dark"] main .text-slate-400 { color: #6b7d94; }
+
+    html[data-theme="dark"] main input:not([type="checkbox"]):not([type="radio"]),
+    html[data-theme="dark"] main select,
+    html[data-theme="dark"] main textarea {
+      background-color: #10161f;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    html[data-theme="dark"] main input::placeholder,
+    html[data-theme="dark"] main textarea::placeholder { color: #64748b; }
+    html[data-theme="dark"] main input:focus,
+    html[data-theme="dark"] main select:focus,
+    html[data-theme="dark"] main textarea:focus {
+      border-color: #f97316;
+      outline-color: #f97316;
+    }
+    html[data-theme="dark"] main input[type="checkbox"],
+    html[data-theme="dark"] main input[type="radio"] { accent-color: #f97316; }
+
+    /* Dark Mode Semantic Clinical Accents */
+    html[data-theme="dark"] main .bg-orange-50,
+    html[data-theme="dark"] main .bg-orange-50\/40,
+    html[data-theme="dark"] main .bg-orange-50\/70 { background-color: rgba(249, 115, 22, 0.13); }
+    html[data-theme="dark"] main .bg-orange-100,
+    html[data-theme="dark"] main .hover\:bg-orange-100:hover { background-color: rgba(249, 115, 22, 0.22); }
+    html[data-theme="dark"] main .border-orange-200,
+    html[data-theme="dark"] main .border-orange-300 { border-color: rgba(249, 115, 22, 0.38); }
+    html[data-theme="dark"] main .text-orange-600,
+    html[data-theme="dark"] main .text-orange-700 { color: #fb923c; }
+    html[data-theme="dark"] main .text-orange-800,
+    html[data-theme="dark"] main .text-orange-900,
+    html[data-theme="dark"] main .text-orange-950 { color: #fdba74; }
+
+    html[data-theme="dark"] main .bg-emerald-50,
+    html[data-theme="dark"] main .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.13); }
+    html[data-theme="dark"] main .bg-emerald-100,
+    html[data-theme="dark"] main .hover\:bg-emerald-100:hover { background-color: rgba(16, 185, 129, 0.22); }
+    html[data-theme="dark"] main .border-emerald-200,
+    html[data-theme="dark"] main .border-emerald-300 { border-color: rgba(16, 185, 129, 0.35); }
+    html[data-theme="dark"] main .text-emerald-700,
+    html[data-theme="dark"] main .text-emerald-800 { color: #6ee7b7; }
+    html[data-theme="dark"] main .text-emerald-900,
+    html[data-theme="dark"] main .text-emerald-950 { color: #a7f3d0; }
+
+    html[data-theme="dark"] main .bg-amber-50,
+    html[data-theme="dark"] main .bg-amber-50\/50,
+    html[data-theme="dark"] main .bg-amber-50\/70,
+    html[data-theme="dark"] #info-modal .bg-amber-50 { background-color: rgba(245, 158, 11, 0.13); }
+    html[data-theme="dark"] main .bg-amber-100,
+    html[data-theme="dark"] main .bg-amber-100\/80,
+    html[data-theme="dark"] main .bg-amber-200,
+    html[data-theme="dark"] main .hover\:bg-amber-100:hover { background-color: rgba(245, 158, 11, 0.22); }
+    html[data-theme="dark"] main .border-amber-200,
+    html[data-theme="dark"] main .border-amber-300,
+    html[data-theme="dark"] #info-modal .border-amber-200 { border-color: rgba(245, 158, 11, 0.36); }
+    html[data-theme="dark"] main .text-amber-700,
+    html[data-theme="dark"] main .text-amber-800 { color: #fcd34d; }
+    html[data-theme="dark"] main .text-amber-900,
+    html[data-theme="dark"] main .text-amber-950,
+    html[data-theme="dark"] #info-modal .text-amber-900 { color: #fde68a; }
+
+    html[data-theme="dark"] main .bg-rose-50,
+    html[data-theme="dark"] main .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.14); }
+    html[data-theme="dark"] main .bg-rose-100 { background-color: rgba(244, 63, 94, 0.24); }
+    html[data-theme="dark"] main .border-rose-200,
+    html[data-theme="dark"] main .border-rose-300 { border-color: rgba(244, 63, 94, 0.38); }
+    html[data-theme="dark"] main .text-rose-700,
+    html[data-theme="dark"] main .text-rose-800 { color: #fda4af; }
+    html[data-theme="dark"] main .text-rose-900,
+    html[data-theme="dark"] main .text-rose-950 { color: #fecdd3; }
+
+    html[data-theme="dark"] main .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.15); }
+    html[data-theme="dark"] main .bg-indigo-100,
+    html[data-theme="dark"] main .hover\:bg-indigo-100:hover { background-color: rgba(99, 102, 241, 0.25); }
+    html[data-theme="dark"] main .border-indigo-200 { border-color: rgba(99, 102, 241, 0.38); }
+    html[data-theme="dark"] main .text-indigo-700,
+    html[data-theme="dark"] main .text-indigo-800,
+    html[data-theme="dark"] main .text-indigo-900,
+    html[data-theme="dark"] main .text-indigo-950 { color: #c7d2fe; }
+
+    html[data-theme="dark"] main .bg-sky-100\/80,
+    html[data-theme="dark"] main .bg-sky-200 { background-color: rgba(14, 165, 233, 0.18); }
+    html[data-theme="dark"] main .text-sky-950 { color: #bae6fd; }
+
+    html[data-theme="dark"] main .bg-purple-100\/70,
+    html[data-theme="dark"] main .bg-purple-200 { background-color: rgba(168, 85, 247, 0.18); }
+    html[data-theme="dark"] main .text-purple-950 { color: #e9d5ff; }
+
+    html[data-theme="dark"] main .bg-teal-100 { background-color: rgba(20, 184, 166, 0.20); }
+
+    /* Keep solid accent CTA button text crisp white */
+    html[data-theme="dark"] main .text-white { color: #ffffff; }
+
+    /* ==================== DARK CHROME MINT (LIGHT MODE OPTION) ==================== */
+    html[data-theme="light"] body { background-color: #dfe9e5; color: #0f1f1b; }
+    html[data-theme="light"] main .bg-white,
+    html[data-theme="light"] #info-modal .bg-white { background-color: #f6faf8; }
+    html[data-theme="light"] main .bg-slate-50,
+    html[data-theme="light"] main .bg-slate-50\/60,
+    html[data-theme="light"] main .bg-slate-50\/70 { background-color: #eaf2ee; }
+    html[data-theme="light"] main .bg-slate-100 { background-color: #dfebe6; }
+    html[data-theme="light"] main .hover\:bg-slate-100:hover { background-color: #d4e4dd; }
+    html[data-theme="light"] main .border-slate-200,
+    html[data-theme="light"] main .border-slate-200\/70,
+    html[data-theme="light"] main .border-slate-200\/80,
+    html[data-theme="light"] #info-modal .border-slate-200 { border-color: #c1d3cc; }
+    html[data-theme="light"] main .border-slate-100 { border-color: #d2e0da; }
+    html[data-theme="light"] main .border-slate-300 { border-color: #abc2b8; }
+    html[data-theme="light"] main input:not([type="checkbox"]):not([type="radio"]),
+    html[data-theme="light"] main select,
+    html[data-theme="light"] main textarea {
+      background-color: #ffffff;
+      border-color: #b4c9c1;
+      color: #0f1f1b;
+    }
+    html[data-theme="light"] main input[type="checkbox"],
+    html[data-theme="light"] main input[type="radio"] { accent-color: #ea580c; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="./icon-192.png" alt="Bench logo" class="w-10 h-10 rounded-xl shrink-0 shadow-sm object-cover border border-orange-700/25" />
-        <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight truncate">Bench</h1>
-          <p class="text-xs font-semibold text-emerald-700 truncate">NY Clinical Rx</p>
+  <!-- Pop-Out Auto-Hide Navigation Drawer -->
+  <dialog class="Drawer" id="nav-drawer" aria-label="Clinical Modules">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet" aria-label="Clinical Modules">
+        <!-- Drawer Brand Header -->
+        <div class="flex items-center justify-between gap-2 px-3.5 py-3 border-b" style="border-color: var(--chrome-border);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="logo-tile w-9 h-9 rounded-xl p-1 shrink-0 shadow-sm flex items-center justify-center overflow-hidden">
+              <img src="./icon-192.png" alt="Bench logo" class="w-full h-full object-contain" />
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold tracking-tight leading-tight truncate">Bench</div>
+              <div class="text-[11px] font-semibold truncate" style="color: #6ee7b7;">NY Clinical Rx</div>
+            </div>
+          </div>
+          <button id="drawer-close" type="button" autofocus aria-label="Close menu" class="chrome-btn p-1.5 rounded-lg">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
+
+        <!-- Quick Filter inside Drawer -->
+        <div class="px-3 pt-3 pb-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2" style="color: var(--chrome-muted);"></i>
+            <input id="drawer-filter" type="search" autocomplete="off" placeholder="Jump to module..."
+              class="w-full pl-8 pr-3 py-1.5 rounded-lg text-xs border focus:outline-none"
+              style="background: var(--chrome-surface); border-color: var(--chrome-border); color: var(--chrome-text);" />
+          </div>
+        </div>
+
+        <!-- Grouped Clinical Modules -->
+        <div id="drawer-nav-list" class="flex-1 overflow-y-auto px-2.5 py-2 space-y-4">
+          <div class="drawer-group">
+            <div class="drawer-group-label">Lookup</div>
+            <div class="space-y-0.5">
+              <button type="button" class="tab-btn" data-tab="pi" data-label="PI &amp; NDC" aria-selected="true">
+                <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i><span>PI &amp; NDC</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="nyrx" data-label="NYRx" aria-selected="false">
+                <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i><span>NYRx</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="prescribers" data-label="Prescribers" aria-selected="false">
+                <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i><span>Prescribers</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="interactions" data-label="Interactions" aria-selected="false">
+                <i data-lucide="git-compare" class="w-4 h-4 shrink-0"></i><span>Interactions</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="drawer-group">
+            <div class="drawer-group-label">Calculators &amp; DUR</div>
+            <div class="space-y-0.5">
+              <button type="button" class="tab-btn" data-tab="mme" data-label="Opioid MME" aria-selected="false">
+                <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i><span>Opioid MME</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="renal" data-label="Renal &amp; Peds" aria-selected="false">
+                <i data-lucide="activity" class="w-4 h-4 shrink-0"></i><span>Renal &amp; Peds</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="conv" data-label="Conversions &amp; TE" aria-selected="false">
+                <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i><span>Conversions &amp; TE</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="drawer-group">
+            <div class="drawer-group-label">Clinical Protocols</div>
+            <div class="space-y-0.5">
+              <button type="button" class="tab-btn" data-tab="vax" data-label="Vaccines" aria-selected="false">
+                <i data-lucide="syringe" class="w-4 h-4 shrink-0"></i><span>Vaccines</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="travel" data-label="Travel Rx" aria-selected="false">
+                <i data-lucide="globe" class="w-4 h-4 shrink-0"></i><span>Travel Rx</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="contraception" data-label="Contraception" aria-selected="false">
+                <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0"></i><span>Contraception</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="vet" data-label="NY Vet Rx" aria-selected="false">
+                <i data-lucide="paw-print" class="w-4 h-4 shrink-0"></i><span>NY Vet Rx</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="px-3.5 py-2.5 border-t flex items-center justify-between text-[11px]" style="border-color: var(--chrome-border); color: var(--chrome-muted);">
+          <span class="inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5" style="color: #6ee7b7;"></i> No PHI</span>
+          <button id="drawer-sources-btn" type="button" class="font-semibold hover:underline" style="color: #fdba74;">Sources &amp; Disclaimer</button>
+        </div>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Slim Single-Row Dark-Chrome Top Header (~52px) -->
+  <header class="bench-topbar sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-13 py-2 flex items-center justify-between gap-2">
+      <!-- Left: Menu Trigger + White-Tile Logo 5 + Active Module Switcher Pill -->
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <button id="drawer-open" type="button" aria-label="Open clinical modules menu" aria-expanded="false" aria-controls="nav-drawer"
+          class="chrome-btn inline-flex items-center justify-center w-9 h-9 rounded-lg shrink-0" title="Modules (⌘K)">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="logo-tile w-8 h-8 rounded-lg p-0.5 shrink-0 shadow-sm flex items-center justify-center overflow-hidden">
+            <img src="./icon-192.png" alt="Bench logo" class="w-full h-full object-contain" />
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <h1 class="text-sm font-extrabold tracking-tight leading-none">Bench</h1>
+            <p class="text-[10px] font-semibold mt-0.5" style="color: #6ee7b7;">NY Clinical Rx</p>
+          </div>
+        </div>
+
+        <span class="hidden sm:inline-block h-4 w-px mx-0.5" style="background: var(--chrome-border);"></span>
+
+        <button id="active-module-pill" type="button" aria-controls="nav-drawer"
+          class="chrome-pill-active inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate max-w-[170px] sm:max-w-xs transition"
+          title="Switch clinical module">
+          <span id="active-module-name" class="truncate">PI &amp; NDC</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
+        </button>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden sm:inline-flex items-center gap-1 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">
+
+      <!-- Right: Theme Switcher + No PHI + Sources -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="theme-toggle-btn" type="button"
+          class="chrome-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
+          aria-label="Toggle color theme" title="Switch between Night Shift Slate and Dark Chrome Mint">
+          <span class="show-in-dark items-center gap-1.5">
+            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span class="hidden sm:inline">Mint Light</span>
+          </span>
+          <span class="show-in-light items-center gap-1.5">
+            <i data-lucide="moon" class="w-3.5 h-3.5 text-orange-400"></i>
+            <span class="hidden sm:inline">Night Shift</span>
+          </span>
+        </button>
+
+        <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full"
+          style="background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3);">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> No PHI
         </span>
-        <button id="open-info-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-lg transition">
+
+        <button id="open-info-btn" type="button" class="chrome-btn inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg">
           <i data-lucide="info" class="w-3.5 h-3.5"></i>
-          <span>Sources</span>
+          <span class="hidden sm:inline">Sources</span>
         </button>
       </div>
     </div>
-
-    <!-- Multi-row wrapping tab grid (no horizontal scrolling) -->
-    <nav class="max-w-6xl mx-auto px-4 pb-3" aria-label="Clinical Modules">
-      <div class="grid grid-cols-3 sm:grid-cols-5 lg:flex lg:flex-wrap items-center gap-1.5">
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="pi" aria-selected="true">
-          <i data-lucide="file-text" class="w-4 h-4"></i> PI &amp; NDC
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="nyrx" aria-selected="false">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i> NYRx
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="mme" aria-selected="false">
-          <i data-lucide="calculator" class="w-4 h-4"></i> Opioid MME
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="renal" aria-selected="false">
-          <i data-lucide="activity" class="w-4 h-4"></i> Renal &amp; Peds
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="conv" aria-selected="false">
-          <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Conversions &amp; TE
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="vet" aria-selected="false">
-          <i data-lucide="paw-print" class="w-4 h-4"></i> NY Vet Rx
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="vax" aria-selected="false">
-          <i data-lucide="syringe" class="w-4 h-4"></i> Vaccines
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="travel" aria-selected="false">
-          <i data-lucide="globe" class="w-4 h-4"></i> Travel Rx
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="prescribers" aria-selected="false">
-          <i data-lucide="user-check" class="w-4 h-4"></i> Prescribers
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="interactions" aria-selected="false">
-          <i data-lucide="git-compare" class="w-4 h-4"></i> Interactions
-        </button>
-        <button type="button" class="tab-btn inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition" data-tab="contraception" aria-selected="false">
-          <i data-lucide="heart-pulse" class="w-4 h-4"></i> Contraception
-        </button>
-      </div>
-    </nav>
   </header>
 
   <!-- Toast Banner -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border"
+    style="background: var(--chrome-bg); border-color: var(--chrome-border);"></div>
 
   <!-- Main Workspace -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1">
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 flex-1">
 
     <!-- ==================== TAB 1: LIVE PI & NDC LOOKUP ==================== -->
     <section id="panel-pi" class="tab-panel space-y-5">
@@ -1234,20 +1693,189 @@
       window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
     }
 
-    // ==================== TAB NAVIGATION ====================
+    // ==================== THEME SWITCHER (NIGHT SHIFT SLATE / DARK CHROME MINT) ====================
+    function applyTheme(theme, persist = true) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      const cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.content = next;
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = next === "dark" ? "#121821" : "#141d1b";
+      if (persist) {
+        try { localStorage.setItem("bench_theme", next); } catch (_) {}
+      }
+    }
+
+    document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+      const cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      applyTheme(next, true);
+      showToast(next === "dark" ? "Night Shift Slate active" : "Dark Chrome Mint active");
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "bench_theme" && (e.newValue === "light" || e.newValue === "dark")) {
+        applyTheme(e.newValue, false);
+      }
+    });
+
+    // ==================== POP-OUT AUTO-HIDE SIDEBAR DRAWER & TAB NAVIGATION ====================
+    const drawer = document.getElementById("nav-drawer");
+    const drawerOpenBtn = document.getElementById("drawer-open");
+    const activeModulePill = document.getElementById("active-module-pill");
+    const activeModuleName = document.getElementById("active-module-name");
+    const drawerCloseBtn = document.getElementById("drawer-close");
+    const drawerFilter = document.getElementById("drawer-filter");
+    const scroller = drawer.querySelector(".Drawer-scroller");
+    const sheet = drawer.querySelector(".Drawer-sheet");
     const tabBtns = document.querySelectorAll(".tab-btn");
     const tabPanels = document.querySelectorAll(".tab-panel");
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        tabBtns.forEach((b) => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
-        tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${target}`));
-      });
+
+    let drawerClosing = false;
+    let drawerWasVisible = false;
+    let drawerCloseFallback = null;
+
+    function resetDrawerFilter() {
+      if (!drawerFilter) return;
+      drawerFilter.value = "";
+      drawer.querySelectorAll(".drawer-group").forEach((g) => g.classList.remove("hidden"));
+      tabBtns.forEach((b) => b.classList.remove("hidden"));
+    }
+
+    function onDrawerOpened() {
+      drawerWasVisible = true;
+      drawerClosing = false;
+      drawerOpenBtn.setAttribute("aria-expanded", "true");
+    }
+
+    function onDrawerClosed() {
+      clearTimeout(drawerCloseFallback);
+      if (drawer.open) drawer.close();
+      drawerClosing = false;
+      drawerWasVisible = false;
+      drawerOpenBtn.setAttribute("aria-expanded", "false");
+      resetDrawerFilter();
+    }
+
+    async function openDrawer(focusSearch = false) {
+      if (drawer.open) return;
+      drawerClosing = false;
+      drawerWasVisible = false;
+      drawer.showModal();
+
+      if (!CSS.supports("scroll-initial-target", "nearest")) {
+        scroller.scrollTo({ left: scroller.offsetWidth, behavior: "instant" });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+
+      scroller.scrollTo({ left: 0, behavior: "auto" });
+      if (focusSearch && drawerFilter) {
+        setTimeout(() => drawerFilter.focus({ preventScroll: true }), 180);
+      }
+    }
+
+    function closeDrawer() {
+      if (!drawer.open) return;
+      drawerClosing = true;
+      scroller.scrollTo({ left: scroller.offsetWidth, behavior: "auto" });
+      clearTimeout(drawerCloseFallback);
+      drawerCloseFallback = setTimeout(() => {
+        if (drawer.open && drawerClosing) onDrawerClosed();
+      }, 420);
+    }
+
+    const visibleThreshold = Math.min(0.05, 1 / Math.max(window.innerWidth, 320));
+    const drawerObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1);
+        if (!entry || !drawer.open) return;
+        if (entry.intersectionRatio < visibleThreshold && (drawerWasVisible || drawerClosing)) {
+          onDrawerClosed();
+        } else if (entry.intersectionRatio >= 0.95) {
+          onDrawerOpened();
+        }
+      },
+      { root: drawer, threshold: [visibleThreshold, 0.95] }
+    );
+    drawerObserver.observe(sheet);
+
+    if (!CSS.supports("animation-timeline: scroll()")) {
+      scroller.addEventListener("scroll", () => {
+        const w = sheet.offsetWidth || 280;
+        const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / w));
+        drawer.style.setProperty("--drawer-backdrop", ratio.toFixed(3));
+      }, { passive: true });
+    }
+
+    drawerOpenBtn.addEventListener("click", () => openDrawer(false));
+    activeModulePill.addEventListener("click", () => openDrawer(false));
+    drawerCloseBtn.addEventListener("click", closeDrawer);
+
+    drawer.addEventListener("click", (event) => {
+      if (!sheet.contains(event.target)) closeDrawer();
     });
+
+    drawer.addEventListener("cancel", (event) => {
+      if (event.cancelable) {
+        event.preventDefault();
+        closeDrawer();
+      }
+    });
+
+    // Cmd/Ctrl+K shortcut pops out the sidebar and focuses quick jump
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (drawer.open) closeDrawer();
+        else openDrawer(true);
+      }
+    });
+
+    function selectModule(btn) {
+      const target = btn.dataset.tab;
+      tabBtns.forEach((b) => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+      tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${target}`));
+      if (activeModuleName) {
+        activeModuleName.textContent = btn.dataset.label || btn.textContent.trim();
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      closeDrawer();
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => selectModule(btn));
+    });
+
+    // Quick module filter inside drawer
+    if (drawerFilter) {
+      drawerFilter.addEventListener("input", () => {
+        const q = drawerFilter.value.trim().toLowerCase();
+        drawer.querySelectorAll(".drawer-group").forEach((group) => {
+          let visibleCount = 0;
+          group.querySelectorAll(".tab-btn").forEach((b) => {
+            const match = !q || b.textContent.toLowerCase().includes(q) || (b.dataset.tab || "").includes(q);
+            b.classList.toggle("hidden", !match);
+            if (match) visibleCount++;
+          });
+          group.classList.toggle("hidden", visibleCount === 0);
+        });
+      });
+      drawerFilter.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const first = Array.from(tabBtns).find((b) => !b.classList.contains("hidden"));
+          if (first) selectModule(first);
+        }
+      });
+    }
 
     // Modal
     const infoModal = document.getElementById("info-modal");
     document.getElementById("open-info-btn").addEventListener("click", () => infoModal.classList.remove("hidden"));
+    document.getElementById("drawer-sources-btn").addEventListener("click", () => {
+      closeDrawer();
+      setTimeout(() => infoModal.classList.remove("hidden"), 120);
+    });
     document.getElementById("close-info-btn").addEventListener("click", () => infoModal.classList.add("hidden"));
     infoModal.addEventListener("click", (e) => { if (e.target === infoModal) infoModal.classList.add("hidden"); });
 
