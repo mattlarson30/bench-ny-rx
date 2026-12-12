@@ -957,21 +957,21 @@
           <form id="ndc-live-form" class="flex flex-col sm:flex-row gap-2" autocomplete="off">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="ndc-live-query" type="search" inputmode="search" enterkeyhint="search" placeholder="NDC (e.g., 31722-0562-24) or drug name..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+              <input id="ndc-live-query" type="search" inputmode="search" enterkeyhint="search" placeholder="NDC (e.g., 31722-0562-24) or drug (e.g., lidocaine patch, metformin 500mg)..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
             </div>
             <button type="submit" id="ndc-live-btn" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 inline-flex items-center justify-center gap-1.5"><i data-lucide="search" class="w-4 h-4"></i>Search</button>
           </form>
 
           <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
             <span class="text-slate-500 font-semibold">Try:</span>
+            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="lidocaine patch">lidocaine patch</button>
             <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="Eliquis">Eliquis</button>
-            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="metformin">metformin</button>
-            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="Ozempic">Ozempic</button>
+            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="metformin 500mg">metformin 500mg</button>
             <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="31722-0562-24">31722-0562-24</button>
-            <span class="text-slate-400 ml-auto">PA: 0 = none • PDP: P / N / X</span>
+            <span class="text-slate-400 ml-auto">PA: 0 = none • PDP: Y/P / N / X</span>
           </div>
 
-          <div id="ndc-live-status" class="text-xs text-slate-500">Search by full or partial NDC (dashes optional) or by brand / generic name. Up to 30 results per query.</div>
+          <div id="ndc-live-status" class="text-xs text-slate-500">Smart search: type any combination of drug name, strength, dosage form (e.g. “lidocaine patch”, “amoxicillin susp”), or NDC.</div>
           <div id="ndc-live-results" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
         </div><!-- /mc-view-ny -->
@@ -2693,15 +2693,132 @@
       catSelect.appendChild(opt);
     });
 
+    // ---- Smart Pharmacy Drug Search Helpers (multi-word, unit-aware, dosage-form synonyms, typo fallback) ----
+    const DRUG_TOKEN_SYNONYMS = {
+      TAB: ["TAB"], TABS: ["TAB"], TABLET: ["TAB"], TABLETS: ["TAB"],
+      CAP: ["CAP"], CAPS: ["CAP"], CAPSULE: ["CAP"], CAPSULES: ["CAP"],
+      SUSP: ["SUSP"], SUSPENSION: ["SUSP"],
+      SOL: ["SOLN", "SOLUTION", "SOL"], SOLN: ["SOLN", "SOLUTION", "SOL"], SOLUTION: ["SOLN", "SOLUTION"],
+      CRM: ["CREAM", "CRM"], CREAM: ["CREAM", "CRM"],
+      OINT: ["OINT"], OINTMENT: ["OINT"], UNG: ["OINT"],
+      PATCH: ["PATCH", "PTCH"], PATCHES: ["PATCH", "PTCH"], PTCH: ["PATCH", "PTCH"], TRANSDERMAL: ["PATCH", "PTCH", "TD"],
+      INH: ["INH", "HFA", "DISKUS", "ELLIPTA", "RESPIMAT", "FLEXHALER", "TWISTHALER", "HANDIHALER"],
+      INHALER: ["INH", "HFA", "DISKUS", "ELLIPTA", "RESPIMAT", "FLEXHALER", "TWISTHALER", "HANDIHALER"],
+      INHALATION: ["INH", "HFA", "NEB"],
+      PUFFER: ["INH", "HFA"],
+      SYR: ["SYR", "SYRINGE", "PEN"], SYRINGE: ["SYR", "SYRINGE", "PEN"], SYRINGES: ["SYR", "SYRINGE", "PEN"],
+      INJ: ["INJ", "VIAL", "SYR", "PEN", "AMP"], INJECTION: ["INJ", "VIAL", "SYR", "PEN"], INJECTABLE: ["INJ", "VIAL", "SYR", "PEN"],
+      SPRAY: ["SPRAY", "SPR"], SPRAYS: ["SPRAY", "SPR"], SPR: ["SPRAY", "SPR"],
+      SUPP: ["SUPP"], SUPPOSITORY: ["SUPP"], SUPPOSITORIES: ["SUPP"],
+      DROP: ["DROP", "DRP", "EYE", "OPHTH", "OTIC", "SOLN"], DROPS: ["DROP", "DRP", "EYE", "OPHTH", "OTIC", "SOLN"], DRP: ["DROP", "DRP"],
+      OPHTH: ["EYE", "OPHTH", "OPH"], OPHTHALMIC: ["EYE", "OPHTH", "OPH"], EYE: ["EYE", "OPHTH", "OPH"],
+      OTIC: ["OTIC", "EAR"], EAR: ["OTIC", "EAR"],
+      NASAL: ["NASAL", "NAS"], NOSE: ["NASAL", "NAS"],
+      TOPICAL: ["TOP", "CREAM", "CRM", "OINT", "GEL", "LOT", "PATCH", "FOAM", "SOLN"],
+      LOZ: ["LOZ"], LOZENGE: ["LOZ"], LOZENGES: ["LOZ"],
+      PKT: ["PKT", "PACK"], PACKET: ["PKT", "PACK"], PACKETS: ["PKT", "PACK"],
+      PWD: ["PWD", "POWD"], PWDR: ["PWD", "POWD"], POWDER: ["PWD", "POWD"],
+      CHEW: ["CHEW"], CHEWABLE: ["CHEW"],
+      LIQ: ["LIQ", "SOLN", "SOLUTION", "SYRUP", "ELIX", "SUSP"], LIQUID: ["LIQ", "SOLN", "SOLUTION", "SYRUP", "ELIX", "SUSP"],
+      LOT: ["LOT"], LOTION: ["LOT"],
+      SHAMP: ["SHAMP"], SHAMPOO: ["SHAMP"],
+      ODT: ["ODT", "DISINT"], DISINTEGRATING: ["ODT", "DISINT"],
+      ER: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "EXT"],
+      XR: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "EXT"],
+      XL: ["XL", "ER", "XR", "24HR"],
+      SR: ["SR", "ER", "XR", "CR", "12HR"],
+      CR: ["CR", "ER", "XR", "SR"],
+      EXTENDED: ["ER", "XR", "XL", "SR", "CR", "SA", "24HR", "12HR", "EXT"],
+      DR: ["DR", "EC", "ENT"], DELAYED: ["DR", "EC", "ENT"], EC: ["EC", "DR", "ENT"],
+      PEN: ["PEN", "KWIKPEN", "SOLOSTAR", "FLEXPEN", "FLEXTOUCH", "AUTOINJ"],
+      PENS: ["PEN", "KWIKPEN", "SOLOSTAR", "FLEXPEN", "FLEXTOUCH", "AUTOINJ"],
+      NEEDLE: ["NEEDLE", "NDL"], NEEDLES: ["NEEDLE", "NDL"],
+      STRIP: ["STRIP"], STRIPS: ["STRIP"],
+      METER: ["METER"], METERS: ["METER"],
+      VIAL: ["VIAL"], VIALS: ["VIAL"],
+      UNIT: ["UNIT"], UNITS: ["UNIT"],
+      GRAM: ["GM", "GRAM"], GRAMS: ["GM", "GRAM"], GM: ["GM", "GRAM"],
+      HCL: ["HCL"], HYDROCHLORIDE: ["HCL"],
+      SODIUM: ["SOD", "NA"], POTASSIUM: ["POT", "KCL"]
+    };
+
+    function parseDrugTokens(raw) {
+      const cleaned = String(raw || "")
+        .toUpperCase()
+        .replace(/[,;()]+/g, " ")
+        .replace(/(\d+(?:\.\d+)?)\s*(MG|MCG|ML|GM|G|MEQ|IU|UNIT|UNITS|HR)\b/g, "$1 $2")
+        .replace(/(\d+(?:\.\d+)?)\s*%/g, "$1%")
+        .replace(/\//g, " ")
+        .trim();
+      if (!cleaned) return [];
+      const seen = new Set();
+      const out = [];
+      for (const part of cleaned.split(/\s+/)) {
+        const t = part.replace(/^[-.]+|[-.]+$/g, "");
+        if (!t || seen.has(t)) continue;
+        seen.add(t);
+        out.push(t);
+      }
+      return out;
+    }
+
+    function expandDrugToken(tok) {
+      const t = String(tok || "").toUpperCase();
+      if (!t) return [];
+      if (DRUG_TOKEN_SYNONYMS[t]) return DRUG_TOKEN_SYNONYMS[t];
+      if (/^\d+(?:\.\d+)?%$/.test(t)) return [t, t.replace("%", " %")];
+      if (t.length > 4 && t.endsWith("ES") && DRUG_TOKEN_SYNONYMS[t.slice(0, -2)]) return DRUG_TOKEN_SYNONYMS[t.slice(0, -2)];
+      if (t.length > 3 && t.endsWith("S") && DRUG_TOKEN_SYNONYMS[t.slice(0, -1)]) return DRUG_TOKEN_SYNONYMS[t.slice(0, -1)];
+      if (t.length > 4 && t.endsWith("S") && !t.endsWith("US") && !t.endsWith("IS") && !t.endsWith("SS")) {
+        return [t, t.slice(0, -1)];
+      }
+      return [t];
+    }
+
+    function compileSmartDrugQuery(raw) {
+      const tokens = parseDrugTokens(raw);
+      return tokens.map((t) => expandDrugToken(t).map((v) => v.toLowerCase()));
+    }
+
+    function matchesSmartDrugQuery(haystackLower, compiled) {
+      if (!compiled || !compiled.length) return true;
+      for (let i = 0; i < compiled.length; i++) {
+        const variants = compiled[i];
+        let hit = false;
+        for (let j = 0; j < variants.length; j++) {
+          if (haystackLower.includes(variants[j])) { hit = true; break; }
+        }
+        if (!hit) return false;
+      }
+      return true;
+    }
+
+    function levenshteinDist(a, b) {
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (!al) return bl;
+      if (!bl) return al;
+      let prev = Array.from({ length: bl + 1 }, (_, i) => i);
+      for (let i = 1; i <= al; i++) {
+        const curr = [i];
+        for (let j = 1; j <= bl; j++) {
+          curr[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : 1 + Math.min(prev[j - 1], prev[j], curr[j - 1]);
+        }
+        prev = curr;
+      }
+      return prev[bl];
+    }
+
     let activeNyrxFlag = "ALL";
     function renderNyrx() {
-      const q = document.getElementById("nyrx-search").value.trim().toLowerCase();
+      const qRaw = document.getElementById("nyrx-search").value.trim();
+      const qComp = compileSmartDrugQuery(qRaw);
       const cat = catSelect.value;
       const filtered = NYRX_DATA.filter((d) => {
         if (cat !== "ALL" && d.cat !== cat) return false;
         if (activeNyrxFlag === "NEW" && !d.new1022) return false;
         else if (activeNyrxFlag !== "ALL" && activeNyrxFlag !== "NEW" && !d.flags.includes(activeNyrxFlag)) return false;
-        if (q && !(d.drug.toLowerCase().includes(q) || d.cls.toLowerCase().includes(q) || d.cat.toLowerCase().includes(q))) return false;
+        if (qComp.length && !matchesSmartDrugQuery(`${d.drug} ${d.cls} ${d.cat}`.toLowerCase(), qComp)) return false;
         return true;
       });
       document.getElementById("nyrx-match-label").textContent = `Showing ${filtered.length} of ${NYRX_DATA.length} preferred agents`;
@@ -2748,10 +2865,10 @@
 
     // PDSP Sub-tab
     function renderPdsp() {
-      const q = document.getElementById("pdsp-search").value.trim().toLowerCase();
+      const qComp = compileSmartDrugQuery(document.getElementById("pdsp-search").value.trim());
       const grid = document.getElementById("pdsp-grid");
       grid.innerHTML = Object.entries(PDSP_DATA).map(([title, items]) => {
-        const list = items.filter((it) => !q || it.toLowerCase().includes(q));
+        const list = items.filter((it) => matchesSmartDrugQuery(`${title} ${it}`.toLowerCase(), qComp));
         return `
           <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
             <div class="text-xs font-bold text-slate-800 mb-2">${esc(title)}</div>
@@ -2847,6 +2964,70 @@
         </div>`;
     }
 
+    function buildNdcTokenClause(tok, sqlEsc) {
+      const variants = expandDrugToken(tok);
+      const parts = variants.map((v) => {
+        const s = sqlEsc(v);
+        return `upper(description) like '%${s}%' OR upper(generic_name) like '%${s}%'`;
+      });
+      return `(${parts.join(" OR ")})`;
+    }
+
+    function rankNdcRows(rows, tokens, rawUpper) {
+      const primary = tokens.find((t) => /[A-Z]{2,}/.test(t)) || tokens[0] || "";
+      const scored = rows.map((r) => {
+        const desc = String(r.description || "").toUpperCase();
+        const gen = String(r.generic_name || "").toUpperCase();
+        const full = `${desc} ${gen}`;
+        let score = 0;
+        if (primary && desc.startsWith(primary)) score += 80;
+        else if (primary && gen.startsWith(primary)) score += 50;
+        else if (primary && (desc.includes(primary) || gen.includes(primary))) score += 25;
+        if (rawUpper && desc.includes(rawUpper)) score += 20;
+        let matchedTokens = 0;
+        for (const tok of tokens) {
+          if (full.includes(tok)) {
+            score += 22;
+            matchedTokens++;
+          } else {
+            const vars = expandDrugToken(tok);
+            if (vars.some((v) => full.includes(v))) {
+              score += 15;
+              matchedTokens++;
+            } else if (tok.length >= 4) {
+              const words = full.split(/[^A-Z0-9%]+/).filter((w) => w.length >= 3);
+              let bestDist = 99;
+              for (const w of words) {
+                if (Math.abs(w.length - tok.length) > 3) continue;
+                const d = levenshteinDist(tok, w);
+                if (d < bestDist) bestDist = d;
+              }
+              if (bestDist <= 1) { score += 24; matchedTokens++; }
+              else if (bestDist === 2 && tok.length >= 6) { score += 14; }
+              else if (full.includes(tok.slice(0, 4))) { score += 6; }
+            }
+          }
+        }
+        const pdp = String(r.preferred_drug_code || "").toUpperCase();
+        if (pdp === "Y" || pdp === "P") score += 4;
+        if (String(r.pa ?? "").trim() === "0") score += 2;
+        return { r, score, matchedTokens };
+      });
+      scored.sort((a, b) => b.score - a.score || (a.r.description || "").localeCompare(b.r.description || "") || (a.r.ndc || "").localeCompare(b.r.ndc || ""));
+      return scored;
+    }
+
+    async function fetchNdcSocrata(whereClause, orderClause, limit) {
+      const params = new URLSearchParams();
+      params.set("$where", whereClause);
+      if (orderClause) params.set("$order", orderClause);
+      params.set("$limit", String(limit));
+      const res = await fetch(`${NDC_LIVE_API}?${params.toString()}`, { headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    }
+
     async function searchNyrxNdc() {
       const input = document.getElementById("ndc-live-query");
       const status = document.getElementById("ndc-live-status");
@@ -2860,30 +3041,70 @@
       const digits = raw.replace(/\D/g, "");
       const isNdc = /^[\d\s-]+$/.test(raw) && digits.length >= 4;
       const sqlEsc = (s) => s.replace(/'/g, "''").toUpperCase();
-      const params = new URLSearchParams();
-      if (isNdc) {
-        params.set("$where", `replace(ndc,'-','') like '%${digits}%'`);
-        params.set("$order", "ndc");
-      } else {
-        const q = sqlEsc(raw);
-        params.set("$where", `upper(description) like '%${q}%' OR upper(generic_name) like '%${q}%'`);
-        params.set("$order", "description,ndc");
-      }
-      params.set("$limit", "30");
       status.innerHTML = `<span class="inline-flex items-center gap-1.5"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-orange-600"></i>Querying NYSDOH Open Data for ${isNdc ? "NDC" : "drug"} “${esc(raw)}”…</span>`;
       lucide.createIcons();
       try {
-        const res = await fetch(`${NDC_LIVE_API}?${params.toString()}`, { headers: { Accept: "application/json" } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
+        let rows = [];
+        let fallbackNote = "";
+        const tokens = isNdc ? [] : parseDrugTokens(raw);
+        if (isNdc) {
+          rows = await fetchNdcSocrata(`replace(ndc,'-','') like '%${digits}%'`, "ndc", 40);
+        } else {
+          if (!tokens.length) {
+            status.textContent = "Enter a drug name or NDC to search.";
+            return;
+          }
+          const strictWhere = tokens.map((t) => buildNdcTokenClause(t, sqlEsc)).join(" AND ");
+          rows = await fetchNdcSocrata(strictWhere, "description,ndc", 100);
+          if (seq !== ndcLiveSeq) return;
+
+          // Fallback 1: multi-word query had no exact all-word match -> query primary drug token and rank closest matches
+          if (!rows.length && tokens.length >= 2) {
+            const primary = tokens.find((t) => /[A-Z]{3,}/.test(t)) || tokens[0];
+            const broad = await fetchNdcSocrata(buildNdcTokenClause(primary, sqlEsc), "description,ndc", 150);
+            if (seq !== ndcLiveSeq) return;
+            if (broad.length) {
+              rows = broad;
+              fallbackNote = `No exact match for all words — showing closest matches for “${primary.toLowerCase()}”. `;
+            }
+          }
+
+          // Fallback 2: possible typo on drug name -> try prefix of primary token and fuzzy-rank
+          if (!rows.length) {
+            const primary = tokens.find((t) => /^[A-Z]{5,}$/.test(t));
+            if (primary) {
+              const pref = primary.slice(0, Math.max(4, Math.min(5, primary.length - 2)));
+              const fuzzyRows = await fetchNdcSocrata(
+                `upper(description) like '${sqlEsc(pref)}%' OR upper(generic_name) like '${sqlEsc(pref)}%'`,
+                "description,ndc",
+                150
+              );
+              if (seq !== ndcLiveSeq) return;
+              if (fuzzyRows.length) {
+                const rankedFuzzy = rankNdcRows(fuzzyRows, tokens, raw.toUpperCase()).filter((x) => x.score >= 14);
+                if (rankedFuzzy.length) {
+                  rows = rankedFuzzy.map((x) => x.r);
+                  fallbackNote = `Showing closest spelling matches for “${raw}”. `;
+                }
+              }
+            }
+          }
+
+          if (rows.length) {
+            rows = rankNdcRows(rows, tokens, raw.toUpperCase()).map((x) => x.r);
+          }
+        }
         if (seq !== ndcLiveSeq) return;
-        if (!Array.isArray(rows) || rows.length === 0) {
+        if (!rows.length) {
           results.innerHTML = "";
           status.innerHTML = `No NYRx formulary matches for “${esc(raw)}”. Not on the list generally means not covered under NYRx — verify on <a href="${NDC_LIVE_DATASET}" target="_blank" rel="noopener noreferrer" class="text-orange-600 font-semibold hover:underline">the dataset</a> or <a href="https://member.emedny.org/pharmacy/search-drugs" target="_blank" rel="noopener noreferrer" class="text-orange-600 font-semibold hover:underline">eMedNY search</a>.`;
           return;
         }
-        results.innerHTML = rows.map(renderNdcLiveCard).join("");
-        status.textContent = `${rows.length}${rows.length === 30 ? "+" : ""} result${rows.length === 1 ? "" : "s"} for ${isNdc ? "NDC" : "drug"} “${raw}”${rows.length === 30 ? " — showing first 30, refine to narrow" : ""}. Tap an NDC to copy.`;
+        const totalFetched = rows.length;
+        const shown = rows.slice(0, 40);
+        results.innerHTML = shown.map(renderNdcLiveCard).join("");
+        const moreLabel = totalFetched > 40 ? ` (showing top 40 of ${totalFetched}${totalFetched >= 100 ? "+" : ""} — add strength or form to narrow)` : "";
+        status.textContent = `${fallbackNote}${shown.length} result${shown.length === 1 ? "" : "s"} for ${isNdc ? "NDC" : "drug"} “${raw}”${moreLabel}. Tap an NDC to copy.`;
         lucide.createIcons();
       } catch (err) {
         if (seq !== ndcLiveSeq) return;
@@ -3066,8 +3287,14 @@
           <div id="oh-pdsl-table" class="rounded-xl border border-slate-200 overflow-hidden max-h-[460px] overflow-y-auto"></div>
         `;
         const drawOhPdsl = () => {
-          const q = (document.getElementById("oh-pdsl-search")?.value || "").trim().toLowerCase();
-          const filt = items.filter((x) => !q || x.prod.toLowerCase().includes(q) || x.mfr.toLowerCase().includes(q) || x.ndc.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q));
+          const qRaw = (document.getElementById("oh-pdsl-search")?.value || "").trim();
+          const qComp = compileSmartDrugQuery(qRaw);
+          const qDigits = qRaw.replace(/\D/g, "");
+          const filt = items.filter((x) => {
+            if (!qComp.length) return true;
+            if (qDigits.length >= 4 && String(x.ndc || "").replace(/\D/g, "").includes(qDigits)) return true;
+            return matchesSmartDrugQuery(`${x.prod} ${x.mfr} ${x.ndc} ${x.cat}`.toLowerCase(), qComp);
+          });
           document.getElementById("oh-pdsl-table").innerHTML = `
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] sticky top-0">
@@ -3089,7 +3316,7 @@
       if (activeMedicaidState === "NY" || !STATES_MEDICAID_DATA) return;
       const ds = STATES_MEDICAID_DATA[activeMedicaidState];
       if (!ds) return;
-      const q = document.getElementById("sm-search").value.trim().toLowerCase();
+      const qComp = compileSmartDrugQuery(document.getElementById("sm-search").value.trim());
       const clsIdx = document.getElementById("sm-cls-filter").value;
       const matches = [];
       for (let i = 0; i < ds.d.length; i++) {
@@ -3097,7 +3324,7 @@
         if (clsIdx !== "ALL" && String(r[1]) !== clsIdx) continue;
         if (activeSmStatus !== "ALL" && String(r[2]) !== activeSmStatus) continue;
         const clsName = ds.c[r[1]] || "";
-        if (q && !(r[0].toLowerCase().includes(q) || clsName.toLowerCase().includes(q) || (r[3] && r[3].toLowerCase().includes(q)))) continue;
+        if (qComp.length && !matchesSmartDrugQuery(`${r[0]} ${clsName} ${r[3] || ""}`.toLowerCase(), qComp)) continue;
         matches.push(r);
       }
       document.getElementById("sm-match-label").textContent = `Showing ${matches.length.toLocaleString()} of ${ds.d.length.toLocaleString()} ${activeMedicaidState} PDL entries`;
