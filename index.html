@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Bench — NY Clinical Rx</title>
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#121821" />
@@ -20,12 +20,13 @@
       if (tc) tc.content = saved === "dark" ? "#121821" : "#141d1b";
     })();
   </script>
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bench" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -88,7 +89,27 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--page-bg);
       color: var(--text-main);
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
       transition: background-color 160ms ease, color 160ms ease;
+    }
+    button, a, select, input, textarea {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Prevent iOS Safari auto-zoom when tapping form fields under 16px */
+    @media (max-width: 767px) {
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    main {
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -99,11 +120,14 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
-    /* Slim Dark-Chrome Top Bar */
+    /* Slim Dark-Chrome Top Bar with iPhone Notch / Dynamic Island Safe Area */
     .bench-topbar {
       background-color: var(--chrome-bg);
       border-bottom: 1px solid var(--chrome-border);
       color: var(--chrome-text);
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
     }
     .chrome-btn {
       background-color: var(--chrome-surface);
@@ -171,15 +195,30 @@
       display: flex;
       flex-direction: column;
       height: 100svh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
       background-color: var(--chrome-bg);
       color: var(--chrome-text);
       border-right: 1px solid var(--chrome-border);
       box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       scroll-snap-align: start;
       scrollbar-width: none;
     }
     .Drawer-sheet::-webkit-scrollbar { display: none; }
+
+    /* Install Modal Tabs & Floating Banners */
+    .install-tab[aria-selected="true"] {
+      background-color: var(--accent-strong);
+      color: #ffffff;
+      border-color: var(--accent-strong);
+    }
+    .safe-bottom-float {
+      bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
 
     @supports (animation-timeline: scroll()) {
       .Drawer {
@@ -253,37 +292,43 @@
     /* ==================== NIGHT SHIFT SLATE (DARK DEFAULT) ==================== */
     html[data-theme="dark"] body { background-color: #0e1319; color: #f1f5f9; }
     html[data-theme="dark"] main .bg-white,
-    html[data-theme="dark"] #info-modal .bg-white { background-color: #18202b; }
+    html[data-theme="dark"] .bench-modal .bg-white { background-color: #18202b; }
     html[data-theme="dark"] main .bg-slate-50,
-    html[data-theme="dark"] #info-modal .bg-slate-50 { background-color: #131a24; }
+    html[data-theme="dark"] .bench-modal .bg-slate-50 { background-color: #131a24; }
     html[data-theme="dark"] main .bg-slate-50\/60,
     html[data-theme="dark"] main .bg-slate-50\/70 { background-color: rgba(19, 26, 36, 0.85); }
     html[data-theme="dark"] main .bg-slate-100,
-    html[data-theme="dark"] #info-modal .bg-slate-100 { background-color: #1f2937; }
-    html[data-theme="dark"] main .bg-slate-200 { background-color: #283445; }
+    html[data-theme="dark"] .bench-modal .bg-slate-100 { background-color: #1f2937; }
+    html[data-theme="dark"] main .bg-slate-200,
+    html[data-theme="dark"] .bench-modal .bg-slate-200 { background-color: #283445; }
     html[data-theme="dark"] main .hover\:bg-slate-50:hover,
-    html[data-theme="dark"] main .hover\:bg-slate-100:hover { background-color: #253244; }
-    html[data-theme="dark"] main .hover\:bg-slate-200:hover { background-color: #2f3f56; }
+    html[data-theme="dark"] main .hover\:bg-slate-100:hover,
+    html[data-theme="dark"] .bench-modal .hover\:bg-slate-100:hover { background-color: #253244; }
+    html[data-theme="dark"] main .hover\:bg-slate-200:hover,
+    html[data-theme="dark"] .bench-modal .hover\:bg-slate-200:hover { background-color: #2f3f56; }
 
     html[data-theme="dark"] main .border-slate-100,
     html[data-theme="dark"] main .border-slate-200,
     html[data-theme="dark"] main .border-slate-200\/70,
     html[data-theme="dark"] main .border-slate-200\/80,
-    html[data-theme="dark"] #info-modal .border-slate-200 { border-color: #2a3647; }
-    html[data-theme="dark"] main .border-slate-300 { border-color: #3a4a61; }
+    html[data-theme="dark"] .bench-modal .border-slate-200 { border-color: #2a3647; }
+    html[data-theme="dark"] main .border-slate-300,
+    html[data-theme="dark"] .bench-modal .border-slate-300 { border-color: #3a4a61; }
     html[data-theme="dark"] main .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
     html[data-theme="dark"] main .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #263244; }
 
     html[data-theme="dark"] main .text-slate-900,
-    html[data-theme="dark"] #info-modal .text-slate-900 { color: #f1f5f9; }
+    html[data-theme="dark"] .bench-modal .text-slate-900 { color: #f1f5f9; }
     html[data-theme="dark"] main .text-slate-800,
-    html[data-theme="dark"] #info-modal .text-slate-800 { color: #e2e8f0; }
+    html[data-theme="dark"] .bench-modal .text-slate-800 { color: #e2e8f0; }
     html[data-theme="dark"] main .text-slate-700,
-    html[data-theme="dark"] #info-modal .text-slate-700 { color: #cbd5e1; }
+    html[data-theme="dark"] .bench-modal .text-slate-700 { color: #cbd5e1; }
     html[data-theme="dark"] main .text-slate-600,
-    html[data-theme="dark"] #info-modal .text-slate-600 { color: #94a3b8; }
-    html[data-theme="dark"] main .text-slate-500 { color: #8b9bb0; }
-    html[data-theme="dark"] main .text-slate-400 { color: #6b7d94; }
+    html[data-theme="dark"] .bench-modal .text-slate-600 { color: #94a3b8; }
+    html[data-theme="dark"] main .text-slate-500,
+    html[data-theme="dark"] .bench-modal .text-slate-500 { color: #8b9bb0; }
+    html[data-theme="dark"] main .text-slate-400,
+    html[data-theme="dark"] .bench-modal .text-slate-400 { color: #6b7d94; }
 
     html[data-theme="dark"] main input:not([type="checkbox"]):not([type="radio"]),
     html[data-theme="dark"] main select,
@@ -306,44 +351,55 @@
     /* Dark Mode Semantic Clinical Accents */
     html[data-theme="dark"] main .bg-orange-50,
     html[data-theme="dark"] main .bg-orange-50\/40,
-    html[data-theme="dark"] main .bg-orange-50\/70 { background-color: rgba(249, 115, 22, 0.13); }
+    html[data-theme="dark"] main .bg-orange-50\/70,
+    html[data-theme="dark"] .bench-modal .bg-orange-50 { background-color: rgba(249, 115, 22, 0.13); }
     html[data-theme="dark"] main .bg-orange-100,
-    html[data-theme="dark"] main .hover\:bg-orange-100:hover { background-color: rgba(249, 115, 22, 0.22); }
+    html[data-theme="dark"] main .hover\:bg-orange-100:hover,
+    html[data-theme="dark"] .bench-modal .bg-orange-100 { background-color: rgba(249, 115, 22, 0.22); }
     html[data-theme="dark"] main .border-orange-200,
-    html[data-theme="dark"] main .border-orange-300 { border-color: rgba(249, 115, 22, 0.38); }
+    html[data-theme="dark"] main .border-orange-300,
+    html[data-theme="dark"] .bench-modal .border-orange-200 { border-color: rgba(249, 115, 22, 0.38); }
     html[data-theme="dark"] main .text-orange-600,
-    html[data-theme="dark"] main .text-orange-700 { color: #fb923c; }
+    html[data-theme="dark"] main .text-orange-700,
+    html[data-theme="dark"] .bench-modal .text-orange-600,
+    html[data-theme="dark"] .bench-modal .text-orange-700 { color: #fb923c; }
     html[data-theme="dark"] main .text-orange-800,
     html[data-theme="dark"] main .text-orange-900,
-    html[data-theme="dark"] main .text-orange-950 { color: #fdba74; }
+    html[data-theme="dark"] main .text-orange-950,
+    html[data-theme="dark"] .bench-modal .text-orange-900 { color: #fdba74; }
 
     html[data-theme="dark"] main .bg-emerald-50,
-    html[data-theme="dark"] main .bg-emerald-50\/70 { background-color: rgba(16, 185, 129, 0.13); }
+    html[data-theme="dark"] main .bg-emerald-50\/70,
+    html[data-theme="dark"] .bench-modal .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.13); }
     html[data-theme="dark"] main .bg-emerald-100,
-    html[data-theme="dark"] main .hover\:bg-emerald-100:hover { background-color: rgba(16, 185, 129, 0.22); }
+    html[data-theme="dark"] main .hover\:bg-emerald-100:hover,
+    html[data-theme="dark"] .bench-modal .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22); }
     html[data-theme="dark"] main .border-emerald-200,
-    html[data-theme="dark"] main .border-emerald-300 { border-color: rgba(16, 185, 129, 0.35); }
+    html[data-theme="dark"] main .border-emerald-300,
+    html[data-theme="dark"] .bench-modal .border-emerald-200 { border-color: rgba(16, 185, 129, 0.35); }
     html[data-theme="dark"] main .text-emerald-700,
-    html[data-theme="dark"] main .text-emerald-800 { color: #6ee7b7; }
+    html[data-theme="dark"] main .text-emerald-800,
+    html[data-theme="dark"] .bench-modal .text-emerald-700,
+    html[data-theme="dark"] .bench-modal .text-emerald-800 { color: #6ee7b7; }
     html[data-theme="dark"] main .text-emerald-900,
     html[data-theme="dark"] main .text-emerald-950 { color: #a7f3d0; }
 
     html[data-theme="dark"] main .bg-amber-50,
     html[data-theme="dark"] main .bg-amber-50\/50,
     html[data-theme="dark"] main .bg-amber-50\/70,
-    html[data-theme="dark"] #info-modal .bg-amber-50 { background-color: rgba(245, 158, 11, 0.13); }
+    html[data-theme="dark"] .bench-modal .bg-amber-50 { background-color: rgba(245, 158, 11, 0.13); }
     html[data-theme="dark"] main .bg-amber-100,
     html[data-theme="dark"] main .bg-amber-100\/80,
     html[data-theme="dark"] main .bg-amber-200,
     html[data-theme="dark"] main .hover\:bg-amber-100:hover { background-color: rgba(245, 158, 11, 0.22); }
     html[data-theme="dark"] main .border-amber-200,
     html[data-theme="dark"] main .border-amber-300,
-    html[data-theme="dark"] #info-modal .border-amber-200 { border-color: rgba(245, 158, 11, 0.36); }
+    html[data-theme="dark"] .bench-modal .border-amber-200 { border-color: rgba(245, 158, 11, 0.36); }
     html[data-theme="dark"] main .text-amber-700,
     html[data-theme="dark"] main .text-amber-800 { color: #fcd34d; }
     html[data-theme="dark"] main .text-amber-900,
     html[data-theme="dark"] main .text-amber-950,
-    html[data-theme="dark"] #info-modal .text-amber-900 { color: #fde68a; }
+    html[data-theme="dark"] .bench-modal .text-amber-900 { color: #fde68a; }
 
     html[data-theme="dark"] main .bg-rose-50,
     html[data-theme="dark"] main .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.14); }
@@ -375,21 +431,25 @@
     html[data-theme="dark"] main .bg-teal-100 { background-color: rgba(20, 184, 166, 0.20); }
 
     /* Keep solid accent CTA button text crisp white */
-    html[data-theme="dark"] main .text-white { color: #ffffff; }
+    html[data-theme="dark"] main .text-white,
+    html[data-theme="dark"] .bench-modal .text-white { color: #ffffff; }
 
     /* ==================== DARK CHROME MINT (LIGHT MODE OPTION) ==================== */
     html[data-theme="light"] body { background-color: #dfe9e5; color: #0f1f1b; }
     html[data-theme="light"] main .bg-white,
-    html[data-theme="light"] #info-modal .bg-white { background-color: #f6faf8; }
+    html[data-theme="light"] .bench-modal .bg-white { background-color: #f6faf8; }
     html[data-theme="light"] main .bg-slate-50,
     html[data-theme="light"] main .bg-slate-50\/60,
-    html[data-theme="light"] main .bg-slate-50\/70 { background-color: #eaf2ee; }
-    html[data-theme="light"] main .bg-slate-100 { background-color: #dfebe6; }
-    html[data-theme="light"] main .hover\:bg-slate-100:hover { background-color: #d4e4dd; }
+    html[data-theme="light"] main .bg-slate-50\/70,
+    html[data-theme="light"] .bench-modal .bg-slate-50 { background-color: #eaf2ee; }
+    html[data-theme="light"] main .bg-slate-100,
+    html[data-theme="light"] .bench-modal .bg-slate-100 { background-color: #dfebe6; }
+    html[data-theme="light"] main .hover\:bg-slate-100:hover,
+    html[data-theme="light"] .bench-modal .hover\:bg-slate-100:hover { background-color: #d4e4dd; }
     html[data-theme="light"] main .border-slate-200,
     html[data-theme="light"] main .border-slate-200\/70,
     html[data-theme="light"] main .border-slate-200\/80,
-    html[data-theme="light"] #info-modal .border-slate-200 { border-color: #c1d3cc; }
+    html[data-theme="light"] .bench-modal .border-slate-200 { border-color: #c1d3cc; }
     html[data-theme="light"] main .border-slate-100 { border-color: #d2e0da; }
     html[data-theme="light"] main .border-slate-300 { border-color: #abc2b8; }
     html[data-theme="light"] main input:not([type="checkbox"]):not([type="radio"]),
@@ -490,9 +550,15 @@
         </div>
 
         <!-- Drawer Footer -->
-        <div class="px-3.5 py-2.5 border-t flex items-center justify-between text-[11px]" style="border-color: var(--chrome-border); color: var(--chrome-muted);">
-          <span class="inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5" style="color: #6ee7b7;"></i> No PHI</span>
-          <button id="drawer-sources-btn" type="button" class="font-semibold hover:underline" style="color: #fdba74;">Sources &amp; Disclaimer</button>
+        <div class="px-3.5 py-2.5 border-t space-y-2 text-[11px]" style="border-color: var(--chrome-border); color: var(--chrome-muted);">
+          <button id="drawer-install-btn" type="button" class="chrome-btn w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-400"></i>
+            <span>Add to Phone / Updates</span>
+          </button>
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5" style="color: #6ee7b7;"></i> No PHI</span>
+            <button id="drawer-sources-btn" type="button" class="font-semibold hover:underline" style="color: #fdba74;">Sources &amp; Disclaimer</button>
+          </div>
         </div>
       </nav>
     </div>
@@ -521,15 +587,22 @@
         <span class="hidden sm:inline-block h-4 w-px mx-0.5" style="background: var(--chrome-border);"></span>
 
         <button id="active-module-pill" type="button" aria-controls="nav-drawer"
-          class="chrome-pill-active inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate max-w-[170px] sm:max-w-xs transition"
+          class="chrome-pill-active inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate max-w-[140px] sm:max-w-xs transition"
           title="Switch clinical module">
           <span id="active-module-name" class="truncate">PI &amp; NDC</span>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
         </button>
       </div>
 
-      <!-- Right: Theme Switcher + No PHI + Sources -->
+      <!-- Right: Phone Install + Theme Switcher + No PHI + Sources -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="open-install-btn" type="button"
+          class="chrome-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
+          aria-label="Add Bench to Home Screen" title="Add Bench to Home Screen (iPhone &amp; Android)">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-400"></i>
+          <span id="install-btn-label" class="hidden sm:inline">Get App</span>
+        </button>
+
         <button id="theme-toggle-btn" type="button"
           class="chrome-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold"
           aria-label="Toggle color theme" title="Switch between Night Shift Slate and Dark Chrome Mint">
@@ -548,7 +621,7 @@
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> No PHI
         </span>
 
-        <button id="open-info-btn" type="button" class="chrome-btn inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+        <button id="open-info-btn" type="button" class="chrome-btn inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg" aria-label="Clinical sources and disclaimer">
           <i data-lucide="info" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Sources</span>
         </button>
@@ -557,8 +630,22 @@
   </header>
 
   <!-- Toast Banner -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border"
+  <div id="toast" class="fixed right-4 z-50 hidden text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border safe-bottom-float"
     style="background: var(--chrome-bg); border-color: var(--chrome-border);"></div>
+
+  <!-- Non-blocking PWA Auto-Update Banner -->
+  <div id="update-banner" role="status" aria-live="polite"
+    class="fixed left-1/2 -translate-x-1/2 z-50 hidden w-[calc(100%-1.5rem)] max-w-md px-3.5 py-2.5 rounded-2xl shadow-2xl border flex items-center justify-between gap-2.5 text-white safe-bottom-float"
+    style="background: var(--chrome-bg); border-color: rgba(249, 115, 22, 0.55);">
+    <div class="flex items-center gap-2 min-w-0">
+      <i data-lucide="sparkles" class="w-4 h-4 text-orange-400 shrink-0"></i>
+      <span class="text-xs font-semibold truncate">New Bench update ready</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="update-apply-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 transition">Refresh</button>
+      <button id="update-dismiss-btn" type="button" aria-label="Dismiss update notice" class="p-1 rounded-lg opacity-75 hover:opacity-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+  </div>
 
   <!-- Main Workspace -->
   <main class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 flex-1">
@@ -1484,11 +1571,11 @@
   </main>
 
   <!-- Sources & Disclaimer Modal -->
-  <div id="info-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-3">
+  <div id="info-modal" class="bench-modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 shadow-xl border border-slate-200 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Clinical Sources &amp; Disclaimer</h3>
-        <button id="close-info-btn" type="button" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="close-info-btn" type="button" aria-label="Close sources" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="text-xs text-slate-700 space-y-2 leading-relaxed">
         <p class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
@@ -1505,6 +1592,127 @@
           <li><strong>Prescriber Lookup:</strong> NYSDOH Medicaid Enrolled Provider Listing (health.data.ny.gov/resource/keti-qx5t), CMS NPPES NPI Registry v2.1, NYSED Office of the Professions, and DEA checksum validation.</li>
           <li><strong>Contraception:</strong> CDC U.S. Medical Eligibility Criteria (US MEC, 2024) &amp; U.S. Selected Practice Recommendations (US SPR, 2024), NYSDOH Non-Individual Specific Standing Order (PHL § 267-a / Educ. Law § 6801).</li>
         </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen (iPhone / Android / Desktop) & Auto-Updater Modal -->
+  <div id="install-modal" class="bench-modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="logo-tile w-11 h-11 rounded-xl p-1 shadow-sm shrink-0 flex items-center justify-center overflow-hidden">
+            <img src="./icon-192.png" alt="Bench app icon" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900 leading-tight">Add Bench to Your Phone</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Full-screen app · Offline access · Auto-updates</p>
+          </div>
+        </div>
+        <button id="close-install-btn" type="button" aria-label="Close install guide" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Installed Status Pill -->
+      <div id="install-standalone-banner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+        <span>Bench is already installed and running as a Home Screen app.</span>
+      </div>
+
+      <!-- Native 1-Tap Install Button (Android Chrome / Edge / Desktop Chrome) -->
+      <div id="native-install-wrap" class="hidden">
+        <button id="native-install-btn" type="button" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Install Bench App Now</span>
+        </button>
+      </div>
+
+      <!-- Device Tabs -->
+      <div class="grid grid-cols-3 gap-1.5" role="tablist" aria-label="Device install instructions">
+        <button type="button" class="install-tab px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 transition" data-platform="ios" aria-selected="true">iPhone / iPad</button>
+        <button type="button" class="install-tab px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 transition" data-platform="android" aria-selected="false">Android</button>
+        <button type="button" class="install-tab px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 transition" data-platform="desktop" aria-selected="false">Desktop</button>
+      </div>
+
+      <!-- iOS Panel -->
+      <div id="install-panel-ios" class="install-panel space-y-3 text-xs text-slate-700">
+        <div id="ios-non-safari-warn" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
+          <div class="font-bold flex items-center gap-1.5"><i data-lucide="compass" class="w-4 h-4 shrink-0"></i> Open in Safari to install on iPhone</div>
+          <p>Apple only allows adding Home Screen web apps from <strong>Safari</strong>. Copy this link and paste it into Safari:</p>
+          <button id="copy-app-url-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 text-white font-semibold">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Bench Link
+          </button>
+        </div>
+
+        <ol class="space-y-2.5">
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <div>
+              <div class="font-bold text-slate-900">Tap the Share button in Safari</div>
+              <p class="text-slate-600 mt-0.5">Look for the square with an upward arrow (<i data-lucide="share" class="w-3.5 h-3.5 inline align-text-bottom text-orange-600"></i>) at the bottom toolbar (or top right on iPad).</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <div>
+              <div class="font-bold text-slate-900">Scroll down &amp; tap “Add to Home Screen”</div>
+              <p class="text-slate-600 mt-0.5">Look for the <i data-lucide="plus-square" class="w-3.5 h-3.5 inline align-text-bottom text-orange-600"></i> <strong>Add to Home Screen</strong> option in the Share sheet.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <div>
+              <div class="font-bold text-slate-900">Tap “Add” (top right)</div>
+              <p class="text-slate-600 mt-0.5">Bench appears on your Home Screen with the white pill-and-syringe icon and launches full-screen without Safari toolbars.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Android Panel -->
+      <div id="install-panel-android" class="install-panel hidden space-y-2.5 text-xs text-slate-700">
+        <ol class="space-y-2.5">
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <div>
+              <div class="font-bold text-slate-900">Open Bench in Chrome (or Edge)</div>
+              <p class="text-slate-600 mt-0.5">If the orange <strong>Install Bench App Now</strong> button appears above, tap it for 1-step installation.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <div>
+              <div class="font-bold text-slate-900">Tap the Menu (<i data-lucide="more-vertical" class="w-3.5 h-3.5 inline align-text-bottom text-orange-600"></i>) in the top right</div>
+              <p class="text-slate-600 mt-0.5">Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <div>
+              <div class="font-bold text-slate-900">Tap “Install”</div>
+              <p class="text-slate-600 mt-0.5">Bench installs to your app drawer &amp; Home Screen with offline caching and automatic update prompts.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Desktop Panel -->
+      <div id="install-panel-desktop" class="install-panel hidden space-y-2.5 text-xs text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-bold text-slate-900">Chrome, Edge, Brave, or Safari (macOS)</div>
+          <p class="text-slate-600">Click the <strong>Install</strong> icon (<i data-lucide="monitor-down" class="w-3.5 h-3.5 inline align-text-bottom text-orange-600"></i>) on the right side of your browser address bar, or in macOS Safari choose <strong>File → Add to Dock…</strong></p>
+        </div>
+      </div>
+
+      <!-- App Version & Auto-Updater Footer -->
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-semibold text-slate-900">App Version <span id="app-version-tag" class="font-mono text-orange-600">v4</span></div>
+          <div id="update-status-text" class="text-[11px] text-slate-500 truncate">Auto-checks whenever you reopen Bench</div>
+        </div>
+        <button id="check-update-btn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-semibold transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Check Update</span>
+        </button>
       </div>
     </div>
   </div>
@@ -3374,12 +3582,205 @@ ${item.ixText}`;
     document.getElementById("spr-scenario").addEventListener("change", updateSpr);
     updateSpr();
 
-    // Init icons
+    // ==================== INSTALL ON PHONE MODAL & PWA AUTO-UPDATER ====================
+    const installModal = document.getElementById("install-modal");
+    const openInstallBtn = document.getElementById("open-install-btn");
+    const drawerInstallBtn = document.getElementById("drawer-install-btn");
+    const closeInstallBtn = document.getElementById("close-install-btn");
+    const installBtnLabel = document.getElementById("install-btn-label");
+    const installStandaloneBanner = document.getElementById("install-standalone-banner");
+    const nativeInstallWrap = document.getElementById("native-install-wrap");
+    const nativeInstallBtn = document.getElementById("native-install-btn");
+    const iosNonSafariWarn = document.getElementById("ios-non-safari-warn");
+    const copyAppUrlBtn = document.getElementById("copy-app-url-btn");
+    const installTabs = document.querySelectorAll(".install-tab");
+    const installPanels = document.querySelectorAll(".install-panel");
+    const updateBanner = document.getElementById("update-banner");
+    const updateApplyBtn = document.getElementById("update-apply-btn");
+    const updateDismissBtn = document.getElementById("update-dismiss-btn");
+    const checkUpdateBtn = document.getElementById("check-update-btn");
+    const updateStatusText = document.getElementById("update-status-text");
+    const appVersionTag = document.getElementById("app-version-tag");
+
+    let deferredInstallPrompt = null;
+    let swRegistration = null;
+    let waitingWorker = null;
+    let isRefreshingForUpdate = false;
+
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS|DuckDuckGo/i.test(ua);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    function selectInstallPlatform(platform) {
+      installTabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.platform === platform ? "true" : "false"));
+      installPanels.forEach((p) => p.classList.toggle("hidden", p.id !== `install-panel-${platform}`));
+    }
+
+    installTabs.forEach((tab) => {
+      tab.addEventListener("click", () => selectInstallPlatform(tab.dataset.platform));
+    });
+
+    if (isStandalone) {
+      installStandaloneBanner.classList.remove("hidden");
+      if (installBtnLabel) installBtnLabel.textContent = "App";
+    }
+    if (isIOS && !isIOSSafari && !isStandalone) {
+      iosNonSafariWarn.classList.remove("hidden");
+    }
+    selectInstallPlatform(isIOS ? "ios" : isAndroid ? "android" : "ios");
+
+    function openInstallModal() {
+      installModal.classList.remove("hidden");
+      lucide.createIcons();
+    }
+    function closeInstallModal() {
+      installModal.classList.add("hidden");
+    }
+
+    openInstallBtn.addEventListener("click", openInstallModal);
+    drawerInstallBtn.addEventListener("click", () => {
+      closeDrawer();
+      setTimeout(openInstallModal, 120);
+    });
+    closeInstallBtn.addEventListener("click", closeInstallModal);
+    installModal.addEventListener("click", (e) => { if (e.target === installModal) closeInstallModal(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!installModal.classList.contains("hidden")) closeInstallModal();
+        if (!infoModal.classList.contains("hidden")) infoModal.classList.add("hidden");
+      }
+    });
+
+    if (copyAppUrlBtn) {
+      copyAppUrlBtn.addEventListener("click", () => copyText(window.location.origin + window.location.pathname, "Bench link"));
+    }
+
+    // Native 1-tap install prompt on Android Chrome / Edge / Desktop Chrome
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) nativeInstallWrap.classList.remove("hidden");
+    });
+
+    if (nativeInstallBtn) {
+      nativeInstallBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        nativeInstallWrap.classList.add("hidden");
+        if (choice && choice.outcome === "accepted") {
+          showToast("Installing Bench to your Home Screen...");
+          closeInstallModal();
+        }
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      nativeInstallWrap.classList.add("hidden");
+      installStandaloneBanner.classList.remove("hidden");
+      if (installBtnLabel) installBtnLabel.textContent = "App";
+      showToast("Bench installed to Home Screen!");
+    });
+
+    // Auto-Updater UI + Service Worker Lifecycle
+    function showUpdateReady(worker) {
+      waitingWorker = worker;
+      updateBanner.classList.remove("hidden");
+      if (updateStatusText) updateStatusText.textContent = "New update ready — tap Refresh to apply";
+      lucide.createIcons();
+    }
+
+    function applyPendingUpdate() {
+      if (waitingWorker) {
+        waitingWorker.postMessage({ type: "SKIP_WAITING" });
+      } else {
+        window.location.reload();
+      }
+    }
+
+    updateApplyBtn.addEventListener("click", applyPendingUpdate);
+    updateDismissBtn.addEventListener("click", () => updateBanner.classList.add("hidden"));
+
+    function queryActiveSwVersion() {
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+      try {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = (e) => {
+          if (e.data && e.data.version && appVersionTag) {
+            appVersionTag.textContent = e.data.version;
+          }
+        };
+        navigator.serviceWorker.controller.postMessage({ type: "GET_VERSION" }, [ch.port2]);
+      } catch (_) {}
+    }
+
+    function monitorSwRegistration(reg) {
+      swRegistration = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        showUpdateReady(reg.waiting);
+      }
+      reg.addEventListener("updatefound", () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener("statechange", () => {
+          if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+            showUpdateReady(newWorker);
+          }
+        });
+      });
+      queryActiveSwVersion();
+    }
+
+    async function checkForSwUpdate(userInitiated = false) {
+      if (!swRegistration) {
+        if (userInitiated) showToast("Offline updater unavailable in this browser");
+        return;
+      }
+      if (userInitiated && updateStatusText) updateStatusText.textContent = "Checking for updates...";
+      try {
+        await swRegistration.update();
+        if (swRegistration.waiting && navigator.serviceWorker.controller) {
+          showUpdateReady(swRegistration.waiting);
+          if (userInitiated) showToast("Update ready — tap Refresh");
+        } else if (userInitiated) {
+          if (updateStatusText) updateStatusText.textContent = "Up to date · Auto-checks on reopen";
+          showToast(`Bench is up to date (${appVersionTag ? appVersionTag.textContent : "v4"})`);
+        }
+      } catch (_) {
+        if (userInitiated) {
+          if (updateStatusText) updateStatusText.textContent = "Offline — will check when reconnected";
+          showToast("Offline — update check skipped");
+        }
+      }
+    }
+
+    checkUpdateBtn.addEventListener("click", () => checkForSwUpdate(true));
+
+    // Init icons & register PWA Service Worker with auto-update checks
     lucide.createIcons();
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (isRefreshingForUpdate) return;
+        isRefreshingForUpdate = true;
+        window.location.reload();
       });
+
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then(monitorSwRegistration)
+          .catch(() => {});
+      });
+
+      // Crucial on iPhone/Android Home Screen PWAs: check for new deploys whenever resumed
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForSwUpdate(false);
+      });
+      window.addEventListener("online", () => checkForSwUpdate(false));
+      setInterval(() => checkForSwUpdate(false), 30 * 60 * 1000);
     }
   </script>
 </body>

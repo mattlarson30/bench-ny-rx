@@ -1,4 +1,5 @@
-const CACHE_NAME = "bench-ny-rx-v3";
+const APP_VERSION = "v4";
+const CACHE_NAME = `bench-ny-rx-${APP_VERSION}`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,9 +11,22 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        APP_SHELL.map((url) =>
+          fetch(new Request(url, { cache: "reload" })).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          })
+        )
+      )
+    ).then(() => self.clients.matchAll({ includeUncontrolled: true }))
+      .then((clients) => {
+        // First install activates immediately; updates wait for user refresh prompt or next app launch
+        if (!clients || clients.length === 0) {
+          return self.skipWaiting();
+        }
+      })
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -23,9 +37,17 @@ self.addEventListener("activate", (event) => {
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
+});
+
+self.addEventListener("message", (event) => {
+  if (!event.data) return;
+  if (event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  } else if (event.data.type === "GET_VERSION" && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: APP_VERSION, cache: CACHE_NAME });
+  }
 });
 
 self.addEventListener("fetch", (event) => {
@@ -36,8 +58,11 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/.netlify/")) return;
 
+  const isNav = request.mode === "navigate" || request.destination === "document";
+  const networkReq = isNav ? new Request(request, { cache: "no-cache" }) : request;
+
   event.respondWith(
-    fetch(request)
+    fetch(networkReq)
       .then((response) => {
         if (response && response.ok) {
           const clone = response.clone();
@@ -48,7 +73,7 @@ self.addEventListener("fetch", (event) => {
       .catch(() =>
         caches.match(request).then((cached) => {
           if (cached) return cached;
-          if (request.mode === "navigate") return caches.match("./index.html");
+          if (isNav) return caches.match("./index.html");
           return Response.error();
         })
       )
