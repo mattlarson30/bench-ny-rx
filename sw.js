@@ -1,4 +1,4 @@
-const APP_VERSION = "v8";
+const APP_VERSION = "v9";
 const CACHE_NAME = `bench-ny-rx-${APP_VERSION}`;
 const APP_SHELL = [
   "./",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
+  "./bench-wordmark.png",
   "./data/states_medicaid_bundle.json"
 ];
 
