@@ -8,7 +8,7 @@ Shareable mobile-friendly PWA clinical bench reference for New York community ph
 - **Opioid MME:** Multi-drug daily MME calculator (CDC 2022 MMWR conversion factors).
 - **Renal & Peds:** Cockcroft-Gault CrCl auto-flagger (14 drugs) + pediatric weight-based dosing & volume calculator with hard adult max caps.
 - **Conversions & TE:** Oral steroids, loop diuretics, ACC/AHA statins, GINA 2025/2026 ICS tiers, insulin, NY Educ. Law § 6816-a interchangeable biosimilars, and Orange Book TE/NTI traps.
-- **NY Vet Rx:** Mandatory species/weight/breed safety gate, MDR1 breed screen, U-40 vs. U-100 syringe matcher, 34-drug retail vet formulary, and NY vet / I-STOP / AMDUCA rules.
+- **Vet Rx:** Mandatory species/weight/breed safety gate, MDR1 breed screen, U-40 vs. U-100 syringe matcher, 34-drug retail vet formulary, and NY vet / I-STOP / AMDUCA rules.
 - **Vaccines (CDC 2026):** Interactive adult screener + Adult & Child immunization tables (amended Apr 27, 2026 + 2026–2027 interim influenza guidance).
 - **Travel Rx (CDC):** 26 curated destinations + live CDC Travelers' Health deep-link for any country worldwide, malaria prophylaxis, and travel vaccine lead times.
 
