@@ -577,8 +577,8 @@
   <!-- Slim Single-Row Dark-Chrome Top Header (~52px) -->
   <header class="bench-topbar sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-4 h-13 py-2 flex items-center justify-between gap-2">
-      <!-- Left: Menu Trigger + White-Tile Logo 5 + Bench Name + Active Module Switcher Pill -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+      <!-- Left: Menu Trigger + White-Tile Logo 5 + Bench Name -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <button id="drawer-open" type="button" aria-label="Open clinical modules menu" aria-expanded="false" aria-controls="nav-drawer"
           class="chrome-btn inline-flex items-center justify-center w-9 h-9 rounded-lg shrink-0" title="Modules (⌘K)">
           <i data-lucide="panel-left" class="w-4 h-4"></i>
@@ -595,21 +595,19 @@
             <p class="hidden sm:block text-[10px] font-semibold mt-0.5" style="color: #6ee7b7;">Clinical Rx</p>
           </div>
         </div>
+      </div>
 
-        <span class="hidden sm:inline-block h-4 w-px mx-0.5" style="background: var(--chrome-border);"></span>
-
+      <!-- Right: Active Module Dropdown + Phone Install + Theme Switcher + No PHI + Sources -->
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
         <button id="active-module-pill" type="button" aria-controls="nav-drawer"
-          class="chrome-pill-active inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate max-w-[98px] sm:max-w-xs transition"
+          class="chrome-pill-active inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold truncate max-w-[104px] sm:max-w-xs transition"
           title="Switch clinical module">
           <span id="active-module-name" class="truncate">PI &amp; NDC</span>
           <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 opacity-80"></i>
         </button>
-      </div>
 
-      <!-- Right: Phone Install + Theme Switcher + No PHI + Sources -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="open-install-btn" type="button"
-          class="chrome-btn inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold"
+          class="chrome-btn inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold shrink-0"
           aria-label="Add Bench to Home Screen" title="Add Bench to Home Screen (iPhone &amp; Android)">
           <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-400"></i>
           <span id="install-btn-label" class="hidden sm:inline">Get App</span>
