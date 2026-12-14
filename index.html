@@ -707,7 +707,7 @@
       <div id="pi-status" class="hidden text-sm p-4 rounded-xl border"></div>
       <div class="space-y-4">
         <div id="pi-detail-col">
-          <div id="pi-detail-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div id="pi-detail-card" class="scroll-mt-16 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
             <div class="text-center py-8 text-slate-500">
               <i data-lucide="book-open" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
               <p class="text-sm font-medium text-slate-700">Search any US drug or NDC to view its live FDA Package Insert</p>
@@ -722,7 +722,7 @@
             </div>
           </div>
         </div>
-        <div id="pi-list-col" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5 hidden">
+        <div id="pi-list-col" class="scroll-mt-16 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5 hidden">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-bold uppercase tracking-wide text-slate-600" id="pi-result-count">Matching Labels</div>
             <span class="text-[11px] text-slate-400">Tap any label to load above</span>
@@ -3026,7 +3026,7 @@
 
       // 3. Max Dose / Ceiling
       const dosItems = splitSplItems(dosRaw);
-      const maxDoseRe = /\b(do not exceed|not to exceed|should not exceed|maximum(?:\s+recommended)?(?:\s+daily|\s+single|\s+total|\s+weekly)?\s+dos(?:e|age)|max(?:imum)?\s+(?:daily\s+)?(?:dose|of)\b|up to a maximum of|exceed(?:ing)?\s+\d)/i;
+      const maxDoseRe = /\b(do not exceed|not to exceed|should not exceed|maximum(?:\s+recommended)?(?:\s+daily|\s+single|\s+total|\s+weekly)?\s+dos(?:e|age)|max(?:imum)?\s+(?:daily\s+)?(?:dose|of)\b|up to a maximum of|exceed(?:ing)?\s+\d|dos(?:e|age)\s+(?:above|greater than|over)\s+\d)/i;
       const maxDoseHits = dedupeTrimItems(dosItems.filter((s) => maxDoseRe.test(s)), 3, 180);
 
       // 4. Starting & Maintenance Dosing
@@ -3186,7 +3186,7 @@
             ${h.boxedHeadline ? `
               <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-300 space-y-1">
                 <div class="text-xs font-bold text-rose-900">${esc(h.boxedHeadline)}</div>
-                ${h.boxedSummary ? `<p class="text-xs text-rose-900/90 leading-relaxed">${esc(h.boxedSummary)}</p>` : ""}
+                ${h.boxedSummary ? `<p class="text-xs text-rose-900 leading-relaxed">${esc(h.boxedSummary)}</p>` : ""}
               </div>
             ` : ""}
 
