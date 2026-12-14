@@ -1191,128 +1191,480 @@
     </section>
 
     <!-- ==================== TAB 5: CONVERSIONS & TE TRAPS ==================== -->
-    <section id="panel-conv" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <!-- Oral Steroid Converter -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-          <h2 class="text-base font-bold text-slate-900">Oral Corticosteroid Converter</h2>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1" for="steroid-src">Source Steroid</label>
-              <select id="steroid-src" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
-                <option value="prednisone" selected>Prednisone (5 mg eq)</option>
-                <option value="prednisolone">Prednisolone (5 mg eq)</option>
-                <option value="methylprednisolone">Methylprednisolone (4 mg eq)</option>
-                <option value="dexamethasone">Dexamethasone (0.75 mg eq)</option>
-                <option value="hydrocortisone">Hydrocortisone (20 mg eq)</option>
-                <option value="triamcinolone">Triamcinolone (4 mg eq)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1" for="steroid-dose">Daily Dose (mg)</label>
-              <input id="steroid-dose" type="number" min="0" step="0.5" value="40" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-            </div>
-          </div>
-          <div id="steroid-results" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-          <p class="text-xs text-slate-500"><strong>Pearl:</strong> Prefer <strong>prednisolone</strong> in severe hepatic impairment. Avoid substituting dexamethasone when mineralocorticoid activity is required (primary adrenal insufficiency).</p>
+    <section id="panel-conv" class="tab-panel hidden space-y-4">
+      <!-- Sub-tab Navigation Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Clinical Conversions &amp; Therapeutic Equivalence</h2>
+          <p class="text-xs text-slate-500">Oral steroids, loops, statins &amp; ICS • GLP-1/GIP • Insulin BUD/PK • Topical steroids &amp; FTU • Biosimilars &amp; Orange Book TE</p>
         </div>
-
-        <!-- Loop Diuretic Converter -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-          <h2 class="text-base font-bold text-slate-900">Oral Loop Diuretic Converter</h2>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1" for="loop-src">Source Loop Diuretic</label>
-              <select id="loop-src" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
-                <option value="furosemide" selected>Furosemide PO (40 mg eq)</option>
-                <option value="torsemide">Torsemide PO (20 mg eq)</option>
-                <option value="bumetanide">Bumetanide PO (1 mg eq)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1" for="loop-dose">Oral Dose (mg)</label>
-              <input id="loop-dose" type="number" min="0" step="0.5" value="40" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-            </div>
-          </div>
-          <div id="loop-results" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-          <p class="text-xs text-slate-500"><strong>Pearl:</strong> Torsemide &amp; bumetanide have ~80–100% oral bioavailability (more predictable in gut edema) vs. furosemide ~50% (erratic 10–100%; PO:IV ≈ 2:1).</p>
+        <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
+          <button type="button" id="conv-sub-core" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">Steroids, Loops &amp; Statins</button>
+          <button type="button" id="conv-sub-glp1" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">GLP-1 / GIP</button>
+          <button type="button" id="conv-sub-insulin" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Insulin Reference</button>
+          <button type="button" id="conv-sub-topical" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Topical Steroids</button>
+          <button type="button" id="conv-sub-te" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Biosimilars &amp; TE</button>
         </div>
       </div>
 
-      <!-- Statins & ICS -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">Statin Intensity (ACC/AHA)</h3>
-            <div class="flex gap-1">
-              <button type="button" class="statin-btn px-2 py-1 text-xs font-semibold rounded-lg bg-orange-600 text-white" data-tier="high">High</button>
-              <button type="button" class="statin-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700" data-tier="mod">Mod</button>
-              <button type="button" class="statin-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700" data-tier="low">Low</button>
+      <!-- SUB-TAB 1: STEROIDS, LOOPS & STATINS -->
+      <div id="conv-view-core" class="space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Oral Steroid Converter -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Oral Corticosteroid Converter</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="steroid-src">Source Steroid</label>
+                <select id="steroid-src" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                  <option value="prednisone" selected>Prednisone (5 mg eq)</option>
+                  <option value="prednisolone">Prednisolone (5 mg eq)</option>
+                  <option value="methylprednisolone">Methylprednisolone (4 mg eq)</option>
+                  <option value="dexamethasone">Dexamethasone (0.75 mg eq)</option>
+                  <option value="hydrocortisone">Hydrocortisone (20 mg eq)</option>
+                  <option value="triamcinolone">Triamcinolone (4 mg eq)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="steroid-dose">Daily Dose (mg)</label>
+                <input id="steroid-dose" type="number" min="0" step="0.5" value="40" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
             </div>
+            <div id="steroid-results" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <p class="text-xs text-slate-500"><strong>Pearl:</strong> Prefer <strong>prednisolone</strong> in severe hepatic impairment. Avoid substituting dexamethasone when mineralocorticoid activity is required (primary adrenal insufficiency).</p>
           </div>
-          <div id="statin-body" class="text-xs space-y-2"></div>
-          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            <strong>CYP3A4 Interaction Swap:</strong> When avoiding simvastatin/atorvastatin (clarithromycin, Paxlovid, azoles), <strong>rosuvastatin</strong>, <strong>pravastatin</strong>, or <strong>pitavastatin</strong> are cleanest.
+
+          <!-- Loop Diuretic Converter -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Oral Loop Diuretic Converter</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="loop-src">Source Loop Diuretic</label>
+                <select id="loop-src" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                  <option value="furosemide" selected>Furosemide PO (40 mg eq)</option>
+                  <option value="torsemide">Torsemide PO (20 mg eq)</option>
+                  <option value="bumetanide">Bumetanide PO (1 mg eq)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1" for="loop-dose">Oral Dose (mg)</label>
+                <input id="loop-dose" type="number" min="0" step="0.5" value="40" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <div id="loop-results" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <p class="text-xs text-slate-500"><strong>Pearl:</strong> Torsemide &amp; bumetanide have ~80–100% oral bioavailability (more predictable in gut edema) vs. furosemide ~50% (erratic 10–100%; PO:IV &approx; 2:1).</p>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900">ICS Daily Metered Dose Tiers (GINA 2025/2026, &ge;12 yrs)</h3>
+        <!-- Statins & ICS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Statin Intensity (ACC/AHA)</h3>
+              <div class="flex gap-1">
+                <button type="button" class="statin-btn px-2 py-1 text-xs font-semibold rounded-lg bg-orange-600 text-white" data-tier="high">High</button>
+                <button type="button" class="statin-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700" data-tier="mod">Mod</button>
+                <button type="button" class="statin-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700" data-tier="low">Low</button>
+              </div>
+            </div>
+            <div id="statin-body" class="text-xs space-y-2"></div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              <strong>CYP3A4 Interaction Swap:</strong> When avoiding simvastatin/atorvastatin (clarithromycin, Paxlovid, azoles), <strong>rosuvastatin</strong>, <strong>pravastatin</strong>, or <strong>pitavastatin</strong> are cleanest.
+            </div>
           </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">ICS Daily Metered Dose Tiers (GINA 2025/2026, &ge;12 yrs)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-1.5 pr-2">ICS / Device</th>
+                    <th class="py-1.5 px-2">Low</th>
+                    <th class="py-1.5 px-2">Medium</th>
+                    <th class="py-1.5 pl-2">High</th>
+                  </tr>
+                </thead>
+                <tbody id="ics-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 p-2.5 rounded-xl">
+              <strong>MART Alert:</strong> Only <strong>formoterol</strong>-containing ICS/LABAs (e.g., Symbicort/budesonide-formoterol) can be used as reliever; salmeterol/vilanterol (Advair/Breo) cannot.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: GLP-1 / GIP -->
+      <div id="conv-view-glp1" class="hidden space-y-4">
+        <!-- FDA-Labeled Semaglutide Switches (2026) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">FDA-Labeled Semaglutide Switches (2026)</h3>
+              <p class="text-xs text-slate-500">Bioequivalent Rybelsus R1 &harr; Ozempic Oral R2 &amp; SQ &harr; Oral transition rules</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">FDA-Labeled</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200 space-y-1.5">
+              <div class="font-bold text-orange-900">Rybelsus R1 &harr; Ozempic Oral R2</div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>R1 7 mg &harr; R2 4 mg</strong><br />
+                <strong>R1 14 mg &harr; R2 9 mg</strong><br />
+                Switch on the <strong>very next day</strong> after completing Day 30 initiation (do <strong>not</strong> switch during the 30-day starter dose: R1 3 mg / R2 1.5 mg).
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+              <div class="font-bold text-indigo-900">Ozempic SQ 0.5 mg &rarr; Oral</div>
+              <p class="text-slate-700 leading-relaxed">
+                Start <strong>Rybelsus R1 7 mg or 14 mg</strong> (or <strong>Ozempic Oral R2 4 mg or 9 mg</strong>) <strong>1 week (7 days) after</strong> the last SQ Ozempic 0.5 mg injection.
+              </p>
+              <p class="text-[11px] text-slate-500">Reverse (R1 14 mg / R2 9 mg &rarr; Ozempic SQ 0.5 mg): start SQ the day after the last oral dose.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div class="font-bold text-amber-900">Oral Formulation &amp; Dosing Guardrail</div>
+              <p class="text-slate-700 leading-relaxed">
+                <strong>Never combine R1 &amp; R2</strong> strengths (e.g., two 7 mg R1 &ne; 14 mg; R1 &amp; R2 have different bioavailability). Take on an empty stomach with <strong>&le;4 oz plain water</strong>; wait <strong>&ge;30 min</strong> before food, drink, or other oral meds.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cross-Agent Approximate Switching Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Cross-Agent Approximate Dose-Tier Switching</h3>
+              <p class="text-xs text-slate-500">Clinical approximation for formulary / shortage swaps — verify patient GI tolerance &amp; indication</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Approximate</span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+            <strong>Tirzepatide (Mounjaro / Zepbound) Caution:</strong> Because dual GIP/GLP-1 agonism increases GI intolerance on cross-switches, <strong>start tirzepatide conservatively at 2.5–5 mg weekly</strong> (even from high-dose semaglutide/dulaglutide) and titrate q4w as tolerated.
+          </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
               <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
-                  <th class="py-1.5 pr-2">ICS / Device</th>
-                  <th class="py-1.5 px-2">Low</th>
-                  <th class="py-1.5 px-2">Medium</th>
-                  <th class="py-1.5 pl-2">High</th>
+                <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                  <th class="py-2 px-2.5 font-bold">Tier</th>
+                  <th class="py-2 px-2.5 font-bold">Ozempic (SQ wkly)</th>
+                  <th class="py-2 px-2.5 font-bold">Wegovy (SQ wkly)</th>
+                  <th class="py-2 px-2.5 font-bold">Rybelsus R1 / Ozempic Oral R2 (PO QD)</th>
+                  <th class="py-2 px-2.5 font-bold">Trulicity (SQ wkly)</th>
+                  <th class="py-2 px-2.5 font-bold">Victoza / Saxenda (SQ QD)</th>
+                  <th class="py-2 px-2.5 font-bold">Mounjaro / Zepbound (SQ wkly)</th>
                 </tr>
               </thead>
-              <tbody id="ics-tbody" class="divide-y divide-slate-100"></tbody>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px]">Starter</span></td>
+                  <td class="py-2 px-2.5">0.25 mg</td>
+                  <td class="py-2 px-2.5">0.25 mg</td>
+                  <td class="py-2 px-2.5">R1: 3 mg / R2: 1.5 mg</td>
+                  <td class="py-2 px-2.5">0.75 mg</td>
+                  <td class="py-2 px-2.5">0.6 mg</td>
+                  <td class="py-2 px-2.5 font-semibold text-orange-700">2.5 mg</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">Low</span></td>
+                  <td class="py-2 px-2.5">0.5 mg</td>
+                  <td class="py-2 px-2.5">0.5 mg</td>
+                  <td class="py-2 px-2.5">R1: 7 mg / R2: 4 mg</td>
+                  <td class="py-2 px-2.5">1.5 mg</td>
+                  <td class="py-2 px-2.5">1.2 mg (Vic) / 1.2–1.8 mg (Sax)</td>
+                  <td class="py-2 px-2.5 font-semibold text-orange-700">2.5–5 mg</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px]">Moderate</span></td>
+                  <td class="py-2 px-2.5">1 mg</td>
+                  <td class="py-2 px-2.5">1 mg – 1.7 mg</td>
+                  <td class="py-2 px-2.5">R1: 14 mg / R2: 9 mg</td>
+                  <td class="py-2 px-2.5">3 mg</td>
+                  <td class="py-2 px-2.5">1.8 mg (Vic max) / 2.4 mg (Sax)</td>
+                  <td class="py-2 px-2.5 font-semibold text-orange-700">Start 2.5–5 mg &rarr; 7.5–10 mg</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900"><span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px]">High</span></td>
+                  <td class="py-2 px-2.5">2 mg</td>
+                  <td class="py-2 px-2.5">2.4 mg</td>
+                  <td class="py-2 px-2.5 text-slate-400">No oral eq &gt; R1 14 / R2 9 mg</td>
+                  <td class="py-2 px-2.5">4.5 mg</td>
+                  <td class="py-2 px-2.5">3 mg (Sax max)</td>
+                  <td class="py-2 px-2.5 font-semibold text-orange-700">Start 5 mg &rarr; 10–15 mg</td>
+                </tr>
+              </tbody>
             </table>
           </div>
-          <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 p-2.5 rounded-xl">
-            <strong>MART Alert:</strong> Only <strong>formoterol</strong>-containing ICS/LABAs (e.g., Symbicort/budesonide-formoterol) can be used as reliever; salmeterol/vilanterol (Advair/Breo) cannot.
-          </p>
+          <p class="text-[11px] text-slate-500"><strong>Switch Timing:</strong> Weekly &rarr; Weekly: start new agent 1 week after last dose. Daily liraglutide &rarr; Weekly: start next day. Weekly &rarr; Daily liraglutide: start 1 week after last weekly dose.</p>
+        </div>
+
+        <!-- FDA Missed-Dose & Re-Titration Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">FDA Missed-Dose &amp; Re-Titration Rules</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                  <th class="py-2 px-2.5 font-bold">Agent</th>
+                  <th class="py-2 px-2.5 font-bold">Missed-Dose Window</th>
+                  <th class="py-2 px-2.5 font-bold">If Past Window / Re-Titration &amp; Day-Change Rule</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900">Ozempic (semaglutide SQ)</td>
+                  <td class="py-2 px-2.5"><span class="font-semibold text-emerald-800">&le;5 days</span> after missed dose</td>
+                  <td class="py-2 px-2.5">If &gt;5 days, skip &amp; take next scheduled dose. Day change allowed if &ge;48 h between doses.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900">Wegovy (semaglutide SQ)</td>
+                  <td class="py-2 px-2.5"><span class="font-semibold text-emerald-800">&gt;2 days (48 h)</span> before next dose</td>
+                  <td class="py-2 px-2.5">If &lt;2 days before next dose, skip &amp; resume regular schedule. If &gt;2 weeks missed, resume or consider stepping down/re-titrating for GI tolerance.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900">Mounjaro / Zepbound (tirzepatide)</td>
+                  <td class="py-2 px-2.5"><span class="font-semibold text-emerald-800">&le;4 days (96 h)</span> after missed dose</td>
+                  <td class="py-2 px-2.5">If &gt;4 days, skip &amp; take next scheduled dose. Changing injection day requires <strong>&ge;72 hours (3 days)</strong> between any two doses.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900">Trulicity (dulaglutide)</td>
+                  <td class="py-2 px-2.5"><span class="font-semibold text-emerald-800">&ge;72 hours (3 days)</span> before next dose</td>
+                  <td class="py-2 px-2.5">If &lt;72 hours until next scheduled dose, skip missed dose &amp; resume regular day. Changing day also requires &ge;72 h spacing.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900">Victoza / Saxenda (liraglutide QD)</td>
+                  <td class="py-2 px-2.5">Skip &amp; resume next day (&le;3 days)</td>
+                  <td class="py-2 px-2.5"><strong class="text-rose-800">If &gt;3 days missed: restart at 0.6 mg daily</strong> and re-titrate to avoid severe GI intolerance.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-2.5 font-bold text-slate-900">Rybelsus (R1) / Ozempic Oral (R2)</td>
+                  <td class="py-2 px-2.5 font-semibold text-amber-900">Skip missed tablet</td>
+                  <td class="py-2 px-2.5"><strong>Skip &amp; resume next morning</strong> on an empty stomach. Never take two tablets on the same day.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- Insulin, Biosimilars & Orange Book Traps -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2 text-xs">
-          <h3 class="text-sm font-bold text-slate-900">Insulin Conversions</h3>
-          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
-            <strong>CRITICAL: Toujeo (U-300) &rarr; Glargine U-100:</strong> Reduce daily dose by <strong>20%</strong> to prevent hypoglycemia.
+      <!-- SUB-TAB 3: INSULIN REFERENCE -->
+      <div id="conv-view-insulin" class="hidden space-y-4">
+        <!-- Basal / Premix / Concentrated Conversions -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Basal, Premix &amp; Concentrated Insulin Conversions</h3>
+              <p class="text-xs text-slate-500">FDA-labeled dose adjustments &amp; high-alert concentrated-pen guardrails</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">High-Alert Drug</span>
           </div>
-          <ul class="list-disc pl-4 space-y-1 text-slate-700">
-            <li><strong>Glargine U-100 &harr; Detemir / Degludec:</strong> 1:1 unit-for-unit (reduce total daily dose <strong>20%</strong> if switching from BID NPH/detemir to QD glargine/degludec).</li>
-            <li><strong>Glargine U-100 &rarr; Toujeo U-300:</strong> Start 1:1 (often needs ~10–18% higher titration).</li>
-            <li><strong>Rapid Analogs (Humalog/NovoLog/Apidra):</strong> 1:1; monitor Fiasp/Lyumjev ultra-rapid lows.</li>
-          </ul>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+              <div class="font-bold text-rose-900">Toujeo U-300 &rarr; U-100 Glargine / Degludec</div>
+              <p class="text-slate-700"><strong>Reduce daily dose by 20% (-20%)</strong> to prevent severe hypoglycemia (U-300 has lower bioavailability than U-100).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+              <div class="font-bold text-amber-900">NPH BID &rarr; QD Basal (Glargine / Degludec)</div>
+              <p class="text-slate-700"><strong>Reduce total daily dose by 20% (-20%)</strong> when switching from twice-daily NPH (or BID detemir) to once-daily basal.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+              <div class="font-bold text-indigo-900">Premix &rarr; Basal-Bolus</div>
+              <p class="text-slate-700">Use a <strong>50/50 split</strong> of total daily dose: <strong>50%</strong> QD basal + <strong>50%</strong> rapid-acting bolus divided TID pre-meals (consider -10–20% if lows).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-900">U-100 Basal &rarr; Toujeo U-300</div>
+              <p class="text-slate-700">Start <strong>1:1</strong> unit-for-unit. Note: patients frequently require ~10–18% upward titration after 1–2 weeks to maintain control.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+              <div class="font-bold text-rose-900">Tresiba U-200 &amp; Humalog / Lyumjev U-200</div>
+              <p class="text-slate-700"><strong>1:1</strong> unit-for-unit (pen dials exact units). <strong>NEVER withdraw with a U-100 syringe</strong> (2&times; overdose hazard).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+              <div class="font-bold text-rose-900">Humulin R U-500 (TDD &gt;200 U/d)</div>
+              <p class="text-slate-700"><strong>1:1 of TDD</strong> divided <strong>BID or TID</strong> (30 min pre-meal). Dispense <strong>U-500 KwikPen or dedicated green U-500 syringe ONLY</strong>.</p>
+            </div>
+          </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2 text-xs">
-          <h3 class="text-sm font-bold text-slate-900">NY Interchangeable Biosimilars</h3>
-          <p class="text-slate-500">NY Educ. Law § 6816-a: Notify prescriber within 5 business days; verify live Purple Book.</p>
-          <ul class="list-disc pl-4 space-y-1 text-slate-700">
-            <li><strong>Lantus (Glargine U-100):</strong> Interchangeable = <strong>Semglee, Rezvoglar, Langlara</strong>. <strong>Basaglar is NOT</strong> interchangeable (505(b)(2)).</li>
-            <li><strong>NovoLog (Aspart):</strong> Interchangeable = <strong>Kirsty</strong> (verify newer aspart products in Purple Book).</li>
-            <li><strong>Humira (Adalimumab):</strong> Interchangeable = <strong>Cyltezo, Abrilada, Simlandi</strong> (match exact conc/citrate-free).</li>
-            <li><strong>Prolia/Xgeva &amp; Stelara:</strong> Confirm exact reference &amp; SC/IV formulation in Purple Book.</li>
-          </ul>
+        <!-- Searchable Room-Temp BUD & Pen/Vial Day-Supply Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">In-Use Room-Temp BUD &amp; Pen / Vial Day-Supply Reference</h3>
+              <p class="text-xs text-slate-500">Verify opened beyond-use date (BUD) so billed day supply never exceeds stability</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="insulin-bud-search" type="text" placeholder="Filter insulin, pen, vial, BUD..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] sticky top-0">
+                <tr class="border-b border-slate-200">
+                  <th class="py-2 px-3">Product / Insulin</th>
+                  <th class="py-2 px-3">In-Use BUD</th>
+                  <th class="py-2 px-3">Storage Once Opened</th>
+                  <th class="py-2 px-3">Units / Device &amp; Pack</th>
+                </tr>
+              </thead>
+              <tbody id="insulin-bud-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500"><strong>Day-Supply Audit Pearl:</strong> <code>Day Supply = min(Total Units &divide; TDD, Opened BUD &times; # of Pens/Vials)</code>. Always dispense intact boxes when required by PBM/Medicaid audit rules.</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2 text-xs">
-          <h3 class="text-sm font-bold text-slate-900">Orange Book TE &amp; NTI Traps</h3>
-          <ul class="list-disc pl-4 space-y-1 text-slate-700">
-            <li><strong>Levothyroxine:</strong> AB1–AB4 across brands; Tirosint not AB to tablets. Avoid switches; recheck TSH 6–8 wks.</li>
-            <li><strong>Concerta (Methylphenidate ER):</strong> Never substitute <strong>BX</strong> generics.</li>
-            <li><strong>Nifedipine ER:</strong> AB1 (Procardia XL) &ne; AB2 (Adalat CC, empty stomach).</li>
-            <li><strong>Diltiazem ER:</strong> Distinct AB1–AB4 groups.</li>
-            <li><strong>NTI Drugs:</strong> Tacrolimus (Prograf &ne; Astagraf XL &ne; Envarsus XR), Cyclosporine (modified Neoral/Gengraf &ne; Sandimmune), warfarin, phenytoin, carbamazepine, lithium, digoxin, theophylline.</li>
-          </ul>
+        <!-- Onset / Peak / Duration PK Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Insulin Pharmacokinetics (Onset / Peak / Duration)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                  <th class="py-2 px-2.5 font-bold">Class</th>
+                  <th class="py-2 px-2.5 font-bold">Agents</th>
+                  <th class="py-2 px-2.5 font-bold">Onset</th>
+                  <th class="py-2 px-2.5 font-bold">Peak</th>
+                  <th class="py-2 px-2.5 font-bold">Duration</th>
+                </tr>
+              </thead>
+              <tbody id="insulin-pk-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 4: TOPICAL STEROIDS -->
+      <div id="conv-view-topical" class="hidden space-y-4">
+        <!-- Interactive Fingertip Unit (FTU) Tube Calculator -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Fingertip Unit (FTU) Tube &amp; Day-Supply Calculator</h3>
+              <p class="text-xs text-slate-500">Adult FTU standard: <strong>1 FTU &approx; 0.5 g</strong> (covers ~2 adult palm areas; 5 mm nozzle from distal crease to tip)</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg cursor-pointer select-none">
+              <input id="ftu-class1" type="checkbox" class="rounded accent-orange-600" />
+              <span>Class 1 (Super-Potent)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="ftu-area">Adult Body Area</label>
+              <select id="ftu-area" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="0.5">Small Spot / 1 Palm Area (0.5 FTU)</option>
+                <option value="1">One Hand — Front &amp; Back (1 FTU)</option>
+                <option value="2">Both Hands (2 FTU)</option>
+                <option value="2">One Foot (2 FTU)</option>
+                <option value="2.5">Face &amp; Neck (2.5 FTU)</option>
+                <option value="3">One Arm excl. Hand (3 FTU)</option>
+                <option value="4" selected>One Arm incl. Hand (4 FTU)</option>
+                <option value="7">Trunk — Front (7 FTU)</option>
+                <option value="7">Trunk — Back incl. Buttocks (7 FTU)</option>
+                <option value="8">One Leg incl. Foot (8 FTU)</option>
+                <option value="8">Both Arms incl. Hands (8 FTU)</option>
+                <option value="16">Both Legs incl. Feet (16 FTU)</option>
+                <option value="40">Whole Body (40 FTU)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="ftu-freq">Frequency</label>
+              <select id="ftu-freq" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="1">QD (1&times;/day)</option>
+                <option value="2" selected>BID (2&times;/day)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="ftu-days">Duration (days)</label>
+              <input id="ftu-days" type="number" min="1" max="90" step="1" value="14" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+            </div>
+          </div>
+
+          <div id="ftu-results" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          <div id="ftu-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900"></div>
+        </div>
+
+        <!-- Searchable Class 1–7 Potency Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Topical Corticosteroid Potency Chart (Class 1–7)</h3>
+              <p class="text-xs text-slate-500"><strong>Vehicle Potency Rule:</strong> Ointment &gt; Cream &gt; Lotion / Solution (occlusion increases absorption 1–2 classes)</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="topical-search" type="text" placeholder="Filter drug, % strength, vehicle..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" id="topical-cls-bar">
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-600 text-white" data-cls="ALL">All Classes</button>
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100" data-cls="1">Class 1 (Super)</button>
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100" data-cls="2">Class 2 (High)</button>
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100" data-cls="3">Class 3 (Upper-Mid)</button>
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-cls="4">Class 4 (Mid)</button>
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-cls="5">Class 5 (Lower-Mid)</button>
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100" data-cls="6">Class 6 (Mild)</button>
+            <button type="button" class="topical-cls-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100" data-cls="7">Class 7 (Least)</button>
+          </div>
+
+          <div class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] sticky top-0">
+                <tr class="border-b border-slate-200">
+                  <th class="py-2 px-3">Class</th>
+                  <th class="py-2 px-3">Agent &amp; Strength</th>
+                  <th class="py-2 px-3">Vehicle(s)</th>
+                  <th class="py-2 px-3">Clinical Notes / Body Site</th>
+                </tr>
+              </thead>
+              <tbody id="topical-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 5: BIOSIMILARS & TE -->
+      <div id="conv-view-te" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">NY Interchangeable Biosimilars</h3>
+              <a href="https://purplebooksearch.fda.gov/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-orange-600 hover:underline inline-flex items-center gap-1">FDA Purple Book <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
+            <p class="text-slate-500">NY Educ. Law &sect; 6816-a: Notify prescriber within 5 business days; verify live Purple Book.</p>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">
+              <li><strong>Lantus (Glargine U-100):</strong> Interchangeable = <strong>Semglee, Rezvoglar, Langlara</strong>. <strong>Basaglar is NOT</strong> interchangeable (505(b)(2)).</li>
+              <li><strong>NovoLog (Aspart):</strong> Interchangeable = <strong>Kirsty</strong> (verify newer aspart products in Purple Book).</li>
+              <li><strong>Humira (Adalimumab):</strong> Interchangeable = <strong>Cyltezo, Abrilada, Simlandi</strong> (match exact conc/citrate-free).</li>
+              <li><strong>Prolia/Xgeva &amp; Stelara:</strong> Confirm exact reference &amp; SC/IV formulation in Purple Book.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Orange Book TE &amp; NTI Traps</h3>
+              <a href="https://www.accessdata.fda.gov/scripts/cder/ob/index.cfm" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-orange-600 hover:underline inline-flex items-center gap-1">FDA Orange Book <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">
+              <li><strong>Levothyroxine:</strong> AB1–AB4 across brands; Tirosint not AB to tablets. Avoid switches; recheck TSH 6–8 wks.</li>
+              <li><strong>Concerta (Methylphenidate ER):</strong> Never substitute <strong>BX</strong> generics.</li>
+              <li><strong>Nifedipine ER:</strong> AB1 (Procardia XL) &ne; AB2 (Adalat CC, empty stomach).</li>
+              <li><strong>Diltiazem ER:</strong> Distinct AB1–AB4 groups.</li>
+              <li><strong>NTI Drugs:</strong> Tacrolimus (Prograf &ne; Astagraf XL &ne; Envarsus XR), Cyclosporine (modified Neoral/Gengraf &ne; Sandimmune), warfarin, phenytoin, carbamazepine, lithium, digoxin, theophylline.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -4176,6 +4528,257 @@
         <td class="py-1.5 pl-2 font-semibold text-slate-800">${esc(r[3])}</td>
       </tr>
     `).join("");
+
+    // ---- Conversions & TE 5-Sub-Tab Switcher ----
+    const convBtns = {
+      core: document.getElementById("conv-sub-core"),
+      glp1: document.getElementById("conv-sub-glp1"),
+      insulin: document.getElementById("conv-sub-insulin"),
+      topical: document.getElementById("conv-sub-topical"),
+      te: document.getElementById("conv-sub-te")
+    };
+    const convViews = {
+      core: "conv-view-core",
+      glp1: "conv-view-glp1",
+      insulin: "conv-view-insulin",
+      topical: "conv-view-topical",
+      te: "conv-view-te"
+    };
+    function setConvSub(which) {
+      Object.entries(convViews).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle("hidden", k !== which);
+        convBtns[k].className = k === which
+          ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm"
+          : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+      });
+    }
+    Object.keys(convBtns).forEach((k) => convBtns[k].addEventListener("click", () => setConvSub(k)));
+
+    // ---- Insulin BUD & Day-Supply Data + Search ----
+    const INSULIN_BUD_ROWS = [
+      { prod: "Lantus / Semglee / Rezvoglar (Glargine U-100)", bud: "28 days", storage: "Pens: RT only • Vial: RT or fridge", pack: "300 U / pen (5/box = 1,500 U) • 1,000 U / 10 mL vial", badge: "emerald" },
+      { prod: "Basaglar KwikPen / Tempo Pen (Glargine U-100)", bud: "28 days", storage: "RT only (do NOT refrigerate)", pack: "300 U / pen (5/box = 1,500 U)", badge: "emerald" },
+      { prod: "Toujeo SoloStar / Toujeo Max SoloStar (Glargine U-300)", bud: "56 days", storage: "RT only (do NOT refrigerate)", pack: "450 U / SoloStar (3/box = 1,350 U) • 900 U / Max SoloStar (2/box = 1,800 U)", badge: "orange" },
+      { prod: "Tresiba FlexTouch U-100 / U-200 & Vial (Degludec)", bud: "56 days", storage: "RT or fridge", pack: "300 U / U-100 pen (5/box) • 600 U / U-200 pen (3/box) • 1,000 U / U-100 vial", badge: "emerald" },
+      { prod: "Humalog / Lyumjev (Lispro / Lispro-aabc U-100 & U-200)", bud: "28 days", storage: "Pens: RT only • Vials: RT or fridge", pack: "300 U / U-100 pen • 600 U / U-200 pen (2/box) • 1,000 U / vial", badge: "emerald" },
+      { prod: "NovoLog / Fiasp (Aspart / Fast Aspart U-100)", bud: "28 days", storage: "Pens: RT only • Vials: RT or fridge", pack: "300 U / pen (5/box = 1,500 U) • 1,000 U / vial", badge: "emerald" },
+      { prod: "Apidra (Glulisine U-100)", bud: "28 days", storage: "SoloStar Pen: RT only • Vial: RT or fridge", pack: "300 U / pen (5/box = 1,500 U) • 1,000 U / vial", badge: "emerald" },
+      { prod: "Humulin R U-500 KwikPen (Concentrated Regular)", bud: "28 days", storage: "RT only (do NOT refrigerate)", pack: "1,500 U / 3 mL pen (2/box = 3,000 U)", badge: "rose" },
+      { prod: "Humulin R U-500 Vial (Concentrated Regular)", bud: "40 days", storage: "RT or fridge", pack: "10,000 U / 20 mL vial (dedicated U-500 syringe ONLY)", badge: "rose" },
+      { prod: "Humulin R U-100 / Humulin N Vial", bud: "31 days", storage: "RT or fridge", pack: "1,000 U / 10 mL vial", badge: "slate" },
+      { prod: "Humulin N KwikPen (NPH)", bud: "14 days", storage: "RT only (do NOT refrigerate)", pack: "300 U / pen (5/box = 1,500 U)", badge: "amber" },
+      { prod: "Novolin R / Novolin N / Novolin 70/30 Vial", bud: "42 days", storage: "RT only once opened", pack: "1,000 U / 10 mL vial", badge: "slate" },
+      { prod: "Novolin N / Novolin 70/30 FlexPen", bud: "28 days", storage: "RT only (do NOT refrigerate)", pack: "300 U / pen (5/box = 1,500 U)", badge: "slate" },
+      { prod: "Humalog Mix 75/25 & 50/50 KwikPen", bud: "10 days", storage: "RT only (Vial: 28 days RT/fridge)", pack: "300 U / pen (5/box = 1,500 U) • 1,000 U / vial", badge: "amber" },
+      { prod: "NovoLog Mix 70/30 FlexPen", bud: "14 days", storage: "RT only (Vial: 28 days RT only)", pack: "300 U / pen (5/box = 1,500 U) • 1,000 U / vial", badge: "amber" },
+      { prod: "Humulin 70/30 KwikPen / Vial", bud: "10d Pen / 31d Vial", storage: "Pen: RT only • Vial: RT or fridge", pack: "300 U / pen • 1,000 U / vial", badge: "amber" }
+    ];
+    function renderInsulinBud() {
+      const qComp = compileSmartDrugQuery(document.getElementById("insulin-bud-search").value.trim());
+      const badgeCls = {
+        emerald: "bg-emerald-100 text-emerald-800",
+        orange: "bg-orange-100 text-orange-800",
+        amber: "bg-amber-100 text-amber-900",
+        rose: "bg-rose-100 text-rose-800",
+        slate: "bg-slate-100 text-slate-700"
+      };
+      const filtered = INSULIN_BUD_ROWS.filter((r) => matchesSmartDrugQuery(`${r.prod} ${r.bud} ${r.storage} ${r.pack}`.toLowerCase(), qComp));
+      const tbody = document.getElementById("insulin-bud-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">No insulin product matched that filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td class="py-2 px-3 font-semibold text-slate-900">${esc(r.prod)}</td>
+          <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls[r.badge] || badgeCls.slate}">${esc(r.bud)}</span></td>
+          <td class="py-2 px-3 text-slate-600">${esc(r.storage)}</td>
+          <td class="py-2 px-3 text-slate-700">${esc(r.pack)}</td>
+        </tr>
+      `).join("");
+    }
+    document.getElementById("insulin-bud-search").addEventListener("input", renderInsulinBud);
+    renderInsulinBud();
+
+    // ---- Insulin PK Table ----
+    const INSULIN_PK_ROWS = [
+      ["Ultra-Rapid", "Fiasp (aspart), Lyumjev (lispro-aabc)", "2–5 min", "1–3 h", "3–5 h"],
+      ["Rapid-Acting", "Humalog (lispro), NovoLog (aspart), Apidra (glulisine)", "10–20 min", "1–3 h", "3–5 h"],
+      ["Short-Acting", "Regular U-100 (Humulin R, Novolin R)", "30–60 min", "2–4 h", "5–8 h"],
+      ["Concentrated U-500", "Humulin R U-500 (bolus + basal profile)", "15–30 min", "4–8 h", "13–24 h"],
+      ["Intermediate (NPH)", "Humulin N, Novolin N", "1–2 h", "4–12 h", "12–18 h"],
+      ["Long-Acting (U-100)", "Glargine U-100 (Lantus, Basaglar, Semglee, Rezvoglar)", "1–2 h", "Minimal / Peakless", "~20–24 h"],
+      ["Ultra-Long (U-300)", "Toujeo (Glargine U-300)", "~6 h", "Peakless", "24–36 h"],
+      ["Ultra-Long (Degludec)", "Tresiba (Degludec U-100 / U-200)", "~1 h", "Peakless", ">42 h (SS 3–4 d)"]
+    ];
+    document.getElementById("insulin-pk-tbody").innerHTML = INSULIN_PK_ROWS.map((r) => `
+      <tr>
+        <td class="py-2 px-2.5 font-bold text-slate-900 whitespace-nowrap">${esc(r[0])}</td>
+        <td class="py-2 px-2.5 text-slate-700">${esc(r[1])}</td>
+        <td class="py-2 px-2.5 font-semibold text-orange-700 whitespace-nowrap">${esc(r[2])}</td>
+        <td class="py-2 px-2.5 text-slate-700 whitespace-nowrap">${esc(r[3])}</td>
+        <td class="py-2 px-2.5 font-semibold text-slate-800 whitespace-nowrap">${esc(r[4])}</td>
+      </tr>
+    `).join("");
+
+    // ---- Topical Steroids Class 1–7 Data + Search + Filter Pills ----
+    const TOPICAL_STEROIDS = [
+      { cls: 1, drug: "Clobetasol propionate 0.05%", veh: "Ointment, Cream, Gel, Foam, Solution, Spray", notes: "Max 50 g/wk & ≤2 wks continuous; palms, soles, thick plaques (avoid face/groin)." },
+      { cls: 1, drug: "Halobetasol propionate 0.05%", veh: "Ointment, Cream, Foam, Lotion", notes: "Max 50 g/wk & ≤2 wks; avoid occlusion & thin-skin areas." },
+      { cls: 1, drug: "Betamethasone dipropionate, augmented 0.05%", veh: "Ointment, Gel", notes: "Max 50 g/wk & ≤2 wks; propylene-glycol enhanced penetration." },
+      { cls: 1, drug: "Fluocinonide 0.1%", veh: "Cream (Vanos)", notes: "Max 60 g/wk & ≤2 wks; super-potent despite cream vehicle." },
+
+      { cls: 2, drug: "Betamethasone dipropionate, augmented 0.05%", veh: "Cream, Lotion", notes: "High potency; trunk/extremities (note: Oint/Gel are Class 1)." },
+      { cls: 2, drug: "Betamethasone dipropionate (non-augmented) 0.05%", veh: "Ointment", notes: "High potency; cream drops to Class 3, lotion to Class 5." },
+      { cls: 2, drug: "Fluocinonide 0.05%", veh: "Ointment, Cream, Gel, Solution", notes: "Classic high-potency workhorse for thick plaques & scalp (solution)." },
+      { cls: 2, drug: "Desoximetasone 0.25% / 0.05%", veh: "0.25% Oint, Cream, Spray • 0.05% Gel", notes: "High potency; avoid face/intertriginous areas." },
+      { cls: 2, drug: "Mometasone furoate 0.1%", veh: "Ointment", notes: "Once-daily dosing; cream & lotion drop to Class 4." },
+
+      { cls: 3, drug: "Triamcinolone acetonide 0.5%", veh: "Ointment, Cream", notes: "Upper mid-potency; stubborn trunk/extremity plaques." },
+      { cls: 3, drug: "Triamcinolone acetonide 0.1%", veh: "Ointment", notes: "Ointment is Class 3 vs. 0.1% cream/lotion (Class 4)." },
+      { cls: 3, drug: "Betamethasone dipropionate (non-augmented) 0.05%", veh: "Cream", notes: "Upper mid-potency (lower than non-aug ointment Class 2)." },
+      { cls: 3, drug: "Fluticasone propionate 0.005%", veh: "Ointment", notes: "Lower HPA-suppression profile; 0.05% cream/lotion are Class 5." },
+
+      { cls: 4, drug: "Mometasone furoate 0.1%", veh: "Cream, Lotion / Solution", notes: "QD dosing; great mid-potency choice for trunk/extremities/scalp." },
+      { cls: 4, drug: "Triamcinolone acetonide 0.1%", veh: "Cream, Lotion", notes: "Most common mid-potency Rx; 454 g jar available for widespread eczema." },
+      { cls: 4, drug: "Hydrocortisone valerate 0.2%", veh: "Ointment", notes: "Mid-potency; cream drops to Class 5." },
+      { cls: 4, drug: "Fluocinolone acetonide 0.025%", veh: "Ointment", notes: "Mid-potency; cream is Class 5, 0.01% oil/cream/soln are Class 6." },
+      { cls: 4, drug: "Desoximetasone 0.05%", veh: "Cream", notes: "Mid-potency (vs. 0.05% gel & 0.25% formulations in Class 2)." },
+
+      { cls: 5, drug: "Fluticasone propionate 0.05%", veh: "Cream, Lotion", notes: "Lower mid-potency; labeled down to 3 months of age (lotion/cream)." },
+      { cls: 5, drug: "Hydrocortisone butyrate 0.1%", veh: "Ointment, Cream, Lotion, Solution", notes: "Lipophilic ester; lower mid-potency option for sensitive trunk/peds." },
+      { cls: 5, drug: "Hydrocortisone valerate 0.2%", veh: "Cream", notes: "Lower mid-potency; well tolerated for subacute eczema." },
+      { cls: 5, drug: "Triamcinolone acetonide 0.025%", veh: "Ointment, Cream, Lotion", notes: "Gentle maintenance strength for larger body areas." },
+      { cls: 5, drug: "Fluocinolone acetonide 0.025%", veh: "Cream", notes: "Lower mid-potency (vs. 0.025% ointment Class 4)." },
+      { cls: 5, drug: "Betamethasone dipropionate (non-augmented) 0.05%", veh: "Lotion", notes: "Demonstrates Oint (2) > Cream (3) > Lotion (5) vehicle drop." },
+
+      { cls: 6, drug: "Desonide 0.05%", veh: "Ointment, Cream, Lotion, Gel, Foam", notes: "Preferred mild steroid for face, eyelids, groin, axillae, and pediatrics." },
+      { cls: 6, drug: "Alclometasone dipropionate 0.05%", veh: "Ointment, Cream", notes: "Safe low-potency option for face, intertriginous folds, and children ≥1 yr." },
+      { cls: 6, drug: "Fluocinolone acetonide 0.01%", veh: "Cream, Solution, Body/Scalp Oil, Shampoo", notes: "Preferred for scalp/seborrheic dermatitis & pediatric atopic flares (oil)." },
+
+      { cls: 7, drug: "Hydrocortisone 2.5%", veh: "Ointment, Cream, Lotion", notes: "Rx least potent; safe for face, diaper area, groin, and maintenance." },
+      { cls: 7, drug: "Hydrocortisone 1%", veh: "Ointment, Cream, Lotion", notes: "OTC/Rx mildest tier; face, thin skin, mild pruritus/dermatitis." },
+      { cls: 7, drug: "Hydrocortisone 0.5%", veh: "Ointment, Cream", notes: "OTC mildest tier; very low systemic/atrophy risk." }
+    ];
+    let activeTopicalCls = "ALL";
+    function topicalClassBadge(c) {
+      const map = {
+        1: ["Class 1", "bg-rose-100 text-rose-800"],
+        2: ["Class 2", "bg-orange-100 text-orange-800"],
+        3: ["Class 3", "bg-amber-100 text-amber-900"],
+        4: ["Class 4", "bg-indigo-100 text-indigo-800"],
+        5: ["Class 5", "bg-slate-100 text-slate-700"],
+        6: ["Class 6", "bg-emerald-100 text-emerald-800"],
+        7: ["Class 7", "bg-emerald-50 text-emerald-800 border border-emerald-200"]
+      };
+      const [label, cls] = map[c] || ["Class ?", "bg-slate-100 text-slate-700"];
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${cls}">${label}</span>`;
+    }
+    function renderTopicalSteroids() {
+      const qComp = compileSmartDrugQuery(document.getElementById("topical-search").value.trim());
+      const filtered = TOPICAL_STEROIDS.filter((r) => {
+        if (activeTopicalCls !== "ALL" && String(r.cls) !== activeTopicalCls) return false;
+        return matchesSmartDrugQuery(`class ${r.cls} ${r.drug} ${r.veh} ${r.notes}`.toLowerCase(), qComp);
+      });
+      const tbody = document.getElementById("topical-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">No topical steroid matched that filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td class="py-2 px-3">${topicalClassBadge(r.cls)}</td>
+          <td class="py-2 px-3 font-semibold text-slate-900">${esc(r.drug)}</td>
+          <td class="py-2 px-3 text-slate-700">${esc(r.veh)}</td>
+          <td class="py-2 px-3 text-slate-600">${esc(r.notes)}</td>
+        </tr>
+      `).join("");
+    }
+    document.getElementById("topical-search").addEventListener("input", renderTopicalSteroids);
+    document.querySelectorAll(".topical-cls-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeTopicalCls = b.dataset.cls;
+        document.querySelectorAll(".topical-cls-btn").forEach((x) => {
+          x.classList.remove("ring-2", "ring-orange-600");
+        });
+        b.classList.add("ring-2", "ring-orange-600");
+        renderTopicalSteroids();
+      });
+    });
+    renderTopicalSteroids();
+
+    // ---- Interactive FTU Tube Calculator ----
+    function suggestTubeSize(g) {
+      if (g <= 15) return "15 g tube";
+      if (g <= 30) return "30 g tube";
+      if (g <= 45) return "45 g tube (or 2×30 g)";
+      if (g <= 60) return "60 g tube";
+      if (g <= 80) return "80 g tube (or 2×45 g)";
+      if (g <= 90) return "2 × 45 g (90 g)";
+      if (g <= 120) return "2 × 60 g (120 g)";
+      if (g <= 180) return "3 × 60 g (180 g)";
+      if (g <= 454) return "454 g (1 lb) jar";
+      const jars = Math.ceil(g / 454);
+      return `${jars} × 454 g jars (${jars * 454} g)`;
+    }
+    function updateFtuCalc() {
+      const ftuPerApp = Math.max(0.5, parseFloat(document.getElementById("ftu-area").value) || 0.5);
+      const freq = Math.max(1, parseInt(document.getElementById("ftu-freq").value, 10) || 1);
+      const days = Math.max(1, Math.min(90, parseInt(document.getElementById("ftu-days").value, 10) || 14));
+      const isClass1 = document.getElementById("ftu-class1").checked;
+
+      const dailyFtu = ftuPerApp * freq;
+      const totalFtu = dailyFtu * days;
+      const totalGrams = totalFtu * 0.5;
+      const gramsPerWeek = dailyFtu * 7 * 0.5;
+      const tube = suggestTubeSize(totalGrams);
+
+      const exceedsClass1Wk = gramsPerWeek > 50;
+      const exceedsClass1Dur = isClass1 && days > 14;
+
+      document.getElementById("ftu-results").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-semibold text-slate-500">Total FTUs</div>
+          <div class="text-lg font-extrabold text-slate-900">${totalFtu.toFixed(totalFtu % 1 ? 1 : 0)} <span class="text-xs font-normal text-slate-500">FTUs</span></div>
+          <div class="text-[10px] text-slate-500">${dailyFtu.toFixed(dailyFtu % 1 ? 1 : 0)} FTU/day &times; ${days}d</div>
+        </div>
+        <div class="p-3 rounded-xl bg-orange-50 border border-orange-200">
+          <div class="text-[11px] font-semibold text-orange-800">Total Quantity (0.5 g/FTU)</div>
+          <div class="text-lg font-extrabold text-orange-700">${totalGrams.toFixed(totalGrams % 1 ? 1 : 0)} <span class="text-xs font-normal">g</span></div>
+          <div class="text-[10px] text-orange-800/80">${gramsPerWeek.toFixed(1)} g / week</div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[11px] font-semibold text-emerald-800">Suggested Tube Size</div>
+          <div class="text-sm font-extrabold text-emerald-900 mt-0.5">${esc(tube)}</div>
+          <div class="text-[10px] text-emerald-800/80">Practical retail dispense</div>
+        </div>
+        <div class="p-3 rounded-xl ${exceedsClass1Wk ? "bg-rose-50 border-rose-300" : "bg-slate-50 border-slate-200"} border">
+          <div class="text-[11px] font-semibold ${exceedsClass1Wk ? "text-rose-800" : "text-slate-500"}">Class 1 Weekly Ceiling</div>
+          <div class="text-lg font-extrabold ${exceedsClass1Wk ? "text-rose-800" : "text-slate-900"}">${gramsPerWeek.toFixed(1)} <span class="text-xs font-normal">/ 50 g</span></div>
+          <div class="text-[10px] ${exceedsClass1Wk ? "text-rose-800 font-bold" : "text-slate-500"}">${exceedsClass1Wk ? "EXCEEDS 50 g/wk max" : "Within 50 g/wk limit"}</div>
+        </div>
+      `;
+
+      const alertEl = document.getElementById("ftu-alert");
+      if (exceedsClass1Wk || exceedsClass1Dur) {
+        const msgs = [];
+        if (exceedsClass1Wk) {
+          msgs.push(`<strong>Class 1 Super-Potent Max Alert:</strong> Estimated usage is <strong>${gramsPerWeek.toFixed(1)} g/week</strong>, which exceeds the <strong>50 g/week maximum</strong> for Class 1 agents (clobetasol, halobetasol, augmented betamethasone) — risk of HPA axis suppression &amp; skin atrophy.`);
+        }
+        if (exceedsClass1Dur) {
+          msgs.push(`<strong>Duration Warning:</strong> Continuous Class 1 therapy is entered for <strong>${days} days</strong> — limit super-potent steroids to <strong>&le;14 days</strong> continuous use.`);
+        }
+        alertEl.innerHTML = msgs.join("<br />");
+        alertEl.classList.remove("hidden");
+      } else {
+        alertEl.classList.add("hidden");
+      }
+    }
+    ["ftu-area", "ftu-freq", "ftu-days", "ftu-class1"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateFtuCalc);
+      document.getElementById(id).addEventListener("change", updateFtuCalc);
+    });
+    updateFtuCalc();
 
     // ==================== TAB 6: NY VETERINARY RX ====================
     function updateVetGate() {
