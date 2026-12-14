@@ -703,19 +703,15 @@
         </div>
       </div>
 
-      <!-- PI Results Container -->
+      <!-- PI Results Container (Selected Label Details ABOVE Matching Labels) -->
       <div id="pi-status" class="hidden text-sm p-4 rounded-xl border"></div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div id="pi-list-col" class="lg:col-span-4 space-y-2 hidden">
-          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 px-1" id="pi-result-count">Matching Labels</div>
-          <div id="pi-results-list" class="space-y-2 max-h-[640px] overflow-y-auto pr-1"></div>
-        </div>
-        <div id="pi-detail-col" class="lg:col-span-12">
-          <div id="pi-detail-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="space-y-4">
+        <div id="pi-detail-col">
+          <div id="pi-detail-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
             <div class="text-center py-8 text-slate-500">
               <i data-lucide="book-open" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
               <p class="text-sm font-medium text-slate-700">Search any US drug or NDC to view its live FDA Package Insert</p>
-              <p class="text-xs text-slate-500 mt-1">Includes automated excipient screening (xylitol, propylene glycol, benzyl alcohol, ethanol, lactose, dyes) and one-tap DailyMed PDF links.</p>
+              <p class="text-xs text-slate-500 mt-1">Extracts key clinical highlights (indications, dosing, max dose, administration, forms/strengths, contraindications &amp; excipients) above the full FDA SPL label.</p>
               <div class="flex flex-wrap justify-center gap-2 mt-4">
                 <a href="https://dailymed.nlm.nih.gov/dailymed/" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-orange-600 hover:underline inline-flex items-center gap-1">DailyMed Portal <i data-lucide="external-link" class="w-3 h-3"></i></a>
                 <span class="text-slate-300">•</span>
@@ -725,6 +721,13 @@
               </div>
             </div>
           </div>
+        </div>
+        <div id="pi-list-col" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5 hidden">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wide text-slate-600" id="pi-result-count">Matching Labels</div>
+            <span class="text-[11px] text-slate-400">Tap any label to load above</span>
+          </div>
+          <div id="pi-results-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
@@ -2920,9 +2923,6 @@
       const col = document.getElementById("pi-list-col");
       const list = document.getElementById("pi-results-list");
       col.classList.remove("hidden");
-      const detailCol = document.getElementById("pi-detail-col");
-      detailCol.classList.remove("lg:col-span-12");
-      detailCol.classList.add("lg:col-span-8");
       document.getElementById("pi-result-count").textContent = `Matching Labels (${piResults.length})`;
       list.innerHTML = piResults.map((r, i) => {
         const m = getLabelMeta(r);
@@ -2945,12 +2945,177 @@
           activePiIdx = Number(b.dataset.idx);
           renderPiList();
           renderPiDetail(piResults[activePiIdx]);
+          document.getElementById("pi-detail-card").scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
     }
 
+    // ---- PI At-a-Glance Extractor & Readable SPL Formatter ----
+    function stripSplLeadHeading(text) {
+      return String(text || "")
+        .replace(/^\s*(?:BOXED WARNING|HIGHLIGHTS OF PRESCRIBING INFORMATION)?\s*(?:\d+\s+)?(?:INDICATIONS\s+(?:AND|&)\s+USAGE|DOSAGE\s+(?:AND|&)\s+ADMINISTRATION|DOSAGE\s+FORMS\s+(?:AND|&)\s+STRENGTHS|CONTRAINDICATIONS|WARNINGS\s+(?:AND|&)\s+PRECAUTIONS|DRUG\s+INTERACTIONS|USE\s+IN\s+SPECIFIC\s+POPULATIONS)\s*[:\-]?\s*/i, "")
+        .trim();
+    }
+
+    function cleanSplText(text) {
+      return stripSplLeadHeading(text)
+        .replace(/\[see[^\]]{0,120}\]/gi, "")
+        .replace(/\(\s*\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*\s*\)/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function splitSplItems(rawText) {
+      const cleaned = cleanSplText(rawText);
+      if (!cleaned) return [];
+      const chunks = cleaned.split(/\s*[•●▪○]\s*/).filter(Boolean);
+      const out = [];
+      for (const ch of chunks) {
+        const guarded = ch.replace(/\b(e\.g|i\.e|vs|approx|min|max|hr|hrs|wk|wks|mo|mos|yr|yrs|Dr|St|U\.S\.P|S|H|E|M|C|P)\./gi, "$1__DOT__");
+        const parts = guarded.split(/(?<=[.;?!])\s+(?=[A-Z0-9])/);
+        for (const p of parts) {
+          const s = p.replace(/__DOT__/g, ".").replace(/^\d+\.\d+\s+[A-Z][A-Za-z\s/-]{2,40}:\s*/, "").replace(/\s+([.,;:])/g, "$1").trim();
+          if (s.length >= 12 && !/:$/.test(s)) out.push(s);
+        }
+      }
+      return out;
+    }
+
+    function dedupeTrimItems(items, maxItems, maxCharsEach) {
+      const seen = new Set();
+      const out = [];
+      for (const item of items) {
+        const norm = item.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 48);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        const clipped = item.length > maxCharsEach ? `${item.slice(0, maxCharsEach - 1).replace(/\s+\S*$/, "")}…` : item;
+        out.push(clipped);
+        if (out.length >= maxItems) break;
+      }
+      return out;
+    }
+
+    function extractPiHighlights(r) {
+      const of = r.openfda || {};
+      const boxRaw = (r.boxed_warning || []).join(" ");
+      const indRaw = (r.indications_and_usage || []).join(" ");
+      const dosRaw = (r.dosage_and_administration || []).join(" ");
+      const formRaw = (r.dosage_forms_and_strengths || []).join(" ");
+      const conRaw = (r.contraindications || []).join(" ");
+      const popRaw = (r.use_in_specific_populations || []).join(" ");
+      const abuseRaw = (r.controlled_substance || r.drug_abuse_and_dependence || []).join(" ");
+
+      // 1. Controlled Schedule & Pharm Class pills
+      let sched = "";
+      const schedMatch = abuseRaw.match(/Schedule\s+(II|III|IV|V|C-?II|C-?III|C-?IV|C-?V)\b/i);
+      if (schedMatch) sched = `C-${schedMatch[1].replace(/^C-?/i, "").toUpperCase()}`;
+      const pharmClass = (of.pharm_class_epc && of.pharm_class_epc[0]) || "";
+
+      // 2. Boxed Warning Headline + Summary
+      let boxedHeadline = "";
+      let boxedSummary = "";
+      if (boxRaw.trim()) {
+        const cleanBox = boxRaw.replace(/^\s*BOXED WARNING\s*/i, "").replace(/\s+/g, " ").trim();
+        const headMatch = cleanBox.match(/WARNING:\s*([A-Z0-9\s,()\/\-:&]{6,140}?)(?=\s+WARNING:|\s+[A-Z][a-z]|\s+See\s+full|$)/);
+        boxedHeadline = headMatch ? `WARNING: ${headMatch[1].trim()}` : "FDA Boxed Warning";
+        const bodyNoHead = headMatch ? cleanBox.slice(headMatch.index + headMatch[0].length).replace(/^(?:\s*WARNING:\s*[A-Z0-9\s,()\/\-:&]{4,120}?)+(?=\s+See\s+full|\s+[A-Z][a-z]|$)/, "").replace(/^\s*See full prescribing information[^.]*\.\s*/i, "").trim() : cleanBox;
+        const boxSents = splitSplItems(bodyNoHead);
+        boxedSummary = boxSents.slice(0, 2).join(" ");
+        if (boxedSummary.length > 260) boxedSummary = `${boxedSummary.slice(0, 255).replace(/\s+\S*$/, "")}…`;
+      }
+
+      // 3. Max Dose / Ceiling
+      const dosItems = splitSplItems(dosRaw);
+      const maxDoseRe = /\b(do not exceed|not to exceed|should not exceed|maximum(?:\s+recommended)?(?:\s+daily|\s+single|\s+total|\s+weekly)?\s+dos(?:e|age)|max(?:imum)?\s+(?:daily\s+)?(?:dose|of)\b|up to a maximum of|exceed(?:ing)?\s+\d)/i;
+      const maxDoseHits = dedupeTrimItems(dosItems.filter((s) => maxDoseRe.test(s)), 3, 180);
+
+      // 4. Starting & Maintenance Dosing
+      const startDoseRe = /\b(recommended(?:\s+starting|\s+initial|\s+adult|\s+pediatric|\s+maintenance)?\s+dos(?:e|age)|starting\s+dose|initial\s+dose|usual\s+(?:adult\s+|pediatric\s+)?dose|mg\/kg\/day|mg\/kg|once\s+daily|twice\s+daily|every\s+\d+\s*(?:to\s*\d+\s*)?hours|titrat|may\s+be\s+increased|for\s+\d+\s+days)\b/i;
+      const maxSet = new Set(maxDoseHits.map((x) => x.slice(0, 40).toLowerCase()));
+      let dosingHits = dedupeTrimItems(
+        dosItems.filter((s) => startDoseRe.test(s) && !maxSet.has(s.slice(0, 40).toLowerCase())),
+        3,
+        190
+      );
+      if (!dosingHits.length) dosingHits = dedupeTrimItems(dosItems, 2, 190);
+
+      // 5. Administration / Food / Swallow / Crush
+      const adminRe = /\b(with or without food|without food|with food|with meals|before breakfast|empty stomach|swallow(?:ed)?\s+whole|do not crush|do not chew|not crush|sprinkle|applesauce|in the morning|at bedtime|shake well|reconstitut|refrigerat|subcutaneous|intramuscular|dissolve|under the tongue|immediately)\b/i;
+      const adminHits = dedupeTrimItems(dosItems.filter((s) => adminRe.test(s)), 3, 170);
+
+      // 6. Indications & Usage
+      const indItems = splitSplItems(indRaw);
+      const indHits = dedupeTrimItems(indItems.filter((s) => !/^limitations of use/i.test(s)), 3, 190);
+      const limMatch = cleanSplText(indRaw).match(/Limitations of Use[:\s]+([^.]+\.)/i);
+      const limitationNote = limMatch ? (limMatch[1].length > 170 ? `${limMatch[1].slice(0, 165).replace(/\s+\S*$/, "")}…` : limMatch[1]) : "";
+
+      // 7. Dosage Forms & Strengths
+      let formsSummary = "";
+      if (formRaw.trim()) {
+        const cleanForm = cleanSplText(formRaw);
+        const normStrength = (x) => x.replace(/(\d)\s*(mg|mcg|g|mL|%|units?|mEq)/gi, "$1 $2").replace(/\s+/g, " ").trim();
+        const strengthMatches = [...new Set((cleanForm.match(/\b\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|g|mL|%|units?|mEq)\b/gi) || []).map(normStrength))].slice(0, 10);
+        const shortLine = splitSplItems(formRaw).find((s) => s.length <= 150 && /\d/.test(s));
+        const formLabel = (of.dosage_form && of.dosage_form.join(", ")) || "";
+        if (strengthMatches.length) {
+          formsSummary = `${formLabel ? `${formLabel}: ` : ""}${strengthMatches.join(", ")}`;
+        } else if (shortLine) {
+          formsSummary = shortLine;
+        } else {
+          formsSummary = cleanForm.slice(0, 160) + (cleanForm.length > 160 ? "…" : "");
+        }
+      } else if (of.dosage_form && of.dosage_form.length) {
+        formsSummary = of.dosage_form.join(", ");
+      }
+
+      // 8. Contraindications + Renal/Hepatic cues
+      const contraHits = dedupeTrimItems(
+        splitSplItems(conRaw).filter((s) => !/contraindicated in patients with(?: the following conditions)?:?$/i.test(s)),
+        3,
+        150
+      );
+      const orgRe = /\b(renal impairment|eGFR|CrCl|creatinine clearance|hemodialysis|hepatic impairment|Child-Pugh|cirrhosis)\b/i;
+      const organHits = dedupeTrimItems(
+        [...dosItems, ...splitSplItems(popRaw)].filter((s) => orgRe.test(s) && /\b(dose|dosage|avoid|contraindicated|not recommended|reduce|adjust|mg|ml\/min|egfr|crcl|child-pugh)\b/i.test(s)),
+        2,
+        165
+      );
+
+      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, adminHits, indHits, limitationNote, formsSummary, contraHits, organHits };
+    }
+
+    function formatSplHtml(rawText) {
+      const clipped = rawText.length > 8000 ? rawText.slice(0, 8000) : rawText;
+      const body = stripSplLeadHeading(clipped)
+        // Put line breaks before numbered FDA subsections (e.g., "2.1 Pretreatment Screening")
+        .replace(/\s+(?=\d+\.\d+\s+[A-Z][A-Za-z])/g, "\n\n")
+        // Put line breaks before bullet markers
+        .replace(/\s*[•●▪]\s*/g, "\n• ")
+        // Put line breaks before Limitations of Use / WARNING:
+        .replace(/\s+(?=(?:Limitations of Use|WARNING:|DOSAGE MODIFICATIONS?)\b)/g, "\n\n")
+        .trim();
+
+      const paras = body.split(/\n{2,}/).filter(Boolean);
+      const html = paras.map((p) => {
+        const lines = p.split(/\n/).map((l) => l.trim()).filter(Boolean);
+        return lines.map((line) => {
+          const subMatch = line.match(/^(\d+\.\d+\s+[A-Z][^.:]{2,65})(?:\s+|$)([\s\S]*)/);
+          if (subMatch && subMatch[1].split(" ").length <= 10) {
+            return `<div class="mt-2 first:mt-0"><div class="font-bold text-slate-900 mb-0.5">${esc(subMatch[1])}</div>${subMatch[2] ? `<p class="text-slate-700 leading-relaxed">${esc(subMatch[2])}</p>` : ""}</div>`;
+          }
+          if (line.startsWith("• ")) {
+            return `<div class="pl-3 relative text-slate-700 leading-relaxed"><span class="absolute left-0 text-orange-600 font-bold">&bull;</span>${esc(line.slice(2))}</div>`;
+          }
+          return `<p class="text-slate-700 leading-relaxed">${esc(line)}</p>`;
+        }).join("");
+      }).join('<div class="h-2"></div>');
+
+      return html + (rawText.length > 8000 ? `<p class="mt-2 text-[11px] text-slate-400 italic">[Truncated for speed — open DailyMed PDF for full section]</p>` : "");
+    }
+
     function renderPiDetail(r) {
       const m = getLabelMeta(r);
+      const h = extractPiHighlights(r);
       const card = document.getElementById("pi-detail-card");
       const inactText = (r.inactive_ingredient || []).join("\n\n");
       const hits = [];
@@ -2972,60 +3137,147 @@
         { id: "boxed", title: "Boxed Warning", text: (r.boxed_warning || []).join("\n\n"), danger: true },
         { id: "dosage", title: "Dosage & Administration", text: (r.dosage_and_administration || []).join("\n\n") },
         { id: "indications", title: "Indications & Usage", text: (r.indications_and_usage || []).join("\n\n") },
+        { id: "forms", title: "Dosage Forms & Strengths", text: (r.dosage_forms_and_strengths || []).join("\n\n") },
         { id: "contra", title: "Contraindications", text: (r.contraindications || []).join("\n\n") },
         { id: "warnings", title: "Warnings & Precautions", text: (r.warnings_and_cautions || r.warnings || []).join("\n\n") },
         { id: "interactions", title: "Drug Interactions", text: (r.drug_interactions || []).join("\n\n") },
-        { id: "pops", title: "Use in Specific Populations (Renal / Peds / Pregnancy)", text: (r.use_in_specific_populations || []).join("\n\n") }
+        { id: "pops", title: "Use in Specific Populations (Renal / Hepatic / Peds / Pregnancy)", text: (r.use_in_specific_populations || []).join("\n\n") }
       ].filter((s) => s.text && s.text.trim().length > 0);
+
+      const renderBullets = (arr, emptyMsg) => arr.length
+        ? `<ul class="space-y-1 text-xs text-slate-700 leading-relaxed">${arr.map((t) => `<li class="pl-3 relative"><span class="absolute left-0 text-orange-600 font-bold">&bull;</span>${esc(t)}</li>`).join("")}</ul>`
+        : `<p class="text-xs text-slate-400 italic">${esc(emptyMsg)}</p>`;
 
       card.innerHTML = `
         <div class="space-y-4">
+          <!-- Header & Action Buttons -->
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-slate-200">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900">${esc(m.brand)}</h3>
-              <p class="text-xs text-slate-600">${esc(m.generic || "")}${m.route ? ` • ${esc(m.route)}` : ""}</p>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h3 class="text-lg font-bold text-slate-900 leading-snug">${esc(m.brand)}</h3>
+                ${h.sched ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">${esc(h.sched)}</span>` : ""}
+                ${h.boxedHeadline ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">BOXED WARNING</span>` : ""}
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">${esc(m.generic || "")}${m.route ? ` • ${esc(m.route)}` : ""}${h.pharmClass ? ` • ${esc(h.pharmClass)}` : ""}</p>
               <p class="text-xs text-slate-500 mt-0.5">${esc(m.mfr)}${m.eff ? ` • Rev. ${esc(m.eff.slice(0,4))}-${esc(m.eff.slice(4,6))}-${esc(m.eff.slice(6,8))}` : ""}</p>
               ${m.ndcs ? `<p class="text-[11px] font-mono text-slate-500 mt-1">NDC(s): ${esc(m.ndcs)}</p>` : ""}
             </div>
             <div class="flex flex-wrap gap-1.5 shrink-0">
+              ${piResults.length > 1 ? `<button id="jump-pi-list-btn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Other Labels (${piResults.length}) <i data-lucide="arrow-down" class="w-3 h-3"></i></button>` : ""}
               <button id="pin-pi-btn" type="button" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border ${isPinned ? "bg-orange-600 text-white border-orange-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"}">
                 <i data-lucide="pin" class="w-3.5 h-3.5"></i> ${isPinned ? "Pinned" : "Pin Locally"}
               </button>
               <a href="${dmPage}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100">
                 DailyMed <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               </a>
-              ${dmPdf ? `<a href="${dmPdf}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-teal-800">
+              ${dmPdf ? `<a href="${dmPdf}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-orange-600 text-white hover:bg-orange-700">
                 Official PDF <i data-lucide="download" class="w-3.5 h-3.5"></i>
               </a>` : ""}
             </div>
           </div>
 
-          <!-- Excipient Scanner -->
-          <div class="p-3.5 rounded-xl border ${hits.some(h => h.level === "danger") ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"}">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <span class="text-xs font-bold text-slate-900">Inactive Ingredients / Excipient Screen</span>
-              <div class="flex flex-wrap gap-1">
-                ${hits.length ? hits.map(h => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${h.level === "danger" ? "bg-rose-600 text-white" : h.level === "warn" ? "bg-amber-500 text-white" : "bg-slate-700 text-white"}">${esc(h.label)}</span>`).join("") : '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">No xylitol/PG/benzyl alcohol detected in extract</span>'}
+          <!-- At-a-Glance Clinical Snapshot Boxes -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">At-a-Glance Clinical Snapshot</div>
+              <span class="text-[10px] text-slate-400">Auto-extracted from FDA SPL • verify full label below</span>
+            </div>
+
+            ${h.boxedHeadline ? `
+              <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-300 space-y-1">
+                <div class="text-xs font-bold text-rose-900">${esc(h.boxedHeadline)}</div>
+                ${h.boxedSummary ? `<p class="text-xs text-rose-900/90 leading-relaxed">${esc(h.boxedSummary)}</p>` : ""}
+              </div>
+            ` : ""}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <!-- Max Dose Box -->
+              <div class="p-3.5 rounded-xl ${h.maxDoseHits.length ? "bg-orange-50 border-orange-200" : "bg-slate-50 border-slate-200"} border space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide ${h.maxDoseHits.length ? "text-orange-800" : "text-slate-600"}">Max Dose / Ceiling</div>
+                ${renderBullets(h.maxDoseHits, "No explicit max-dose ceiling found in extract — check Dosage & Administration below.")}
+              </div>
+
+              <!-- Indications Box -->
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-900">Indications</div>
+                ${renderBullets(h.indHits, "See Indications & Usage below.")}
+                ${h.limitationNote ? `<div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1"><strong>Limitation:</strong> ${esc(h.limitationNote)}</div>` : ""}
+              </div>
+
+              <!-- Starting & Maintenance Dosing Box -->
+              <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-900">Dosing &amp; Titration</div>
+                ${renderBullets(h.dosingHits, "See full Dosage & Administration below.")}
+              </div>
+
+              <!-- Administration / Handling Box -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Administration &amp; Counseling</div>
+                ${renderBullets(h.adminHits, "No food/crush/timing instructions flagged — check Dosage & Administration below.")}
+              </div>
+
+              <!-- Forms & Strengths Box -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Dosage Forms &amp; Strengths</div>
+                <p class="text-xs text-slate-700 leading-relaxed">${esc(h.formsSummary || "Verify exact form & strength on DailyMed.")}</p>
+              </div>
+
+              <!-- Contraindications & Renal/Hepatic Box -->
+              <div class="p-3.5 rounded-xl ${h.contraHits.length ? "bg-amber-50 border-amber-200" : "bg-slate-50 border-slate-200"} border space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide ${h.contraHits.length ? "text-amber-900" : "text-slate-700"}">Contraindications &amp; Organ Notes</div>
+                ${renderBullets(h.contraHits, "See Contraindications below.")}
+                ${h.organHits.length ? `<div class="pt-1.5 mt-1.5 border-t border-amber-200/70 space-y-1"><div class="text-[10px] font-bold uppercase text-amber-900">Renal / Hepatic</div>${renderBullets(h.organHits, "")}</div>` : ""}
               </div>
             </div>
-            <p class="text-xs text-slate-700 leading-relaxed max-h-28 overflow-y-auto">${highlightedInact}</p>
+
+            <!-- Excipient Scanner -->
+            <div class="p-3.5 rounded-xl border ${hits.some(x => x.level === "danger") ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-bold text-slate-900">Inactive Ingredients / Excipient Screen</span>
+                <div class="flex flex-wrap gap-1">
+                  ${hits.length ? hits.map(x => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${x.level === "danger" ? "bg-rose-600 text-white" : x.level === "warn" ? "bg-amber-500 text-white" : "bg-slate-700 text-white"}">${esc(x.label)}</span>`).join("") : '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">No xylitol/PG/benzyl alcohol detected in extract</span>'}
+                </div>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed max-h-24 overflow-y-auto">${highlightedInact}</p>
+            </div>
           </div>
 
-          <!-- PI Sections -->
-          <div class="space-y-2">
-            ${sections.map((s, idx) => `
-              <details class="rounded-xl border ${s.danger ? "border-rose-300 bg-rose-50/70" : "border-slate-200 bg-white"}" ${idx < 2 ? "open" : ""}>
+          <!-- Full Prescribing Information (Formatted Collapsible SPL Sections) -->
+          <div class="space-y-2 pt-2 border-t border-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Full Prescribing Information (FDA SPL)</div>
+              <button id="pi-toggle-all-btn" type="button" class="text-[11px] font-semibold text-orange-600 hover:underline">Expand All</button>
+            </div>
+            ${sections.map((s) => `
+              <details class="pi-spl-section rounded-xl border ${s.danger ? "border-rose-300 bg-rose-50/70" : "border-slate-200 bg-white"}">
                 <summary class="px-3.5 py-2.5 text-xs font-bold cursor-pointer select-none flex items-center justify-between ${s.danger ? "text-rose-900" : "text-slate-800"}">
                   <span>${esc(s.title)}</span>
-                  <span class="text-[10px] font-normal text-slate-400">Toggle</span>
+                  <span class="text-[10px] font-normal text-slate-400">Expand / Collapse</span>
                 </summary>
-                <div class="px-3.5 pb-3.5 pt-1 text-xs text-slate-700 whitespace-pre-line leading-relaxed max-h-72 overflow-y-auto border-t border-slate-100">${esc(s.text.slice(0, 6000))}${s.text.length > 6000 ? "\n\n[Truncated for speed — open DailyMed PDF for full section]" : ""}</div>
+                <div class="px-3.5 pb-3.5 pt-2 text-xs space-y-1.5 max-h-80 overflow-y-auto border-t border-slate-100">${formatSplHtml(s.text)}</div>
               </details>
             `).join("")}
           </div>
         </div>
       `;
       lucide.createIcons();
+
+      const jumpBtn = document.getElementById("jump-pi-list-btn");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => {
+          document.getElementById("pi-list-col").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      const toggleAllBtn = document.getElementById("pi-toggle-all-btn");
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener("click", () => {
+          const all = Array.from(card.querySelectorAll(".pi-spl-section"));
+          const shouldOpen = all.some((d) => !d.open);
+          all.forEach((d) => { d.open = shouldOpen; });
+          toggleAllBtn.textContent = shouldOpen ? "Collapse All" : "Expand All";
+        });
+      }
 
       const pinBtn = document.getElementById("pin-pi-btn");
       if (pinBtn) {
@@ -3042,11 +3294,13 @@
               openfda: r.openfda,
               boxed_warning: r.boxed_warning,
               dosage_and_administration: (r.dosage_and_administration || []).map(x => x.slice(0, 4000)),
+              dosage_forms_and_strengths: (r.dosage_forms_and_strengths || []).map(x => x.slice(0, 2000)),
               indications_and_usage: (r.indications_and_usage || []).map(x => x.slice(0, 3000)),
               contraindications: r.contraindications,
               warnings_and_cautions: (r.warnings_and_cautions || []).map(x => x.slice(0, 4000)),
               drug_interactions: (r.drug_interactions || []).map(x => x.slice(0, 4000)),
               use_in_specific_populations: (r.use_in_specific_populations || []).map(x => x.slice(0, 4000)),
+              controlled_substance: r.controlled_substance,
               inactive_ingredient: r.inactive_ingredient
             };
             pinnedPis.unshift({ setId: m.setId || m.brand, title: m.brand, mfr: m.mfr.slice(0, 22), raw: slim });
