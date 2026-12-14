@@ -3081,7 +3081,50 @@
         165
       );
 
-      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, adminHits, indHits, limitationNote, formsSummary, contraHits, organHits };
+      // 9. Pregnancy & Breastfeeding (PLLR — handles openFDA quirks across pregnancy, lactation, nursing_mothers, labor_and_delivery, and use_in_specific_populations)
+      const pregPieces = [...(r.pregnancy || []), ...(r.teratogenic_effects || [])];
+      if (!pregPieces.length && popRaw) {
+        const mPreg = popRaw.match(/8\.1\s+Pregnancy([\s\S]*?)(?=8\.2\s+Lactation|8\.3\s+|8\.4\s+|$)/i);
+        if (mPreg) pregPieces.push(mPreg[1]);
+      }
+      let pregRaw = pregPieces.join(" ");
+      // Skip Pregnancy Exposure Registry phone boilerplate if Risk Summary follows
+      const riskSumIdx = pregRaw.search(/Risk\s+Summary\b/i);
+      if (riskSumIdx > 0 && riskSumIdx < 900) {
+        pregRaw = pregRaw.slice(riskSumIdx + 12);
+      }
+      const pregClean = pregRaw.replace(/^\s*(?:8\.1\s+)?Pregnancy\s*(?:Risk\s+Summary)?\s*/i, "").trim();
+      const boxOrConPreg = [...splitSplItems(boxRaw), ...splitSplItems(conRaw)].filter((s) =>
+        /\b(fetal toxicity|fetal harm|embryo-?fetal|teratogen|category\s+x|pregnant women|pregnancy is detected|contraindicated in pregnancy|birth defects)\b/i.test(s)
+      );
+      const pregRiskRe = /\b(fetal toxicity|fetal harm|embryo-?fetal|teratogen|category\s+x|contraindicated|discontinue.*pregnancy|avoid.*pregnancy|should not be used|not recommended.*pregnan|can cause fetal)\b/i;
+      const pregWarnDetected = boxOrConPreg.length > 0 || pregRiskRe.test(pregClean.slice(0, 700));
+      const pregCandidates = [
+        ...boxOrConPreg,
+        ...splitSplItems(pregClean).filter((s) => !/pregnancy exposure registry|encouraged to register|calling\s+1-?8/i.test(s))
+      ];
+      const pregHits = dedupeTrimItems(pregCandidates, 2, 185);
+
+      const lactCandidatesRaw = [
+        ...(r.lactation || []),
+        ...(r.labor_and_delivery || []),
+        ...(r.nursing_mothers || [])
+      ].filter((txt) => /\b(lactation|nursing mothers|human milk|breastfed|breastfeeding)\b/i.test(txt) && !/^\s*8\.3\s+Females\s+and\s+Males/i.test(txt));
+      if (!lactCandidatesRaw.length && popRaw) {
+        const mLact = popRaw.match(/(?:8\.2\s+Lactation|Nursing Mothers)([\s\S]*?)(?=8\.3\s+|8\.4\s+|8\.5\s+|$)/i);
+        if (mLact) lactCandidatesRaw.push(mLact[1]);
+      }
+      let lactRaw = lactCandidatesRaw.join(" ");
+      const lactRsIdx = lactRaw.search(/Risk\s+Summary\b/i);
+      if (lactRsIdx >= 0 && lactRsIdx < 200) lactRaw = lactRaw.slice(lactRsIdx + 12);
+      const lactClean = lactRaw.replace(/^\s*(?:8\.2\s+Lactation|Nursing Mothers)\s*(?:Risk\s+Summary)?\s*/i, "").trim();
+      const lactSents = splitSplItems(lactClean);
+      const lactPriority = lactSents.filter((s) => /\b(human milk|breastfed|breastfeeding|nursing|not recommended|should not|discontinue|adverse effects|monitor)\b/i.test(s));
+      const lactHits = dedupeTrimItems(lactPriority.length ? lactPriority : lactSents, 2, 185);
+      const lactAvoidRe = /\b(breastfeeding is not recommended|not recommended during|should not breastfeed|should not receive|avoid breastfeeding|discontinue nursing|do not breastfeed)\b/i;
+      const lactAvoid = lactAvoidRe.test(lactClean.slice(0, 900));
+
+      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, adminHits, indHits, limitationNote, formsSummary, contraHits, organHits, pregHits, pregWarnDetected, lactHits, lactAvoid };
     }
 
     function formatSplHtml(rawText) {
@@ -3228,6 +3271,27 @@
                 ${renderBullets(h.contraHits, "See Contraindications below.")}
                 ${h.organHits.length ? `<div class="pt-1.5 mt-1.5 border-t border-amber-200/70 space-y-1"><div class="text-[10px] font-bold uppercase text-amber-900">Renal / Hepatic</div>${renderBullets(h.organHits, "")}</div>` : ""}
               </div>
+
+              <!-- Pregnancy & Breastfeeding (PLLR) Box -->
+              <div class="md:col-span-2 p-3.5 rounded-xl border ${h.pregWarnDetected ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"} space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wide ${h.pregWarnDetected ? "text-rose-900" : "text-slate-700"}">Pregnancy &amp; Breastfeeding (PLLR)</div>
+                  <div class="flex flex-wrap gap-1">
+                    ${h.pregWarnDetected ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Fetal / Pregnancy Warning</span>' : ""}
+                    ${h.lactAvoid ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Breastfeeding Not Recommended</span>' : ""}
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Pregnancy (8.1)</div>
+                    ${renderBullets(h.pregHits, "Not listed in openFDA SPL extract — verify Section 8.1 on DailyMed.")}
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Breastfeeding / Lactation (8.2)</div>
+                    ${renderBullets(h.lactHits, "Not listed in openFDA SPL extract — verify Section 8.2 / LactMed.")}
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Excipient Scanner -->
@@ -3300,6 +3364,10 @@
               warnings_and_cautions: (r.warnings_and_cautions || []).map(x => x.slice(0, 4000)),
               drug_interactions: (r.drug_interactions || []).map(x => x.slice(0, 4000)),
               use_in_specific_populations: (r.use_in_specific_populations || []).map(x => x.slice(0, 4000)),
+              pregnancy: (r.pregnancy || []).map(x => x.slice(0, 2500)),
+              lactation: (r.lactation || []).map(x => x.slice(0, 2500)),
+              nursing_mothers: (r.nursing_mothers || []).map(x => x.slice(0, 2500)),
+              labor_and_delivery: (r.labor_and_delivery || []).map(x => x.slice(0, 2500)),
               controlled_substance: r.controlled_substance,
               inactive_ingredient: r.inactive_ingredient
             };
