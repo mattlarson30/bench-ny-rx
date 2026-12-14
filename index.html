@@ -1457,6 +1457,44 @@
 
       <!-- SUB-TAB 3: INSULIN REFERENCE -->
       <div id="conv-view-insulin" class="hidden space-y-4">
+        <!-- Once-Weekly Basal Insulin Switching Calculator (Awiqli & Onswik) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Once-Weekly Basal Insulin Switching Calculator</h3>
+              <p class="text-xs text-slate-500">2026 FDA-approved once-weekly basals: Awiqli&reg; (icodec-abae U-700) &amp; Onswik&trade; (efsitora alfa-gobe U-500 / U-1,000)</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">T2D ONLY &bull; Not Approved for Type 1 Diabetes</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-6">
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="wk-basal-regimen">Prior Daily Basal Regimen</label>
+              <select id="wk-basal-regimen" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white">
+                <option value="standard" selected>Glargine U-100 / Degludec / NPH QD</option>
+                <option value="reduced80">Toujeo (Glargine U-300) or Twice-Daily NPH (80% rule for Onswik)</option>
+                <option value="naive">Insulin-Na&iuml;ve (Starting New)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-semibold text-slate-600 mb-1" for="wk-basal-units">Total Daily Basal Units</label>
+              <input id="wk-basal-units" type="number" min="1" max="500" step="1" value="30" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl disabled:opacity-50" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 cursor-pointer select-none leading-tight">
+                <input id="wk-basal-fbg120" type="checkbox" class="rounded accent-orange-600 shrink-0" />
+                <span>FBG &le;120 mg/dL (consider omitting Onswik 3&times; load)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="wk-basal-output" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 leading-relaxed">
+            <strong>CRITICAL SAFETY GUARDRAILS:</strong> Start <strong>Week 1</strong> the <strong>day after</strong> the last daily basal dose. <strong>NEVER repeat the Week 1 loading dose.</strong> <strong>NEVER withdraw from U-500, U-700, or U-1,000 pens with a syringe</strong> (severe overdose hazard).
+          </div>
+        </div>
+
         <!-- Basal / Premix / Concentrated Conversions -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1502,9 +1540,9 @@
               <h3 class="text-sm font-bold text-slate-900">In-Use Room-Temp BUD &amp; Pen / Vial Day-Supply Reference</h3>
               <p class="text-xs text-slate-500">Verify opened beyond-use date (BUD) so billed day supply never exceeds stability</p>
             </div>
-            <div class="relative w-full sm:w-64">
+            <div class="relative w-full sm:w-72">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="insulin-bud-search" type="text" placeholder="Filter insulin, pen, vial, BUD..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+              <input id="insulin-bud-search" type="text" placeholder="Filter Awiqli, Onswik, Toujeo, pen, vial, BUD..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
             </div>
           </div>
 
@@ -4554,8 +4592,177 @@
     }
     Object.keys(convBtns).forEach((k) => convBtns[k].addEventListener("click", () => setConvSub(k)));
 
+    // ---- Once-Weekly Basal Insulin Switching Calculator (Awiqli & Onswik) ----
+    function formatSplitDose(dose, maxPerInj) {
+      const parts = [];
+      let rem = dose;
+      while (rem > maxPerInj) {
+        parts.push(`${maxPerInj} U`);
+        rem -= maxPerInj;
+      }
+      if (rem > 0) parts.push(`${rem} U`);
+      return parts.join(" + ");
+    }
+
+    function updateWeeklyBasalCalc() {
+      const regimen = document.getElementById("wk-basal-regimen").value;
+      const unitsEl = document.getElementById("wk-basal-units");
+      const fbgEl = document.getElementById("wk-basal-fbg120");
+      const isNaive = regimen === "naive";
+      unitsEl.disabled = isNaive;
+      fbgEl.disabled = isNaive;
+      const daily = Math.max(1, parseFloat(unitsEl.value) || 0);
+      const omitOnswikLoad = fbgEl.checked;
+      const roundTo10 = (v) => Math.round(v / 10) * 10;
+      const roundTo5 = (v) => Math.round(v / 5) * 5;
+
+      // --- Card 1: Awiqli (insulin icodec-abae, U-700 FlexTouch) ---
+      let awiqliBody = "";
+      if (isNaive) {
+        awiqliBody = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] font-bold text-emerald-900 uppercase">Insulin-Na&iuml;ve Starting Dose</div>
+            <div class="text-xl font-extrabold text-emerald-900 mt-0.5">70 U <span class="text-xs font-semibold">SQ once weekly</span></div>
+            <div class="text-[11px] text-slate-700 mt-1">Approved for <strong>T2D &ge;10 years</strong>. Titrate weekly based on FBG (e.g., &plusmn;20 U/wk per labeling).</div>
+          </div>
+        `;
+      } else {
+        const wk1 = roundTo10(daily * 7 * 1.5);
+        const wk2 = roundTo10(daily * 7);
+        const wk1Split = wk1 > 700;
+        const wk2Split = wk2 > 700;
+        const splitMsgs = [];
+        if (wk1Split) splitMsgs.push(`<strong>Week 1 (${wk1} U)</strong> exceeds 700 U max/injection &rarr; split into <strong>${formatSplitDose(wk1, 700)}</strong> (separate injection sites).`);
+        if (wk2Split) splitMsgs.push(`<strong>Week 2+ (${wk2} U)</strong> exceeds 700 U max/injection &rarr; split into <strong>${formatSplitDose(wk2, 700)}</strong>.`);
+        awiqliBody = `
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200">
+              <div class="text-[10px] font-bold text-orange-800 uppercase">Week 1 One-Time Load (1.5&times;)</div>
+              <div class="text-lg font-extrabold text-orange-700">${wk1.toLocaleString()} <span class="text-xs font-normal">U</span></div>
+              <div class="text-[10px] text-slate-600">roundTo10(${daily} &times; 7 &times; 1.5)</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-600 uppercase">Week 2+ Maintenance</div>
+              <div class="text-lg font-extrabold text-slate-900">${wk2.toLocaleString()} <span class="text-xs font-normal text-slate-500">U / wk</span></div>
+              <div class="text-[10px] text-slate-500">roundTo10(${daily} &times; 7)</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600">Start <strong>day after</strong> last daily basal dose. Dials in 10-U increments (max 700 U/injection).${regimen === "reduced80" ? " <em>Note: 80% conversion reduction is labeled for Onswik; monitor FBG closely if transitioning off Toujeo/BID NPH.</em>" : ""}</p>
+          ${splitMsgs.length ? `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-[11px] text-rose-900"><strong>Split-Injection Alert (Max 700 U/inj):</strong><br />${splitMsgs.join("<br />")}</div>` : ""}
+        `;
+      }
+
+      // --- Card 2: Onswik (insulin efsitora alfa-gobe, U-500 / U-1,000 KwikPen) ---
+      let onswikBody = "";
+      if (isNaive) {
+        onswikBody = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+              <div class="text-[10px] font-bold text-emerald-900 uppercase">Fixed-Dose Option</div>
+              <div class="text-base font-extrabold text-emerald-900">100 U <span class="text-xs font-semibold">weekly</span></div>
+              <div class="text-[11px] text-slate-700">If FBG &gt;130 mg/dL, step up q4wks: <strong>150 &rarr; 250 &rarr; 400 U</strong>.</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+              <div class="text-[10px] font-bold text-indigo-900 uppercase">Flexible-Dose Option</div>
+              <div class="text-base font-extrabold text-indigo-900">Wk 1: 300 U <span class="text-xs font-semibold">(load)</span></div>
+              <div class="text-[11px] text-slate-700"><strong>Wk 2:</strong> 100 U &rarr; <strong>Wk 3+:</strong> &plusmn;20–40 U/wk per FBG.</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const effDaily = regimen === "reduced80" ? daily * 0.8 : daily;
+        const rawWk2 = effDaily * 7;
+        const rawWk1 = omitOnswikLoad ? rawWk2 : effDaily * 7 * 3;
+        const wk1U500 = roundTo5(rawWk1);
+        const wk1U1000 = roundTo10(rawWk1);
+        const wk2U500 = roundTo5(rawWk2);
+        const wk2U1000 = roundTo10(rawWk2);
+        const wk1Display = rawWk1 > 400 ? wk1U1000 : wk1U500;
+        const wk2Display = rawWk2 > 400 ? wk2U1000 : wk2U500;
+
+        const alerts = [];
+        const checkPenMax = (label, dose5, dose10) => {
+          if (dose10 > 800) {
+            alerts.push({
+              tone: "rose",
+              text: `<strong>${label} (${dose10.toLocaleString()} U)</strong> exceeds <strong>U-1,000 KwikPen max/injection (800 U)</strong> &rarr; split into 2 injections: <strong>${formatSplitDose(dose10, 800)}</strong>.`
+            });
+          } else if (dose5 > 400) {
+            alerts.push({
+              tone: "amber",
+              text: `<strong>${label} (${dose10.toLocaleString()} U)</strong> exceeds <strong>U-500 KwikPen max/injection (400 U)</strong> &rarr; use <strong>U-1,000 KwikPen</strong> (10-U inc, max 800 U/inj) or split with U-500 pen (${formatSplitDose(dose5, 400)}).`
+            });
+          }
+        };
+        checkPenMax(omitOnswikLoad ? "Week 1 (no load)" : "Week 1 (3× load)", wk1U500, wk1U1000);
+        if (!omitOnswikLoad && (wk2U500 > 400 || wk2U1000 > 800)) {
+          checkPenMax("Week 2", wk2U500, wk2U1000);
+        }
+
+        onswikBody = `
+          ${regimen === "reduced80" ? `<div class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-900">80% Rule Applied: ${daily} U &times; 0.8 = <strong>${effDaily.toFixed(effDaily % 1 ? 1 : 0)} U/day</strong> effective basal</div>` : ""}
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl ${omitOnswikLoad ? "bg-amber-50 border-amber-200" : "bg-orange-50 border-orange-200"} border">
+              <div class="text-[10px] font-bold ${omitOnswikLoad ? "text-amber-900" : "text-orange-800"} uppercase">${omitOnswikLoad ? "Week 1 (3× Load Omitted)" : "Week 1 One-Time Load (3×)"}</div>
+              <div class="text-lg font-extrabold ${omitOnswikLoad ? "text-amber-900" : "text-orange-700"}">${wk1Display.toLocaleString()} <span class="text-xs font-normal">U</span></div>
+              <div class="text-[10px] text-slate-600">${rawWk1 > 400 ? `U-1,000 pen (10-U inc)` : `U-500: ${wk1U500} U (5-U) • U-1,000: ${wk1U1000} U`}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-600 uppercase">Week 2 Maintenance</div>
+              <div class="text-lg font-extrabold text-slate-900">${wk2Display.toLocaleString()} <span class="text-xs font-normal text-slate-500">U / wk</span></div>
+              <div class="text-[10px] text-slate-500">U-500: ${wk2U500} U (5-U) • U-1,000: ${wk2U1000} U (10-U)</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600"><strong>Week 3+:</strong> Titrate <strong>&plusmn;20–40 U/wk</strong> per FBG. Round to nearest 5 U (U-500 pen) or 10 U (U-1,000 pen).</p>
+          ${omitOnswikLoad ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><strong>3&times; Load Omitted (FBG &le;120 mg/dL):</strong> Counsel patient on expected <strong>transient hyperglycemia for 4–6 weeks</strong> while reaching steady state.</div>` : ""}
+          ${alerts.map((a) => `<div class="p-2.5 rounded-xl ${a.tone === "rose" ? "bg-rose-50 border-rose-300 text-rose-900" : "bg-amber-50 border-amber-200 text-amber-900"} border text-[11px]">${a.text}</div>`).join("")}
+        `;
+      }
+
+      document.getElementById("wk-basal-output").innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-slate-900">Awiqli&reg; <span class="font-normal text-slate-500">(insulin icodec-abae)</span></div>
+                <div class="text-[11px] text-slate-500">U-700 FlexTouch &bull; 10-U inc &bull; max 700 U/inj</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 shrink-0">U-700</span>
+            </div>
+            ${awiqliBody}
+          </div>
+          <div class="pt-2 border-t border-slate-200 text-[11px] text-slate-600">
+            <strong>Missed Dose:</strong> Within <strong>4 days</strong>, take ASAP &amp; <strong>shift schedule to 7 days from taken date</strong>; <strong>&gt;4 days</strong>, skip.
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-slate-900">Onswik&trade; <span class="font-normal text-slate-500">(insulin efsitora alfa-gobe)</span></div>
+                <div class="text-[11px] text-slate-500">U-500 (5-U inc, max 400 U) / U-1,000 KwikPen (10-U inc, max 800 U)</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 shrink-0">U-500 / U-1,000</span>
+            </div>
+            ${onswikBody}
+          </div>
+          <div class="pt-2 border-t border-slate-200 text-[11px] text-slate-600">
+            <strong>Missed Dose:</strong> Within <strong>4 days</strong>, take &amp; <strong>keep regular day</strong>; <strong>&gt;4 days</strong>, skip OR take &amp; restart 7-day cycle (day change requires <strong>&ge;4 days spacing</strong>).
+          </div>
+        </div>
+      `;
+    }
+    ["wk-basal-regimen", "wk-basal-units", "wk-basal-fbg120"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateWeeklyBasalCalc);
+      document.getElementById(id).addEventListener("change", updateWeeklyBasalCalc);
+    });
+    updateWeeklyBasalCalc();
+
     // ---- Insulin BUD & Day-Supply Data + Search ----
     const INSULIN_BUD_ROWS = [
+      { prod: "Awiqli FlexTouch (Insulin icodec-abae U-700)", device: "U-700 Pen (1 / 1.5 / 3 mL)", bud: "12 weeks (84 days)", storage: "Room temp (<86°F) OR Fridge (12 wks max total RT)", pack: "700 U / 1,050 U / 2,100 U pen (10-U inc; max 700 U/inj)", badge: "orange" },
+      { prod: "Onswik KwikPen (Insulin efsitora alfa-gobe U-500 / U-1,000)", device: "U-500 Pen • U-1,000 Pen (3 mL)", bud: "16 weeks (112 days)", storage: "Refrigerate; ≤14 days cumulative room temp (≤86°F)", pack: "U-500: 5-U inc (max 400 U/inj) • U-1,000: 3,000 U/pen (10-U inc, max 800 U/inj)", badge: "indigo" },
       { prod: "Lantus / Semglee / Rezvoglar (Glargine U-100)", bud: "28 days", storage: "Pens: RT only • Vial: RT or fridge", pack: "300 U / pen (5/box = 1,500 U) • 1,000 U / 10 mL vial", badge: "emerald" },
       { prod: "Basaglar KwikPen / Tempo Pen (Glargine U-100)", bud: "28 days", storage: "RT only (do NOT refrigerate)", pack: "300 U / pen (5/box = 1,500 U)", badge: "emerald" },
       { prod: "Toujeo SoloStar / Toujeo Max SoloStar (Glargine U-300)", bud: "56 days", storage: "RT only (do NOT refrigerate)", pack: "450 U / SoloStar (3/box = 1,350 U) • 900 U / Max SoloStar (2/box = 1,800 U)", badge: "orange" },
@@ -4578,11 +4785,12 @@
       const badgeCls = {
         emerald: "bg-emerald-100 text-emerald-800",
         orange: "bg-orange-100 text-orange-800",
+        indigo: "bg-indigo-100 text-indigo-800",
         amber: "bg-amber-100 text-amber-900",
         rose: "bg-rose-100 text-rose-800",
         slate: "bg-slate-100 text-slate-700"
       };
-      const filtered = INSULIN_BUD_ROWS.filter((r) => matchesSmartDrugQuery(`${r.prod} ${r.bud} ${r.storage} ${r.pack}`.toLowerCase(), qComp));
+      const filtered = INSULIN_BUD_ROWS.filter((r) => matchesSmartDrugQuery(`${r.prod} ${r.device || ""} ${r.bud} ${r.storage} ${r.pack}`.toLowerCase(), qComp));
       const tbody = document.getElementById("insulin-bud-tbody");
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="4" class="py-4 px-3 text-center text-slate-400">No insulin product matched that filter.</td></tr>`;
@@ -4590,7 +4798,10 @@
       }
       tbody.innerHTML = filtered.map((r) => `
         <tr>
-          <td class="py-2 px-3 font-semibold text-slate-900">${esc(r.prod)}</td>
+          <td class="py-2 px-3">
+            <div class="font-semibold text-slate-900">${esc(r.prod)}</div>
+            ${r.device ? `<div class="text-[10px] text-slate-500">${esc(r.device)}</div>` : ""}
+          </td>
           <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls[r.badge] || badgeCls.slate}">${esc(r.bud)}</span></td>
           <td class="py-2 px-3 text-slate-600">${esc(r.storage)}</td>
           <td class="py-2 px-3 text-slate-700">${esc(r.pack)}</td>
@@ -4609,7 +4820,8 @@
       ["Intermediate (NPH)", "Humulin N, Novolin N", "1–2 h", "4–12 h", "12–18 h"],
       ["Long-Acting (U-100)", "Glargine U-100 (Lantus, Basaglar, Semglee, Rezvoglar)", "1–2 h", "Minimal / Peakless", "~20–24 h"],
       ["Ultra-Long (U-300)", "Toujeo (Glargine U-300)", "~6 h", "Peakless", "24–36 h"],
-      ["Ultra-Long (Degludec)", "Tresiba (Degludec U-100 / U-200)", "~1 h", "Peakless", ">42 h (SS 3–4 d)"]
+      ["Ultra-Long (Degludec)", "Tresiba (Degludec U-100 / U-200)", "~1 h", "Peakless", ">42 h (SS 3–4 d)"],
+      ["Once-Weekly Basal", "Awiqli (icodec-abae U-700) • Onswik (efsitora alfa-gobe U-500/U-1,000)", "Initial 1–2 wks; full ~4 wks (Wk 1 load)", "Flat", "7+ days (once weekly; T2D only)"]
     ];
     document.getElementById("insulin-pk-tbody").innerHTML = INSULIN_PK_ROWS.map((r) => `
       <tr>
