@@ -2997,40 +2997,105 @@
 
     function cleanSplText(text) {
       return stripSplLeadHeading(text)
-        .replace(/\[see[^\]]{0,120}\]/gi, "")
+        .replace(/\[\s*see[^\]]{0,140}\]/gi, "")
+        .replace(/\(\s*see\s+(?:data|clinical\s+considerations|warnings(?:\s+and\s+precautions)?|precautions|boxed\s+warning|dosage(?:\s+and\s+administration)?|full\s+prescribing|section\s+\d|use\s+in\s+specific)[^)]{0,100}\)/gi, "")
         .replace(/\(\s*\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*\s*\)/g, "")
+        .replace(/\s+([.,;:])/g, "$1")
+        .replace(/\.{2,}/g, ".")
         .replace(/\s+/g, " ")
         .trim();
     }
 
     function splitSplItems(rawText) {
-      const cleaned = cleanSplText(rawText);
+      const cleaned = cleanSplText(rawText)
+        // Break before numbered FDA subsections (e.g., "2.2 Pediatric Dosage") and flattened table headings
+        .replace(/\s+(?=\d+\.\d+\s+[A-Z][A-Za-z])/g, " • ")
+        .replace(/\s+(?=Table\s+\d+(?:\s*:|\s+[A-Z]))/gi, " • ");
       if (!cleaned) return [];
       const chunks = cleaned.split(/\s*[•●▪○]\s*/).filter(Boolean);
       const out = [];
       for (const ch of chunks) {
+        if (/^Table\s+\d+\b/i.test(ch.trim())) continue;
         const guarded = ch.replace(/\b(e\.g|i\.e|vs|approx|min|max|hr|hrs|wk|wks|mo|mos|yr|yrs|Dr|St|U\.S\.P|S|H|E|M|C|P)\./gi, "$1__DOT__");
         const parts = guarded.split(/(?<=[.;?!])\s+(?=[A-Z0-9])/);
         for (const p of parts) {
-          const s = p.replace(/__DOT__/g, ".").replace(/^\d+\.\d+\s+[A-Z][A-Za-z\s/-]{2,40}:\s*/, "").replace(/\s+([.,;:])/g, "$1").trim();
-          if (s.length >= 12 && !/:$/.test(s)) out.push(s);
+          const s = p
+            .replace(/__DOT__/g, ".")
+            .replace(/^\d+\.\d+\s+[A-Z][A-Za-z\s/-]{2,55}(?::\s*|\s+(?=[A-Z]))/, "")
+            .replace(/\s+([.,;:])/g, "$1")
+            .trim();
+          if (s.length < 12 || /:$/.test(s)) continue;
+          if (/^see\s+(?:warnings|precautions|boxed|dosage|clinical|full|data|section)/i.test(s)) continue;
+          // Skip flattened numeric dosing tables (e.g. "40 kg 20 40 80 50 kg 25 50 100...")
+          const numRuns = (s.match(/\b\d+(?:\.\d+)?\b/g) || []).length;
+          if (numRuns >= 10 && s.length > 180) continue;
+          out.push(s);
         }
       }
       return out;
     }
 
-    function dedupeTrimItems(items, maxItems, maxCharsEach) {
-      const seen = new Set();
+    const PI_STOPWORDS = new Set(["the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "has", "have", "been", "not", "into", "onto", "your", "their", "should", "may", "can", "use", "used", "using", "patient", "patients"]);
+    function piContentWords(str) {
+      return new Set(String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !PI_STOPWORDS.has(w)));
+    }
+
+    function isNearDupSet(wSet, existingSets, threshold = 0.65) {
+      for (const prev of existingSets) {
+        let shared = 0;
+        for (const w of wSet) { if (prev.has(w)) shared++; }
+        const minSz = Math.min(wSet.size, prev.size);
+        if (minSz > 0 && shared / minSz >= threshold) return true;
+      }
+      return false;
+    }
+
+    function dedupeTrimItems(items, maxItems, maxCharsEach = 560, excludeSets = []) {
+      const keptSets = [...excludeSets];
       const out = [];
-      for (const item of items) {
-        const norm = item.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 48);
-        if (!norm || seen.has(norm)) continue;
-        seen.add(norm);
-        const clipped = item.length > maxCharsEach ? `${item.slice(0, maxCharsEach - 1).replace(/\s+\S*$/, "")}…` : item;
-        out.push(clipped);
+      // Prefer clean complete sentences under maxCharsEach; avoid unpunctuated giant blobs
+      const ordered = [...items].sort((a, b) => (a.length > maxCharsEach ? 1 : 0) - (b.length > maxCharsEach ? 1 : 0));
+      for (const rawItem of ordered) {
+        let item = String(rawItem || "").replace(/\s+/g, " ").trim();
+        if (!item) continue;
+        // Skip unpunctuated run-on flattened lists when shorter clean sentences already exist
+        if (item.length > maxCharsEach) {
+          if (out.length > 0) continue;
+          const semiIdx = item.slice(0, maxCharsEach).lastIndexOf(";");
+          if (semiIdx >= Math.floor(maxCharsEach * 0.45)) {
+            item = `${item.slice(0, semiIdx).trim()}.`;
+          } else {
+            // Try breaking before a flattened sub-heading like "Pediatric Dosage..." or "Doses above..."
+            const subBreak = item.slice(0, maxCharsEach).search(/\s+(?=(?:Pediatric|Adult|Geriatric|Renal|Hepatic|Recommended|Starting|Initial|Maintenance)\s+(?:Dosage|Patients|Use)\b)/);
+            if (subBreak >= 60) {
+              item = `${item.slice(0, subBreak).replace(/[,;:\s]+$/, "").trim()}.`;
+            } else {
+              continue;
+            }
+          }
+        }
+        const wSet = piContentWords(item);
+        if (!wSet.size || isNearDupSet(wSet, keptSets)) continue;
+        keptSets.push(wSet);
+        out.push(item);
         if (out.length >= maxItems) break;
       }
       return out;
+    }
+
+    function fitCompleteSentences(sents, maxChars) {
+      if (!sents.length) return "";
+      let acc = "";
+      for (const s of sents) {
+        if (!acc) {
+          acc = s;
+        } else if ((acc.length + 1 + s.length) <= maxChars) {
+          acc += ` ${s}`;
+        } else {
+          break;
+        }
+      }
+      return acc;
     }
 
     function extractPiHighlights(r) {
@@ -3049,43 +3114,47 @@
       if (schedMatch) sched = `C-${schedMatch[1].replace(/^C-?/i, "").toUpperCase()}`;
       const pharmClass = (of.pharm_class_epc && of.pharm_class_epc[0]) || "";
 
-      // 2. Boxed Warning Headline + Summary
+      // 2. Boxed Warning Headline + Complete-Sentence Summary
       let boxedHeadline = "";
       let boxedSummary = "";
       if (boxRaw.trim()) {
         const cleanBox = boxRaw.replace(/^\s*BOXED WARNING\s*/i, "").replace(/\s+/g, " ").trim();
-        const headMatch = cleanBox.match(/WARNING:\s*([A-Z0-9\s,()\/\-:&]{6,140}?)(?=\s+WARNING:|\s+[A-Z][a-z]|\s+See\s+full|$)/);
+        const headMatch = cleanBox.match(/WARNING:\s*([A-Z0-9\s,()\/\-:&–—]{6,140}?)(?=\s+WARNING:|\s+[A-Z][a-z]|\s+See\s+full|$)/);
         boxedHeadline = headMatch ? `WARNING: ${headMatch[1].trim()}` : "FDA Boxed Warning";
-        const bodyNoHead = headMatch ? cleanBox.slice(headMatch.index + headMatch[0].length).replace(/^(?:\s*WARNING:\s*[A-Z0-9\s,()\/\-:&]{4,120}?)+(?=\s+See\s+full|\s+[A-Z][a-z]|$)/, "").replace(/^\s*See full prescribing information[^.]*\.\s*/i, "").trim() : cleanBox;
-        const boxSents = splitSplItems(bodyNoHead);
-        boxedSummary = boxSents.slice(0, 2).join(" ");
-        if (boxedSummary.length > 260) boxedSummary = `${boxedSummary.slice(0, 255).replace(/\s+\S*$/, "")}…`;
+        const bodyNoHead = headMatch ? cleanBox.slice(headMatch.index + headMatch[0].length).replace(/^(?:\s*WARNING:\s*[A-Z0-9\s,()\/\-:&–—]{4,140}?)+(?=\s+See\s+full|\s+[A-Z][a-z]|$)/, "").replace(/^\s*See full prescribing information[^.]*\.\s*/i, "").trim() : cleanBox;
+        const boxSents = dedupeTrimItems(splitSplItems(bodyNoHead), 2, 520);
+        boxedSummary = fitCompleteSentences(boxSents, 560);
       }
 
       // 3. Max Dose / Ceiling
       const dosItems = splitSplItems(dosRaw);
       const maxDoseRe = /\b(do not exceed|not to exceed|should not exceed|maximum(?:\s+recommended)?(?:\s+daily|\s+single|\s+total|\s+weekly)?\s+dos(?:e|age)|max(?:imum)?\s+(?:daily\s+)?(?:dose|of)\b|up to a maximum of|exceed(?:ing)?\s+\d|dos(?:e|age)\s+(?:above|greater than|over)\s+\d)/i;
-      const maxDoseHits = dedupeTrimItems(dosItems.filter((s) => maxDoseRe.test(s)), 3, 180);
+      const maxDoseHits = dedupeTrimItems(dosItems.filter((s) => maxDoseRe.test(s)), 2, 520);
+      const maxDoseSets = maxDoseHits.map(piContentWords);
 
       // 4. Starting & Maintenance Dosing
-      const startDoseRe = /\b(recommended(?:\s+starting|\s+initial|\s+adult|\s+pediatric|\s+maintenance)?\s+dos(?:e|age)|starting\s+dose|initial\s+dose|usual\s+(?:adult\s+|pediatric\s+)?dose|mg\/kg\/day|mg\/kg|once\s+daily|twice\s+daily|every\s+\d+\s*(?:to\s*\d+\s*)?hours|titrat|may\s+be\s+increased|for\s+\d+\s+days)\b/i;
-      const maxSet = new Set(maxDoseHits.map((x) => x.slice(0, 40).toLowerCase()));
-      let dosingHits = dedupeTrimItems(
-        dosItems.filter((s) => startDoseRe.test(s) && !maxSet.has(s.slice(0, 40).toLowerCase())),
-        3,
-        190
-      );
-      if (!dosingHits.length) dosingHits = dedupeTrimItems(dosItems, 2, 190);
+      const startDoseRe = /\b(recommended(?:\s+starting|\s+initial|\s+adult|\s+pediatric|\s+maintenance)?\s+dos(?:e|age)|starting\s+dose|initial\s+dose|usual\s+(?:adult\s+|pediatric\s+)?dose|mg\/kg\/day|mg\/kg|once\s+daily|twice\s+daily|every\s+\d+\s*(?:to\s*\d+\s*)?hours|titrat|may\s+be\s+increased|for\s+\d+\s+days|apply\s+and\s+gently|thin\s+layer)\b/i;
+      let dosingHits = dedupeTrimItems(dosItems.filter((s) => startDoseRe.test(s)), 3, 520, maxDoseSets);
+      if (!dosingHits.length) dosingHits = dedupeTrimItems(dosItems, 2, 520, maxDoseSets);
+      const dosingSets = [...maxDoseSets, ...dosingHits.map(piContentWords)];
 
-      // 5. Administration / Food / Swallow / Crush
-      const adminRe = /\b(with or without food|without food|with food|with meals|before breakfast|empty stomach|swallow(?:ed)?\s+whole|do not crush|do not chew|not crush|sprinkle|applesauce|in the morning|at bedtime|shake well|reconstitut|refrigerat|subcutaneous|intramuscular|dissolve|under the tongue|immediately)\b/i;
-      const adminHits = dedupeTrimItems(dosItems.filter((s) => adminRe.test(s)), 3, 170);
+      // 5. Administration / Food / Swallow / Crush (avoid duplicating Dosing bullets unless no other admin cue exists)
+      const adminRe = /\b(with or without food|without food|with food|with meals|before breakfast|empty stomach|swallow(?:ed)?\s+whole|do not crush|do not chew|not crush|sprinkle|applesauce|in the morning|at bedtime|shake well|reconstitut|refrigerat|subcutaneous|intramuscular|dissolve|under the tongue|wash hands|avoid contact with|immediately)\b/i;
+      const adminCandidates = dosItems.filter((s) => adminRe.test(s));
+      let adminHits = dedupeTrimItems(adminCandidates, 3, 520, dosingSets);
+      if (!adminHits.length && adminCandidates.length) adminHits = dedupeTrimItems(adminCandidates, 2, 520);
 
       // 6. Indications & Usage
       const indItems = splitSplItems(indRaw);
-      const indHits = dedupeTrimItems(indItems.filter((s) => !/^limitations of use/i.test(s)), 3, 190);
-      const limMatch = cleanSplText(indRaw).match(/Limitations of Use[:\s]+([^.]+\.)/i);
-      const limitationNote = limMatch ? (limMatch[1].length > 170 ? `${limMatch[1].slice(0, 165).replace(/\s+\S*$/, "")}…` : limMatch[1]) : "";
+      const indHits = dedupeTrimItems(indItems.filter((s) => !/^limitations of use/i.test(s)), 3, 560);
+      const indSets = indHits.map(piContentWords);
+      const limIdx = cleanSplText(indRaw).search(/Limitations of Use\s*[:\-]?\s*/i);
+      let limitationNote = "";
+      if (limIdx >= 0) {
+        const afterLim = cleanSplText(indRaw).slice(limIdx).replace(/^Limitations of Use\s*[:\-]?\s*/i, "");
+        const limSents = dedupeTrimItems(splitSplItems(afterLim), 2, 520, indSets);
+        limitationNote = fitCompleteSentences(limSents, 520);
+      }
 
       // 7. Dosage Forms & Strengths
       let formsSummary = "";
@@ -3093,14 +3162,14 @@
         const cleanForm = cleanSplText(formRaw);
         const normStrength = (x) => x.replace(/(\d)\s*(mg|mcg|g|mL|%|units?|mEq)/gi, "$1 $2").replace(/\s+/g, " ").trim();
         const strengthMatches = [...new Set((cleanForm.match(/\b\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:mg|mcg|g|mL|%|units?|mEq)\b/gi) || []).map(normStrength))].slice(0, 10);
-        const shortLine = splitSplItems(formRaw).find((s) => s.length <= 150 && /\d/.test(s));
+        const shortLine = splitSplItems(formRaw).find((s) => s.length <= 240 && /\d/.test(s));
         const formLabel = (of.dosage_form && of.dosage_form.join(", ")) || "";
         if (strengthMatches.length) {
           formsSummary = `${formLabel ? `${formLabel}: ` : ""}${strengthMatches.join(", ")}`;
         } else if (shortLine) {
           formsSummary = shortLine;
         } else {
-          formsSummary = cleanForm.slice(0, 160) + (cleanForm.length > 160 ? "…" : "");
+          formsSummary = fitCompleteSentences(splitSplItems(formRaw), 320);
         }
       } else if (of.dosage_form && of.dosage_form.length) {
         formsSummary = of.dosage_form.join(", ");
@@ -3110,38 +3179,39 @@
       const contraHits = dedupeTrimItems(
         splitSplItems(conRaw).filter((s) => !/contraindicated in patients with(?: the following conditions)?:?$/i.test(s)),
         3,
-        150
+        520
       );
       const orgRe = /\b(renal impairment|eGFR|CrCl|creatinine clearance|hemodialysis|hepatic impairment|Child-Pugh|cirrhosis)\b/i;
       const organHits = dedupeTrimItems(
         [...dosItems, ...splitSplItems(popRaw)].filter((s) => orgRe.test(s) && /\b(dose|dosage|avoid|contraindicated|not recommended|reduce|adjust|mg|ml\/min|egfr|crcl|child-pugh)\b/i.test(s)),
         2,
-        165
+        520
       );
 
-      // 9. Pregnancy & Breastfeeding (PLLR — handles openFDA quirks across pregnancy, lactation, nursing_mothers, labor_and_delivery, and use_in_specific_populations)
+      // 9. Pregnancy & Breastfeeding (PLLR — complete sentences, human-first, accurate fetal warning detection)
       const pregPieces = [...(r.pregnancy || []), ...(r.teratogenic_effects || [])];
       if (!pregPieces.length && popRaw) {
         const mPreg = popRaw.match(/8\.1\s+Pregnancy([\s\S]*?)(?=8\.2\s+Lactation|8\.3\s+|8\.4\s+|$)/i);
         if (mPreg) pregPieces.push(mPreg[1]);
       }
       let pregRaw = pregPieces.join(" ");
-      // Skip Pregnancy Exposure Registry phone boilerplate if Risk Summary follows
       const riskSumIdx = pregRaw.search(/Risk\s+Summary\b/i);
       if (riskSumIdx > 0 && riskSumIdx < 900) {
         pregRaw = pregRaw.slice(riskSumIdx + 12);
       }
       const pregClean = pregRaw.replace(/^\s*(?:8\.1\s+)?Pregnancy\s*(?:Risk\s+Summary)?\s*/i, "").trim();
-      const boxOrConPreg = [...splitSplItems(boxRaw), ...splitSplItems(conRaw)].filter((s) =>
-        /\b(fetal toxicity|fetal harm|embryo-?fetal|teratogen|category\s+x|pregnant women|pregnancy is detected|contraindicated in pregnancy|birth defects)\b/i.test(s)
-      );
-      const pregRiskRe = /\b(fetal toxicity|fetal harm|embryo-?fetal|teratogen|category\s+x|contraindicated|discontinue.*pregnancy|avoid.*pregnancy|should not be used|not recommended.*pregnan|can cause fetal)\b/i;
-      const pregWarnDetected = boxOrConPreg.length > 0 || pregRiskRe.test(pregClean.slice(0, 700));
-      const pregCandidates = [
-        ...boxOrConPreg,
-        ...splitSplItems(pregClean).filter((s) => !/pregnancy exposure registry|encouraged to register|calling\s+1-?8/i.test(s))
-      ];
-      const pregHits = dedupeTrimItems(pregCandidates, 2, 185);
+      const boxOrConPreg = [...splitSplItems(boxRaw), ...splitSplItems(conRaw)]
+        .map((s) => s.replace(/^WARNING:\s*[A-Z0-9\s,()\/\-:&–—]{4,120}(?=[A-Z][a-z])/, "").trim())
+        .filter((s) => /\b(fetal toxicity|fetal harm|embryo-?fetal|teratogen|category\s+x|pregnant women|pregnancy is detected|contraindicated in pregnancy|birth defects)\b/i.test(s));
+      const allPregSents = splitSplItems(pregClean).filter((s) => !/pregnancy exposure registry|encouraged to register|calling\s+1-?8/i.test(s));
+      const animalPregRe = /^\s*in animal\b|\banimal reproduction stud|\bpregnant rats|\bpregnant rabbits|\bpregnant mice|\bembryofetal developmental stud|\bmaternal toxicity was noted at these doses|\bat these doses\b/i;
+      const humanPregSents = allPregSents.filter((s) => !animalPregRe.test(s));
+      const chosenPregSents = humanPregSents.length ? humanPregSents : allPregSents;
+      const humanPregText = humanPregSents.slice(0, 3).join(" ");
+      const pregSafeSignal = /\bnot expected to result in fetal exposure\b|\bhave not (?:established|identified|reported)\b/i.test(humanPregText);
+      const pregRiskRe = /\b(fetal toxicity|can cause fetal harm|embryo-?fetal toxicity|teratogen|category\s+[xd]|contraindicated in pregnan|discontinue.*when pregnancy is detected|avoid use in pregnan|should not be used (?:in|during) pregnan|life-threatening birth defects)\b/i;
+      const pregWarnDetected = boxOrConPreg.length > 0 || (!pregSafeSignal && pregRiskRe.test(humanPregText));
+      const pregHits = dedupeTrimItems([...boxOrConPreg, ...chosenPregSents], 2, 560);
 
       const lactCandidatesRaw = [
         ...(r.lactation || []),
@@ -3157,8 +3227,8 @@
       if (lactRsIdx >= 0 && lactRsIdx < 200) lactRaw = lactRaw.slice(lactRsIdx + 12);
       const lactClean = lactRaw.replace(/^\s*(?:8\.2\s+Lactation|Nursing Mothers)\s*(?:Risk\s+Summary)?\s*/i, "").trim();
       const lactSents = splitSplItems(lactClean);
-      const lactPriority = lactSents.filter((s) => /\b(human milk|breastfed|breastfeeding|nursing|not recommended|should not|discontinue|adverse effects|monitor)\b/i.test(s));
-      const lactHits = dedupeTrimItems(lactPriority.length ? lactPriority : lactSents, 2, 185);
+      const lactPriority = lactSents.filter((s) => /\b(human milk|breastfed|breastfeeding|nursing|not recommended|should not|discontinue|adverse effects|monitor|unlikely to be absorbed)\b/i.test(s));
+      const lactHits = dedupeTrimItems(lactPriority.length ? lactPriority : lactSents, 2, 560);
       const lactAvoidRe = /\b(breastfeeding is not recommended|not recommended during|should not breastfeed|should not receive|avoid breastfeeding|discontinue nursing|do not breastfeed)\b/i;
       const lactAvoid = lactAvoidRe.test(lactClean.slice(0, 900));
 
