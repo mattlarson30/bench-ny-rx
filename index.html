@@ -561,10 +561,17 @@
 
         <!-- Drawer Footer -->
         <div class="px-3.5 py-2.5 border-t space-y-2 text-[11px]" style="border-color: var(--chrome-border); color: var(--chrome-muted);">
-          <button id="drawer-install-btn" type="button" class="chrome-btn w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
-            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-400"></i>
-            <span>Add to Phone / Updates</span>
-          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="drawer-install-btn" type="button" class="chrome-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-400"></i>
+              <span>Get App</span>
+            </button>
+            <button id="drawer-changelog-btn" type="button" class="chrome-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>What’s New</span>
+              <span id="drawer-changelog-dot" class="hidden w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+            </button>
+          </div>
           <div class="flex items-center justify-between">
             <span class="inline-flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5" style="color: #6ee7b7;"></i> No PHI</span>
             <button id="drawer-sources-btn" type="button" class="font-semibold hover:underline" style="color: #fdba74;">Sources &amp; Disclaimer</button>
@@ -2404,13 +2411,44 @@
       <!-- App Version & Auto-Updater Footer -->
       <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs">
         <div class="min-w-0">
-          <div class="font-semibold text-slate-900">App Version <span id="app-version-tag" class="font-mono text-orange-600">v6</span></div>
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-900">App Version <span id="app-version-tag" class="font-mono text-orange-600">v20</span></span>
+            <button id="install-changelog-btn" type="button" class="text-[11px] font-semibold text-orange-600 hover:underline">What’s New</button>
+          </div>
           <div id="update-status-text" class="text-[11px] text-slate-500 truncate">Auto-checks whenever you reopen Bench</div>
         </div>
         <button id="check-update-btn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-semibold transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Check Update</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- What's New / Changelog Modal -->
+  <div id="changelog-modal" class="bench-modal fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[88dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-orange-600"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-slate-900 leading-tight">What’s New in Bench</h3>
+              <span id="changelog-latest-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">v20</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Recent clinical updates &amp; workflow improvements (newest first)</p>
+          </div>
+        </div>
+        <button id="close-changelog-btn" type="button" aria-label="Close changelog" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div id="changelog-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">Reopen anytime from the side menu &rarr; <strong>What’s New</strong></span>
+        <button id="changelog-gotit-btn" type="button" class="px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition">Got It</button>
       </div>
     </div>
   </div>
@@ -6265,6 +6303,139 @@ ${item.ixText}`;
     }
     selectInstallPlatform(isIOS ? "ios" : isAndroid ? "android" : "ios");
 
+    // ==================== WHAT'S NEW / CHANGELOG MODAL ====================
+    const BENCH_CHANGELOG = [
+      {
+        version: "v20",
+        date: "Dec 2026",
+        title: "Pregnancy & Breastfeeding Highlights + What’s New",
+        items: [
+          "PI & NDC: Added a dedicated Pregnancy & Breastfeeding (PLLR) highlights box inside the At-a-Glance Clinical Snapshot with automatic Fetal/Pregnancy Warning and Breastfeeding Not Recommended flags.",
+          "Added this What’s New changelog — automatically shown once after an update and available anytime in the side menu or App modal."
+        ]
+      },
+      {
+        version: "v18–v19",
+        date: "Dec 2026",
+        title: "Redesigned PI & NDC Reader",
+        items: [
+          "Moved Selected Label Details above Matching Labels so key drug info appears immediately below search.",
+          "Added At-a-Glance Clinical Snapshot boxes (Boxed Warning, Max Dose/Ceiling, Indications, Dosing & Titration, Administration/Counseling, Forms & Strengths, Contraindications & Organ Notes).",
+          "Formatted collapsible Full FDA SPL sections with bold subsection headings and an Expand All / Collapse All toggle."
+        ]
+      },
+      {
+        version: "v17",
+        date: "Dec 2026",
+        title: "2026 Once-Weekly Basal Insulins (Awiqli® & Onswik™)",
+        items: [
+          "Added the Once-Weekly Basal Insulin Switching Calculator (T2D only) in Conversions & TE → Insulin Reference with Week 1 loading doses, 80% Toujeo/BID NPH rule, FBG ≤120 mg/dL load omission, and split-injection / pen-max alerts.",
+          "Added Awiqli® FlexTouch (12-wk BUD) and Onswik™ KwikPen (16-wk BUD) to the searchable BUD table and Once-Weekly Basal PK row."
+        ]
+      },
+      {
+        version: "v16",
+        date: "Dec 2026",
+        title: "5-Sub-Tab Conversions & TE Suite",
+        items: [
+          "Reorganized Conversions & TE into 5 sub-tabs: Steroids/Loops/Statins, GLP-1 / GIP (2026 Rybelsus R1 ↔ Ozempic Oral R2 switches, cross-agent tiers, FDA missed-dose rules), Insulin Reference (searchable BUD & PK), Topical Steroids (Class 1–7 filterable chart + interactive FTU Tube Calculator with Class 1 50 g/wk max alert), and Biosimilars & TE."
+        ]
+      },
+      {
+        version: "v14–v15",
+        date: "Dec 2026",
+        title: "Mobile Header Ergonomics & Default Live NDC",
+        items: [
+          "Moved the active module dropdown pill next to the phone button on the right side of the top bar.",
+          "Promoted Live Full NDC (37.7K) to the first and default sub-tab in Medicaid → NY • NYRx."
+        ]
+      },
+      {
+        version: "v11–v13",
+        date: "Dec 2026",
+        title: "Live NYRx Full NDC (37.7K) & Smart Pharmacy Search",
+        items: [
+          "Added live weekly-updated NYSDOH Open Data NYRx Formulary search (37,679 NDCs with PA/PDP badges, Max Qty, MRA cost, and 1-tap NDC copy).",
+          "Upgraded drug search across all 5 Medicaid states to intelligent multi-word, unit-aware, dosage-form synonym, compound-vitamin, and typo-tolerant matching.",
+          "Added 5-State Medicaid Enrolled Provider Directories (NY, IL IMPACT, OH, PA PROMISe, CO Health First) to Prescribers."
+        ]
+      }
+    ];
+    const CURRENT_APP_VERSION = BENCH_CHANGELOG[0].version;
+    const CHANGELOG_SEEN_KEY = "bench_seen_changelog_version";
+    const changelogModal = document.getElementById("changelog-modal");
+    const changelogList = document.getElementById("changelog-list");
+    const changelogLatestBadge = document.getElementById("changelog-latest-badge");
+    const drawerChangelogBtn = document.getElementById("drawer-changelog-btn");
+    const drawerChangelogDot = document.getElementById("drawer-changelog-dot");
+    const installChangelogBtn = document.getElementById("install-changelog-btn");
+    const closeChangelogBtn = document.getElementById("close-changelog-btn");
+    const changelogGotItBtn = document.getElementById("changelog-gotit-btn");
+
+    if (changelogLatestBadge) changelogLatestBadge.textContent = CURRENT_APP_VERSION;
+    if (appVersionTag) appVersionTag.textContent = CURRENT_APP_VERSION;
+
+    function renderChangelog() {
+      if (!changelogList) return;
+      changelogList.innerHTML = BENCH_CHANGELOG.map((rel, idx) => `
+        <div class="p-3.5 rounded-xl border ${idx === 0 ? "bg-orange-50 border-orange-200" : "bg-slate-50 border-slate-200"} space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${idx === 0 ? "bg-orange-600 text-white" : "bg-slate-200 text-slate-700"}">${esc(rel.version)}</span>
+              ${idx === 0 ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Latest</span>' : ""}
+              <span class="text-xs font-bold text-slate-900">${esc(rel.title)}</span>
+            </div>
+            <span class="text-[10px] text-slate-500">${esc(rel.date)}</span>
+          </div>
+          <ul class="space-y-1 text-xs text-slate-700 leading-relaxed">
+            ${rel.items.map((it) => `<li class="pl-3 relative"><span class="absolute left-0 text-orange-600 font-bold">&bull;</span>${esc(it)}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
+    renderChangelog();
+
+    function markChangelogSeen() {
+      try { localStorage.setItem(CHANGELOG_SEEN_KEY, CURRENT_APP_VERSION); } catch (_) {}
+      if (drawerChangelogDot) drawerChangelogDot.classList.add("hidden");
+    }
+    function openChangelogModal() {
+      changelogModal.classList.remove("hidden");
+      lucide.createIcons();
+    }
+    function closeChangelogModal() {
+      changelogModal.classList.add("hidden");
+      markChangelogSeen();
+    }
+
+    if (drawerChangelogBtn) {
+      drawerChangelogBtn.addEventListener("click", () => {
+        closeDrawer();
+        setTimeout(openChangelogModal, 120);
+      });
+    }
+    if (installChangelogBtn) {
+      installChangelogBtn.addEventListener("click", () => {
+        closeInstallModal();
+        setTimeout(openChangelogModal, 100);
+      });
+    }
+    if (closeChangelogBtn) closeChangelogBtn.addEventListener("click", closeChangelogModal);
+    if (changelogGotItBtn) changelogGotItBtn.addEventListener("click", closeChangelogModal);
+    if (changelogModal) changelogModal.addEventListener("click", (e) => { if (e.target === changelogModal) closeChangelogModal(); });
+
+    // Auto-show What's New once per new version (after an update or first open on this release)
+    let seenChangelogVer = null;
+    try { seenChangelogVer = localStorage.getItem(CHANGELOG_SEEN_KEY); } catch (_) {}
+    if (seenChangelogVer !== CURRENT_APP_VERSION) {
+      if (drawerChangelogDot) drawerChangelogDot.classList.remove("hidden");
+      setTimeout(() => {
+        if (installModal.classList.contains("hidden") && infoModal.classList.contains("hidden")) {
+          openChangelogModal();
+        }
+      }, 450);
+    }
+
     function openInstallModal() {
       installModal.classList.remove("hidden");
       lucide.createIcons();
@@ -6282,6 +6453,7 @@ ${item.ixText}`;
     installModal.addEventListener("click", (e) => { if (e.target === installModal) closeInstallModal(); });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (!changelogModal.classList.contains("hidden")) closeChangelogModal();
         if (!installModal.classList.contains("hidden")) closeInstallModal();
         if (!infoModal.classList.contains("hidden")) infoModal.classList.add("hidden");
       }
