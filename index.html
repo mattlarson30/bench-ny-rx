@@ -5986,6 +5986,8 @@
     const IX_GROUPS = {
       strong3a4: ["paxlovid", "ritonavir", "nirmatrelvir", "clarithromycin", "itraconazole", "ketoconazole", "voriconazole", "posaconazole", "cobicistat"],
       statin3a4: ["simvastatin", "lovastatin", "atorvastatin"],
+      statinDoseCap: ["simvastatin", "lovastatin"],
+      statinModInhib: ["amlodipine", "amiodarone", "dronedarone", "ranolazine", "diltiazem", "verapamil"],
       doac: ["apixaban", "eliquis", "rivaroxaban", "xarelto", "dabigatran", "pradaxa", "edoxaban"],
       warfarin: ["warfarin", "coumadin", "jantoven"],
       warfPot: ["sulfamethoxazole", "bactrim", "trimethoprim", "amiodarone", "fluconazole", "metronidazole", "ciprofloxacin", "levofloxacin", "clarithromycin", "erythromycin", "voriconazole", "miconazole"],
@@ -6004,6 +6006,7 @@
 
     const IX_RULES = [
       { sev: "CONTRAINDICATED", a: "strong3a4", b: "statin3a4", title: "Strong CYP3A4 Inhibitor + CYP3A4 Statin", desc: "Massive statin exposure spike → severe myopathy/rhabdomyolysis. Hold simvastatin/lovastatin during Paxlovid/clarithromycin/azole (or switch to rosuvastatin/pravastatin/pitavastatin)." },
+      { sev: "MAJOR", a: "statinDoseCap", b: "statinModInhib", title: "FDA Statin Dose Ceiling (Myopathy / Rhabdomyolysis Risk)", desc: "Simvastatin: do not exceed 20 mg/day with amlodipine, amiodarone, or ranolazine; do not exceed 10 mg/day with diltiazem, verapamil, or dronedarone. Lovastatin: max 20 mg/day with diltiazem/verapamil/dronedarone (40 mg/day with amiodarone). Consider rosuvastatin, pravastatin, or pitavastatin." },
       { sev: "MAJOR", a: "strong3a4", b: "doac", title: "Strong CYP3A4 / P-gp Inhibitor + DOAC", desc: "Markedly increases DOAC levels & major bleeding risk. Check exact PI (e.g., Eliquis 50% reduction or avoid with Paxlovid; Xarelto avoid with combined strong 3A4/P-gp inhibitors)." },
       { sev: "CONTRAINDICATED", a: "strong3a4", b: "colchicine", title: "Strong CYP3A4 / P-gp Inhibitor + Colchicine", desc: "Fatal colchicine toxicity (pancytopenia, myopathy, multi-organ failure), especially in renal or hepatic impairment." },
       { sev: "BOXED WARNING", a: "opioid", b: "benzo", title: "Opioid + Benzodiazepine / Sedative-Hypnotic", desc: "FDA Boxed Warning: Profound sedation, respiratory depression, coma, and death. Limit to patients with no alternatives, verify NYS PMP, and offer naloxone." },
@@ -6018,6 +6021,129 @@
       { sev: "MAJOR", a: "inducer", b: "chc", title: "Enzyme Inducer + Hormonal Contraception (CDC US MEC 3)", desc: "Strong CYP3A4 induction reduces contraceptive efficacy → unintended pregnancy risk. Counsel on backup barrier method or non-oral/IUD alternative." },
       { sev: "MAJOR", a: "inducer", b: "doac", title: "Strong CYP3A4 / P-gp Inducer + DOAC", desc: "Significantly reduces DOAC exposure → stroke / VTE treatment failure. Avoid concurrent use." }
     ];
+
+    const IX_SALT_STOPWORDS = new Set([
+      "sodium", "potassium", "hydrochloride", "besylate", "calcium", "maleate", "tartrate",
+      "succinate", "fumarate", "sulfate", "acetate", "citrate", "chloride", "phosphate",
+      "mesylate", "bromide", "nitrate", "magnesium", "aluminum", "zinc", "acid", "hydrate",
+      "tablet", "tablets", "capsule", "capsules", "oral", "solution", "suspension", "injection",
+      "cream", "ointment", "extended", "delayed", "release", "chewable", "film", "coated",
+      "with", "plus", "pack", "dose", "daily"
+    ]);
+
+    function splitIxSentences(rawText) {
+      const cleaned = cleanSplText(rawText)
+        .replace(/\s+(?=\d+\.\d+\s+[A-Z][A-Za-z])/g, " • ")
+        .replace(/\s+(?=(?:Clinical Impact|Intervention|Prevention or Management|Examples|Mechanism)\s*:)/gi, " • ")
+        .replace(/(?<=[.?!])\s+(?=[a-z][a-z0-9-]{2,}(?:,\s*[a-z][a-z0-9-]{2,})*\s+[↑↓])/g, " • ");
+      if (!cleaned) return [];
+      const chunks = cleaned.split(/\s*[•●▪○]\s*/).filter(Boolean);
+      const out = [];
+      for (const ch of chunks) {
+        const guarded = ch.replace(/\b(e\.g|i\.e|vs|approx|min|max|hr|hrs|wk|wks|mo|mos|yr|yrs|Dr|St|U\.S\.P|S|H|E|M|C|P)\./gi, "$1__DOT__");
+        const parts = guarded.split(/(?<=[.?!])\s+(?=[A-Z0-9])/);
+        for (const p of parts) {
+          const s = p
+            .replace(/__DOT__/g, ".")
+            .replace(/^\d+\.\d+\s+(?:[A-Za-z0-9/&-]+\s+){1,10}?(?=(?:Co-?administration|Concomitant|Administration|Monitor|Limit|Avoid|Do not|Use of|Patients|Drugs|Inhibitors|Inducers|For patients|The risk|When |Although ))/, "")
+            .replace(/\s+([.,;:])/g, "$1")
+            .trim();
+          if (s.length < 15 || /:$/.test(s)) continue;
+          if (/^see\s+(?:full\s+prescribing|warnings|precautions|boxed|dosage|clinical|section)/i.test(s)) continue;
+          out.push(s);
+        }
+      }
+      return out;
+    }
+
+    function extractIxExcerpts(item, otherDrug) {
+      const terms = [...new Set(
+        [otherDrug.drug, otherDrug.generic, otherDrug.brand]
+          .filter(Boolean)
+          .flatMap((t) => t.toLowerCase().split(/[\s,/();-]+/))
+          .filter((w) => w.length >= 4 && !IX_SALT_STOPWORDS.has(w))
+      )];
+      if (!terms.length) return null;
+
+      const termRes = terms.map((t) => ({
+        term: t,
+        re: new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i")
+      }));
+
+      const sources = [
+        { label: "Contraindications", sents: splitIxSentences(item.contraText) },
+        { label: "Drug Interactions", sents: splitIxSentences(item.ixText) }
+      ];
+
+      const keptSets = [];
+      const excerpts = [];
+
+      const addUnique = (text, section) => {
+        const clean = text.replace(/\s+/g, " ").trim();
+        if (!clean || clean.length > 820) return;
+        const wSet = piContentWords(clean);
+        if (!wSet.size || isNearDupSet(wSet, keptSets, 0.72)) return;
+        keptSets.push(wSet);
+        excerpts.push({ section, text: clean });
+      };
+
+      const actionStartRe = /^(?:Intervention|Prevention or Management|Limit|Do not|Avoid|Monitor|Reduce|Adjust|Consider|Discontinue|Interrupt|Hold|Coadministration|Co-?administration|Concomitant|For patients)\b/i;
+
+      for (const src of sources) {
+        const sents = src.sents;
+        for (let i = 0; i < sents.length; i++) {
+          const hit = termRes.find((tr) => tr.re.test(sents[i]));
+          if (!hit) continue;
+
+          // Build a complete clinical thought without cutting mid-sentence or spilling into unrelated drugs
+          const parts = [];
+          const cur = sents[i];
+
+          // If match is inside Examples:, pull preceding Intervention: (and Clinical Impact: if short) from same block
+          if (/^Examples\s*:/i.test(cur)) {
+            for (let k = Math.max(0, i - 3); k < i; k++) {
+              if (/^(?:Intervention|Prevention or Management)\s*:/i.test(sents[k]) && sents[k].length <= 360) {
+                parts.push(sents[k]);
+              }
+            }
+          } else if (i > 0 && (/^Intervention\s*:/i.test(cur) || (i > 1 && /^Intervention\s*:/i.test(sents[i - 1])))) {
+            // If match is inside an Intervention sentence, pull its immediately preceding Clinical Impact (if same block)
+            const ciIdx = /^Clinical Impact\s*:/i.test(sents[i - 1])
+              ? i - 1
+              : (i > 1 && /^Clinical Impact\s*:/i.test(sents[i - 2]) ? i - 2 : -1);
+            if (ciIdx >= 0 && sents[ciIdx].length <= 340) parts.push(sents[ciIdx]);
+          }
+
+          parts.push(cur);
+
+          // If match is in Clinical Impact or intro sentence, attach the immediate next Intervention / action sentence
+          if (i + 1 < sents.length) {
+            const nxt = sents[i + 1];
+            const isNewDrugBlock = /Clinical Impact\s*:/i.test(nxt) || /^Table\s+\d+\b/i.test(nxt);
+            if (!isNewDrugBlock && (/^Clinical Impact\s*:/i.test(cur) || actionStartRe.test(nxt)) && (parts.join(" ").length + nxt.length) <= 680) {
+              if (/^(?:Intervention|Prevention or Management)\s*:/i.test(nxt) || hit.re.test(nxt) || /^Limit\b|^Do not\b|^Avoid\b|^Monitor\b|^Reduce\b/i.test(nxt)) {
+                parts.push(nxt);
+              }
+            }
+          }
+
+          addUnique(parts.join(" "), src.label);
+          if (excerpts.length >= 3) break;
+        }
+        if (excerpts.length >= 3) break;
+      }
+
+      if (!excerpts.length) return null;
+
+      const hlRe = new RegExp(`\\b(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`, "gi");
+      return {
+        target: otherDrug.drug,
+        excerpts: excerpts.map((ex) => ({
+          section: ex.section,
+          html: esc(ex.text).replace(hlRe, '<span class="excipient-hit">$1</span>')
+        }))
+      };
+    }
 
     function matchGroup(drugName, groupKey) {
       const d = drugName.toLowerCase();
@@ -6092,13 +6218,15 @@
       piBox.innerHTML = `<div class="text-xs text-slate-500">Scanning live FDA drug_interactions sections...</div>`;
 
       const fetched = await Promise.all(ixDrugs.map(async (drug) => {
-        const clean = drug.replace(/"/g, "");
-        const u = `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(`(openfda.brand_name:"${clean}"+openfda.generic_name:"${clean}")`)}&limit=1`;
+        const clean = drug.replace(/"/g, "").trim();
+        const q = encodeURIComponent(`openfda.brand_name:"${clean}" OR openfda.generic_name:"${clean}"`);
+        const u = `https://api.fda.gov/drug/label.json?search=${q}&limit=5`;
         try {
           const res = await fetch(u);
           if (!res.ok) return { drug, err: `HTTP ${res.status}` };
           const j = await res.json();
-          const r = j.results && j.results[0];
+          const results = j.results || [];
+          const r = results.find((x) => (x.drug_interactions || []).length > 0) || results[0];
           if (!r) return { drug, err: "No label found" };
           const of = r.openfda || {};
           return {
@@ -6116,36 +6244,27 @@
 
       status.classList.add("hidden");
 
-      // Cross-scan each drug's PI text for the other drugs' names
+      // Cross-scan each drug's PI text for the other drugs' names (complete sentences, zero mid-word truncation)
       piBox.innerHTML = fetched.map((item) => {
         if (item.err) {
           return `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600"><strong>${esc(item.drug)}:</strong> Could not load openFDA label (${esc(item.err)}).</div>`;
         }
-        const combined = `${item.contraText}
-
-${item.ixText}`;
         const others = fetched.filter((o) => o.drug !== item.drug);
         const matchedTerms = [];
         const snippets = [];
         others.forEach((o) => {
-          const terms = [...new Set([o.drug, o.generic, o.brand].filter(Boolean).flatMap((t) => t.toLowerCase().split(/[\s,/]+/).filter((w) => w.length >= 4)))];
-          for (const t of terms) {
-            const idx = combined.toLowerCase().indexOf(t);
-            if (idx >= 0) {
-              matchedTerms.push(o.drug);
-              const start = Math.max(0, idx - 140);
-              const end = Math.min(combined.length, idx + 320);
-              const rawSnip = (start > 0 ? "…" : "") + combined.slice(start, end) + (end < combined.length ? "…" : "");
-              const escRe = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              const safeSnip = esc(rawSnip).replace(new RegExp("(" + escRe + ")", "gi"), '<span class="excipient-hit">$1</span>');
-              snippets.push({ target: o.drug, html: safeSnip });
-              break;
-            }
+          const res = extractIxExcerpts(item, o);
+          if (res) {
+            matchedTerms.push(o.drug);
+            snippets.push(res);
           }
         });
         const dmLink = item.setId ? `https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=${encodeURIComponent(item.setId)}` : "";
+        const fullIxHtml = item.ixText
+          ? formatSplHtml(item.ixText)
+          : `<p class="text-slate-500 italic">No drug_interactions section in openFDA SPL extract.</p>`;
         return `
-          <div class="p-3.5 rounded-xl border ${snippets.length ? "border-orange-300 bg-orange-50/40" : "border-slate-200 bg-slate-50/60"} text-xs space-y-2">
+          <div class="p-3.5 rounded-xl border ${snippets.length ? "border-orange-300 bg-orange-50/40" : "border-slate-200 bg-slate-50/60"} text-xs space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span class="font-bold text-slate-900">${esc(item.brand)}</span>
@@ -6156,7 +6275,24 @@ ${item.ixText}`;
                 ${dmLink ? `<a href="${dmLink}" target="_blank" rel="noopener noreferrer" class="text-orange-700 font-semibold hover:underline">DailyMed ↗</a>` : ""}
               </div>
             </div>
-            ${snippets.length ? snippets.map((s) => `<div class="p-2.5 rounded-lg bg-white border border-orange-200 text-slate-700 leading-relaxed"><div class="text-[10px] font-bold uppercase text-orange-800 mb-0.5">PI Excerpt mentioning ${esc(s.target)}:</div>${s.html}</div>`).join("") : `<details class="text-slate-600"><summary class="cursor-pointer font-medium text-slate-700">View raw FDA Drug Interactions section</summary><div class="mt-1.5 p-2.5 rounded-lg bg-white border border-slate-200 max-h-48 overflow-y-auto whitespace-pre-line">${esc((item.ixText || "No drug_interactions section in SPL extract.").slice(0, 2500))}</div></details>`}
+            ${snippets.length ? snippets.map((s) => `
+              <div class="p-3 rounded-lg bg-white border border-orange-200 text-slate-700 space-y-2">
+                <div class="text-[10px] font-bold uppercase tracking-wide text-orange-800">PI Excerpt mentioning ${esc(s.target)}:</div>
+                <ul class="space-y-1.5 leading-relaxed">
+                  ${s.excerpts.map((ex) => `
+                    <li class="pl-3 relative">
+                      <span class="absolute left-0 text-orange-600 font-bold">&bull;</span>
+                      ${ex.section === "Contraindications" ? `<span class="inline-block mr-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">CONTRAINDICATION</span>` : ""}
+                      ${ex.html}
+                    </li>
+                  `).join("")}
+                </ul>
+              </div>
+            `).join("") : ""}
+            <details class="text-slate-600">
+              <summary class="cursor-pointer font-semibold text-slate-700 hover:text-orange-700">View full FDA Drug Interactions section</summary>
+              <div class="mt-2 p-3 rounded-lg bg-white border border-slate-200 max-h-64 overflow-y-auto space-y-1.5">${fullIxHtml}</div>
+            </details>
           </div>
         `;
       }).join("");
