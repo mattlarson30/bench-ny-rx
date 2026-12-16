@@ -9,11 +9,15 @@
   <script>
     (function () {
       var saved = "dark";
+      var savedFont = "md";
       try {
         var v = localStorage.getItem("bench_theme");
         if (v === "light" || v === "dark") saved = v;
+        var f = localStorage.getItem("bench_font_size");
+        if (f === "md" || f === "lg" || f === "xl") savedFont = f;
       } catch (_) {}
       document.documentElement.dataset.theme = saved;
+      document.documentElement.dataset.font = savedFont;
       var cs = document.querySelector('meta[name="color-scheme"]');
       if (cs) cs.content = saved;
       var tc = document.querySelector('meta[name="theme-color"]');
@@ -525,6 +529,91 @@
     }
     html[data-theme="dark"] .drug-ac-alias { color: #94a3b8; }
     html[data-theme="dark"] .drug-ac-mark { color: #fb923c; }
+
+    /* Tactile, high-contrast segmented sub-tab buttons (Dark & Light) */
+    .bench-seg-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem !important;
+      padding: 0.4rem !important;
+      border-radius: 0.9rem !important;
+      border: 1px solid var(--border-mid) !important;
+      background-color: var(--surface-alt) !important;
+    }
+    .bench-seg-bar > button {
+      min-height: 36px;
+      padding: 0.42rem 0.8rem !important;
+      border-radius: 0.625rem !important;
+      border: 1px solid var(--border-strong) !important;
+      background-color: #ffffff !important;
+      color: #1e293b !important;
+      font-weight: 600 !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease, box-shadow 140ms ease;
+      cursor: pointer;
+    }
+    .bench-seg-bar > button:hover {
+      background-color: #f1f5f9 !important;
+      border-color: #94a3b8 !important;
+      color: #0f172a !important;
+    }
+    .bench-seg-bar > button:active {
+      transform: translateY(1px);
+    }
+    html[data-theme="dark"] .bench-seg-bar > button {
+      background-color: #243145 !important;
+      border-color: #3d506d !important;
+      color: #e2e8f0 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    html[data-theme="dark"] .bench-seg-bar > button:hover {
+      background-color: #2e3e57 !important;
+      border-color: #546d91 !important;
+      color: #ffffff !important;
+    }
+    .bench-seg-bar > button.bg-white,
+    html[data-theme="dark"] .bench-seg-bar > button.bg-white,
+    html[data-theme="light"] .bench-seg-bar > button.bg-white {
+      background-color: #ea580c !important;
+      border-color: #fb923c !important;
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 7px rgba(234, 88, 12, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .bench-seg-bar > button.bg-white:hover,
+    html[data-theme="dark"] .bench-seg-bar > button.bg-white:hover {
+      background-color: #c2410c !important;
+      color: #ffffff !important;
+    }
+
+    /* Drawer Text Size Switcher */
+    .font-size-btn {
+      border: 1px solid var(--chrome-border);
+      background: var(--chrome-surface);
+      color: var(--chrome-text);
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .font-size-btn:hover { background: var(--chrome-hover); }
+    .font-size-btn[aria-pressed="true"] {
+      background: #ea580c;
+      border-color: #fb923c;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Accessible Large / XL Text Scaling (scales all rem text + upgrades 10px/11px micro-badges while keeping header compact) */
+    html[data-font="md"] { font-size: 16px; }
+    html[data-font="lg"] { font-size: 18.5px; }
+    html[data-font="xl"] { font-size: 21px; }
+    html[data-font="lg"] .text-\[10px\],
+    html[data-font="xl"] .text-\[10px\] { font-size: 0.72rem !important; line-height: 1.3 !important; }
+    html[data-font="lg"] .text-\[11px\],
+    html[data-font="xl"] .text-\[11px\] { font-size: 0.8rem !important; line-height: 1.35 !important; }
+    html[data-font="lg"] header.bench-topbar,
+    html[data-font="xl"] header.bench-topbar { font-size: 16px; }
+    html[data-font="lg"] header.bench-topbar #active-module-pill,
+    html[data-font="xl"] header.bench-topbar #active-module-pill { font-size: 13px !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -615,6 +704,17 @@
 
         <!-- Drawer Footer -->
         <div class="px-3.5 py-2.5 border-t space-y-2 text-[11px]" style="border-color: var(--chrome-border); color: var(--chrome-muted);">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider" style="color: var(--chrome-muted);">
+              <span>Text Size</span>
+              <span id="drawer-font-label" class="font-semibold normal-case" style="color: #fdba74;">Standard</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Text size">
+              <button type="button" class="font-size-btn px-2 py-1.5 rounded-lg text-xs font-semibold" data-font-size="md" aria-pressed="true">A Std</button>
+              <button type="button" class="font-size-btn px-2 py-1.5 rounded-lg text-xs font-semibold" data-font-size="lg" aria-pressed="false">A+ Large</button>
+              <button type="button" class="font-size-btn px-2 py-1.5 rounded-lg text-xs font-semibold" data-font-size="xl" aria-pressed="false">A++ XL</button>
+            </div>
+          </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button id="drawer-install-btn" type="button" class="chrome-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold">
               <i data-lucide="smartphone" class="w-3.5 h-3.5 text-orange-400"></i>
@@ -815,7 +915,7 @@
             <h2 class="text-base font-bold text-slate-900">NYRx / NYS Medicaid Formulary Lookup</h2>
             <p class="text-xs text-slate-500">PDP Quick List (Rev. 11/19/2026) &amp; PDSP Diabetic Supplies (Eff. 10/01/2026, Rev. 10/22/2026)</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
+          <div class="bench-seg-bar flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
             <button type="button" id="nyrx-sub-ndc" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">Live Full NDC (37.7K)</button>
             <button type="button" id="nyrx-sub-pdp" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Preferred Drugs (<span id="nyrx-total-count">0</span>)</button>
             <button type="button" id="nyrx-sub-pdsp" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">PDSP Diabetic Supplies (51)</button>
@@ -1045,7 +1145,7 @@
               <h2 id="sm-title" class="text-base font-bold text-slate-900"></h2>
               <p id="sm-subtitle" class="text-xs text-slate-500"></p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
+            <div class="bench-seg-bar flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
               <button type="button" id="sm-sub-pdl" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">PDL Formulary (<span id="sm-total-count">0</span>)</button>
               <button type="button" id="sm-sub-info" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Billing &amp; Diabetic Supplies</button>
               <button type="button" id="sm-sub-dur" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">DUR &amp; POS Rejects</button>
@@ -1262,7 +1362,7 @@
           <h2 class="text-base font-bold text-slate-900">Clinical Conversions &amp; Therapeutic Equivalence</h2>
           <p class="text-xs text-slate-500">Oral steroids, loops, statins &amp; ICS • GLP-1/GIP • Insulin BUD/PK • Topical steroids &amp; FTU • Biosimilars &amp; Orange Book TE</p>
         </div>
-        <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
+        <div class="bench-seg-bar flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
           <button type="button" id="conv-sub-core" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">Steroids, Loops &amp; Statins</button>
           <button type="button" id="conv-sub-glp1" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">GLP-1 / GIP</button>
           <button type="button" id="conv-sub-insulin" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Insulin Reference</button>
@@ -1875,7 +1975,7 @@
             <h2 class="text-base font-bold text-slate-900">CDC Immunization Schedules &amp; Clinical Recommender (2026)</h2>
             <p class="text-xs text-slate-500">Current official CDC Adult &amp; Child Schedules (amended Apr 27, 2026) + 2026–2027 Interim Influenza Guidance.</p>
           </div>
-          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
+          <div class="bench-seg-bar flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start">
             <button type="button" id="vax-sub-adult" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">Adult (≥19 yrs)</button>
             <button type="button" id="vax-sub-child" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Child &amp; Adolescent (0–18)</button>
           </div>
@@ -2051,7 +2151,7 @@
               <h2 class="text-base font-bold text-slate-900">Prescriber Directory (Address, Phone, NPI &amp; NYRx Status)</h2>
               <p class="text-xs text-slate-500">Nationwide CMS NPPES NPI Registry, live NYSDOH Medicaid Enrolled API &amp; PA → Supervising MD Finder.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
+            <div class="bench-seg-bar flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
               <button type="button" id="prov-src-ny" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">NYRx / Medicaid</button>
               <button type="button" id="prov-src-npi" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">CMS NPI (Nationwide)</button>
               <button type="button" id="prov-src-pa" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">PA → Supervising MD</button>
@@ -2740,9 +2840,35 @@
       showToast(next === "dark" ? "Night Shift Slate active" : "Dark Chrome Mint active");
     });
 
+    // ==================== ACCESSIBLE TEXT SIZE SWITCHER (STANDARD / LARGE / XL) ====================
+    const FONT_SIZE_LABELS = { md: "Standard", lg: "Large (+16%)", xl: "Extra Large (+31%)" };
+    const fontSizeBtns = document.querySelectorAll(".font-size-btn");
+    const drawerFontLabel = document.getElementById("drawer-font-label");
+
+    function applyFontSize(size, persist = true) {
+      const next = (size === "lg" || size === "xl") ? size : "md";
+      document.documentElement.dataset.font = next;
+      fontSizeBtns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.fontSize === next ? "true" : "false"));
+      if (drawerFontLabel) drawerFontLabel.textContent = FONT_SIZE_LABELS[next];
+      if (persist) {
+        try { localStorage.setItem("bench_font_size", next); } catch (_) {}
+      }
+    }
+
+    fontSizeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.dataset.fontSize || "md";
+        applyFontSize(next, true);
+        showToast(`Text size: ${FONT_SIZE_LABELS[next]}`);
+      });
+    });
+    applyFontSize(document.documentElement.dataset.font || "md", false);
+
     window.addEventListener("storage", (e) => {
       if (e.key === "bench_theme" && (e.newValue === "light" || e.newValue === "dark")) {
         applyTheme(e.newValue, false);
+      } else if (e.key === "bench_font_size" && (e.newValue === "md" || e.newValue === "lg" || e.newValue === "xl")) {
+        applyFontSize(e.newValue, false);
       }
     });
 
