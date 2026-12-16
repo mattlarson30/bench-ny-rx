@@ -665,6 +665,9 @@
               <button type="button" class="tab-btn" data-tab="interactions" data-label="Interactions" aria-selected="false">
                 <i data-lucide="git-compare" class="w-4 h-4 shrink-0"></i><span>Interactions</span>
               </button>
+              <button type="button" class="tab-btn" data-tab="dx" data-label="Dx → Rx Guide" aria-selected="false">
+                <i data-lucide="stethoscope" class="w-4 h-4 shrink-0"></i><span>Dx → Rx Guide</span>
+              </button>
             </div>
           </div>
 
@@ -841,16 +844,6 @@
             Search FDA Labels
           </button>
         </form>
-
-        <div class="flex flex-wrap items-center gap-1.5 mt-3">
-          <span class="text-xs text-slate-500 mr-1">Quick bench checks:</span>
-          <button type="button" class="pi-quick text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700 transition" data-q="apixaban">Eliquis / Apixaban</button>
-          <button type="button" class="pi-quick text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700 transition" data-q="gabapentin solution">Gabapentin Solution</button>
-          <button type="button" class="pi-quick text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700 transition" data-q="amoxicillin">Amoxicillin</button>
-          <button type="button" class="pi-quick text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700 transition" data-q="metformin">Metformin</button>
-          <button type="button" class="pi-quick text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700 transition" data-q="levothyroxine">Levothyroxine</button>
-          <button type="button" class="pi-quick text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700 transition" data-q="ondansetron">Ondansetron ODT</button>
-        </div>
 
         <!-- Pinned PIs Bar -->
         <div id="pinned-pi-wrap" class="hidden mt-4 pt-3 border-t border-slate-100">
@@ -1124,13 +1117,8 @@
             <button type="submit" id="ndc-live-btn" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 inline-flex items-center justify-center gap-1.5"><i data-lucide="search" class="w-4 h-4"></i>Search</button>
           </form>
 
-          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span class="text-slate-500 font-semibold">Try:</span>
-            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="lidocaine patch">lidocaine patch</button>
-            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="Eliquis">Eliquis</button>
-            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="metformin 500mg">metformin 500mg</button>
-            <button type="button" class="ndc-live-chip px-2.5 py-1 rounded-lg font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-q="31722-0562-24">31722-0562-24</button>
-            <span class="text-slate-400 ml-auto">PA: 0 = none • PDP: Y/P / N / X</span>
+          <div class="flex flex-wrap items-center justify-end gap-1.5 text-[11px]">
+            <span class="text-slate-400">PA: 0 = none • PDP: Y/P / N / X</span>
           </div>
 
           <div id="ndc-live-status" class="text-xs text-slate-500">Smart search: type any combination of drug name, strength, dosage form (e.g. “lidocaine patch”, “amoxicillin susp”), or NDC.</div>
@@ -2204,15 +2192,6 @@
             </div>
           </form>
 
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            <span class="text-slate-500">Quick tests:</span>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold" data-src="pa" data-state="NY" data-q="CASTILLO" data-loc="10451">PA → Clinic MDs (NY)</button>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="ny" data-state="NY" data-q="" data-loc="14221">ZIP 14221 (NYRx)</button>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="ny" data-state="NY" data-q="SMITH" data-loc="BUFFALO">Smith • Buffalo</button>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="npi" data-state="IL" data-q="SMITH" data-loc="CHICAGO">Smith • Chicago, IL (NPI)</button>
-            <button type="button" class="prov-quick px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-src="npi" data-state="CO" data-q="PATEL" data-loc="DENVER">Patel • Denver, CO (NPI)</button>
-          </div>
-
           <div id="prov-status" class="hidden text-xs p-3 rounded-xl border"></div>
           <div id="prov-results" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
             <div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
@@ -2347,6 +2326,39 @@
           <div id="ix-pi-matches" class="space-y-3"></div>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== TAB 12: DX -> RX EMPIRIC THERAPY GUIDE ==================== -->
+    <section id="panel-dx" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Diagnosis → Preferred &amp; Secondary Rx Guide</h2>
+            <p class="text-xs text-slate-500">Smart outpatient guideline lookup (IDSA, CDC, AAP, AHA/ACC, ADA, GINA, AAD) — works 100% offline with lay-term &amp; typo matching.</p>
+          </div>
+          <span id="dx-count-badge" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full self-start shrink-0">61 Conditions</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="dx-search-input" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search diagnosis, symptom, or bug (e.g., dog bite, tick bite, UTI, pink eye, strep, shingles)..." class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+          </div>
+          <button id="dx-clear-btn" type="button" class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl shrink-0">Clear</button>
+        </div>
+
+        <div class="bench-seg-bar flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start" id="dx-cat-bar">
+          <button type="button" class="dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm" data-cat="ALL">All</button>
+          <button type="button" class="dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-cat="Infectious">Bites &amp; Infectious</button>
+          <button type="button" class="dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-cat="Resp">Resp &amp; ENT</button>
+          <button type="button" class="dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-cat="Derm">Derm &amp; Eye</button>
+          <button type="button" class="dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-cat="Cardio">Cardio &amp; Endo</button>
+          <button type="button" class="dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-cat="GI">GI, GU &amp; Gout</button>
+          <button type="button" class="dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-cat="Neuro">Neuro, Pain &amp; Psych</button>
+        </div>
+      </div>
+
+      <div id="dx-results" class="space-y-3"></div>
     </section>
 
     <!-- ==================== TAB 11: CONTRACEPTION (CDC 2024 + NY STANDING ORDER) ==================== -->
@@ -7352,6 +7364,1175 @@
       const form = document.getElementById("ndc-live-form");
       if (form) form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
     });
+
+    // ==================== TAB 12: DX -> RX EMPIRIC THERAPY GUIDE (SMART BRAIN SEARCH) ====================
+    const DX_RX_GUIDE = [
+      // --- BITES & INFECTIOUS ---
+      {
+        id: "dog-cat-bite", cat: "Infectious", guide: "IDSA",
+        title: "Dog or Cat Bite (Animal Bite)",
+        syn: "dog bite, cat bite, animal bite, puppy bite, kitten bite, mammal bite, pasteurella, capnocytophaga, pet bite, puncture wound",
+        preferred: [
+          "Amoxicillin-clavulanate 875/125 mg PO BID (3–5 days prophylaxis for high-risk wounds; 5–10 days if infected). Covers Pasteurella, Capnocytophaga, strep, MSSA & anaerobes."
+        ],
+        secondary: [
+          "PCN allergy: Doxycycline 100 mg PO BID (active vs Pasteurella & some anaerobes — pair w/ Metronidazole 500 mg TID or Clindamycin 300 mg TID for deep/infected wounds).",
+          "Alternative PCN-allergic combo: TMP-SMX DS BID, Cefuroxime 500 mg BID, or Ciprofloxacin 500 mg BID PLUS Metronidazole 500 mg TID or Clindamycin 300 mg TID.",
+          "AVOID cephalexin, dicloxacillin, erythromycin, or clindamycin monotherapy (misses Pasteurella multocida!)."
+        ],
+        pearls: "Prophylaxis indicated for cat bites, hand/face/foot/joint bites, puncture wounds, immunocompromised/asplenic patients. Check Tdap (if ≥5 yrs since last dose) & assess rabies risk.",
+        drugs: ["amoxicillin-clavulanate", "doxycycline", "metronidazole", "clindamycin"]
+      },
+      {
+        id: "tick-bite-pep", cat: "Infectious", guide: "IDSA / AAP",
+        title: "Tick Bite (Lyme Disease Post-Exposure Prophylaxis)",
+        syn: "tick bite, deer tick, blacklegged tick, ixodes, lyme prophylaxis, lyme pep, attached tick, engorged tick, tick removal",
+        preferred: [
+          "Doxycycline 200 mg PO × 1 single dose (adults) OR 4.4 mg/kg PO × 1 (children, max 200 mg) — safe in children <8 yrs for short courses per IDSA/AAP."
+        ],
+        secondary: [
+          "If doxycycline is contraindicated (e.g., pregnancy): Watchful waiting for 30 days — amoxicillin/cefuroxime PEP is NOT recommended; treat promptly if erythema migrans or fever develops."
+        ],
+        pearls: "Give single-dose PEP ONLY if ALL 4 criteria met: (1) Identified Ixodes scapularis (deer) tick, (2) Attached ≥36 hrs / engorged, (3) Within 72 hrs of removal, (4) Endemic area (NY, PA, Northeast, Upper Midwest). Take doxy with full glass of water & food; stay upright 30 min.",
+        drugs: ["doxycycline"]
+      },
+      {
+        id: "early-lyme", cat: "Infectious", guide: "IDSA",
+        title: "Early Lyme Disease (Erythema Migrans / Bull's-Eye Rash)",
+        syn: "lyme disease, erythema migrans, bullseye rash, bull's-eye, borrelia, tick rash",
+        preferred: [
+          "Doxycycline 100 mg PO BID × 10 days (adults; peds 4.4 mg/kg/day div BID, max 100 mg/dose).",
+          "Amoxicillin 500 mg PO TID × 14 days (preferred in pregnancy) OR Cefuroxime axetil 500 mg PO BID × 14 days."
+        ],
+        secondary: [
+          "Azithromycin 500 mg PO daily × 7–10 days (ONLY if unable to tolerate all first-line agents; lower efficacy — monitor closely)."
+        ],
+        pearls: "Erythema migrans is a clinical diagnosis — do NOT delay treatment waiting for serology (often negative early). Counsel photosensitivity with doxycycline.",
+        drugs: ["doxycycline", "amoxicillin", "cefuroxime"]
+      },
+      {
+        id: "human-bite", cat: "Infectious", guide: "IDSA",
+        title: "Human Bite (Clenched-Fist / Fight Bite)",
+        syn: "human bite, fight bite, clenched fist, knuckle bite, eikenella",
+        preferred: [
+          "Amoxicillin-clavulanate 875/125 mg PO BID × 5 days (prophylaxis) or 7–10 days (infected). Covers Eikenella corrodens, strep, S. aureus & oral anaerobes."
+        ],
+        secondary: [
+          "PCN allergy: Doxycycline 100 mg PO BID OR Moxifloxacin 400 mg PO daily OR (Ciprofloxacin/TMP-SMX + Metronidazole or Clindamycin)."
+        ],
+        pearls: "Clenched-fist injuries over MCP joints risk septic arthritis/tendon injury — require urgent orthopedic/ED evaluation. Check tetanus & bloodborne exposure (HBV/HIV).",
+        drugs: ["amoxicillin-clavulanate", "doxycycline", "moxifloxacin"]
+      },
+      {
+        id: "uti-uncomp", cat: "Infectious", guide: "IDSA / AUA",
+        title: "Uncomplicated UTI (Acute Cystitis — Female)",
+        syn: "uti, urinary tract infection, bladder infection, cystitis, burning urination, dysuria, pee burns, frequent urination",
+        preferred: [
+          "Nitrofurantoin monohydrate/macrocrystals (Macrobid) 100 mg PO BID × 5 days (avoid if CrCl <30 mL/min).",
+          "TMP-SMX DS (160/800 mg) 1 tab PO BID × 3 days (if local E. coli resistance <20% & no exposure in past 3 mo).",
+          "Fosfomycin (Monurol) 3 g PO × 1 single dose (dissolve in cool water)."
+        ],
+        secondary: [
+          "Pivmecillinam (Pivya) 185 mg PO TID × 3–7 days • Cephalexin 500 mg PO BID × 5–7 days • Amoxicillin-clavulanate 500/125 mg BID × 5–7 days.",
+          "Reserve Ciprofloxacin 250 mg BID × 3d or Levofloxacin 250 mg daily × 3d ONLY if no other options (FDA boxed warnings)."
+        ],
+        pearls: "Nitrofurantoin & fosfomycin do NOT achieve kidney levels — never use if fever/flank pain (pyelonephritis). Phenazopyridine 200 mg TID × 2d max for dysuria (turns urine orange).",
+        drugs: ["nitrofurantoin", "sulfamethoxazole-trimethoprim", "fosfomycin", "cephalexin"]
+      },
+      {
+        id: "pyelonephritis", cat: "Infectious", guide: "IDSA",
+        title: "Acute Pyelonephritis (Outpatient Kidney Infection)",
+        syn: "pyelonephritis, kidney infection, flank pain, febrile uti, complicated uti, fever uti",
+        preferred: [
+          "Ciprofloxacin 500 mg PO BID × 7 days (or 1000 mg ER daily × 7d) OR Levofloxacin 750 mg PO daily × 5 days (when local FQ resistance ≤10%; if >10%, give 1× IV/IM Ceftriaxone 1 g first)."
+        ],
+        secondary: [
+          "TMP-SMX DS 1 tab PO BID × 14 days (if organism known susceptible; start w/ 1× Ceftriaxone 1 g IM/IV if empiric).",
+          "Oral beta-lactam (Amoxicillin-clavulanate 875/125 mg BID or Cefpodoxime 200 mg BID) × 10–14 days after 1× Ceftriaxone 1 g."
+        ],
+        pearls: "Always obtain urine culture before starting therapy. NEVER use nitrofurantoin or fosfomycin for pyelonephritis.",
+        drugs: ["ciprofloxacin", "levofloxacin", "sulfamethoxazole-trimethoprim"]
+      },
+      {
+        id: "uti-pregnancy", cat: "Infectious", guide: "ACOG / IDSA",
+        title: "UTI in Pregnancy (Cystitis & Asymptomatic Bacteriuria)",
+        syn: "pregnancy uti, pregnant bladder infection, asymptomatic bacteriuria pregnancy",
+        preferred: [
+          "Cephalexin 500 mg PO BID–QID × 5–7 days • Amoxicillin-clavulanate 500/125 mg PO BID × 5–7 days.",
+          "Nitrofurantoin 100 mg PO BID × 5–7 days (safe in 2nd & early 3rd trimester; avoid in 1st trimester if alternatives exist and avoid at term 38–42 wks — hemolytic anemia risk)."
+        ],
+        secondary: [
+          "Fosfomycin 3 g PO × 1 single dose (for acute cystitis; not pyelonephritis) • Cefpodoxime 100 mg PO BID × 5–7 days."
+        ],
+        pearls: "AVOID fluoroquinolones & tetracyclines in pregnancy; avoid TMP-SMX in 1st trimester (folate antagonism) and near term (kernicterus). Always treat asymptomatic bacteriuria in pregnancy.",
+        drugs: ["cephalexin", "amoxicillin-clavulanate", "nitrofurantoin", "fosfomycin"]
+      },
+      {
+        id: "cellulitis-nonpurulent", cat: "Infectious", guide: "IDSA",
+        title: "Cellulitis — Non-Purulent (Strep / MSSA)",
+        syn: "cellulitis, erysipelas, red swollen leg, skin infection, non-purulent cellulitis, sstis",
+        preferred: [
+          "Cephalexin 500 mg PO QID × 5 days • Cefadroxil 500 mg PO BID × 5 days • Dicloxacillin 500 mg PO QID × 5 days."
+        ],
+        secondary: [
+          "Severe PCN/beta-lactam allergy: Clindamycin 300–450 mg PO TID–QID × 5 days.",
+          "If MRSA risk factors (prior MRSA, penetrating trauma, IVDU): add Doxycycline 100 mg BID or TMP-SMX DS BID to cephalexin, or use Clindamycin."
+        ],
+        pearls: "Extend beyond 5 days ONLY if not improving. Outline erythema border with skin marker to track spread; elevate affected limb & treat tinea pedis if present.",
+        drugs: ["cephalexin", "cefadroxil", "clindamycin"]
+      },
+      {
+        id: "cellulitis-mrsa", cat: "Infectious", guide: "IDSA",
+        title: "Purulent Cellulitis / Skin Abscess (MRSA Coverage)",
+        syn: "abscess, boil, carbuncle, furuncle, mrsa, purulent cellulitis, pus, spider bite lookalike",
+        preferred: [
+          "Incision & Drainage (I&D) is primary therapy; when antibiotics indicated: TMP-SMX DS 1–2 tabs PO BID × 5–7 days OR Doxycycline 100 mg PO BID × 5–7 days."
+        ],
+        secondary: [
+          "Clindamycin 300–450 mg PO TID × 5–7 days (covers both MRSA & Strep; watch C. diff risk and local clinda resistance).",
+          "Linezolid 600 mg PO BID (reserve for severe/refractory — screen serotonergic SSRI/SNRI interactions!)."
+        ],
+        pearls: "Cephalexin & Augmentin do NOT cover MRSA! Most patient-reported 'spider bites' are actually community-acquired MRSA abscesses.",
+        drugs: ["sulfamethoxazole-trimethoprim", "doxycycline", "clindamycin", "linezolid"]
+      },
+      {
+        id: "impetigo", cat: "Infectious", guide: "IDSA",
+        title: "Impetigo (Honey-Crusted Skin Lesions)",
+        syn: "impetigo, honey crust, school sores, bullous impetigo, skin crusts",
+        preferred: [
+          "Localized (few lesions): Mupirocin 2% ointment TID × 5 days (or Retapamulin 1% BID × 5 days).",
+          "Extensive or bullous impetigo: Cephalexin 250–500 mg PO QID × 7 days OR Dicloxacillin."
+        ],
+        secondary: [
+          "MRSA suspected or PCN allergy: Doxycycline 100 mg BID (age ≥8), TMP-SMX DS BID, or Clindamycin 300 mg TID × 7 days."
+        ],
+        pearls: "Gently wash crusts with warm soapy water before applying mupirocin. Contagious until 24 hrs after starting effective therapy.",
+        drugs: ["mupirocin", "cephalexin", "doxycycline"]
+      },
+      {
+        id: "influenza", cat: "Infectious", guide: "CDC / IDSA",
+        title: "Influenza (Flu — Outpatient Treatment & PEP)",
+        syn: "flu, influenza, tamiflu, xofluza, influenza a, influenza b, body aches fever",
+        preferred: [
+          "Oseltamivir (Tamiflu) 75 mg PO BID × 5 days (adjust to 30 mg BID if CrCl 31–60; 30 mg daily if CrCl 10–30). Safe in pregnancy & infants ≥14 days.",
+          "Baloxavir (Xofluza) 40 mg (<80 kg) or 80 mg (≥80 kg) PO × 1 single dose (age ≥5 yrs; avoid in pregnancy/lactation)."
+        ],
+        secondary: [
+          "Zanamivir (Relenza) 10 mg inhaled BID × 5 days (avoid in asthma/COPD due to bronchospasm)."
+        ],
+        pearls: "Most effective within 48 hrs of symptom onset (still treat high-risk/hospitalized >48h). Separate baloxavir from dairy, calcium, iron, magnesium, zinc, and multivalent cations.",
+        drugs: ["oseltamivir", "baloxavir"]
+      },
+      {
+        id: "covid-outpatient", cat: "Infectious", guide: "NIH / IDSA",
+        title: "COVID-19 (Mild-to-Moderate Outpatient High-Risk)",
+        syn: "covid, covid-19, coronavirus, paxlovid, sars-cov-2",
+        preferred: [
+          "Nirmatrelvir-ritonavir (Paxlovid) 300/100 mg PO BID × 5 days (start within 5 days of symptom onset). Renal dose eGFR 30–59: 150/100 mg BID; not recommended eGFR <30."
+        ],
+        secondary: [
+          "Remdesivir IV × 3 days (within 7 days of onset — safe in severe CKD & zero CYP3A4 DDIs).",
+          "Molnupiravir (Lagevrio) 800 mg PO q12h × 5 days (adults ≥18 only; avoid in pregnancy/lactation; lower efficacy)."
+        ],
+        pearls: "ALWAYS run Paxlovid through Bench's Interactions tab! Ritonavir is a potent CYP3A4/P-gp inhibitor (hold simvastatin/lovastatin, adjust apixaban/tacrolimus, check CCBs & antiarrhythmics).",
+        drugs: ["paxlovid", "molnupiravir"]
+      },
+      {
+        id: "shingles", cat: "Infectious", guide: "CDC / IDSA",
+        title: "Herpes Zoster (Shingles)",
+        syn: "shingles, herpes zoster, varicella zoster, dermatomal rash, zoster, blistering rash",
+        preferred: [
+          "Valacyclovir (Valtrex) 1 g PO TID × 7 days (preferred — simpler dosing, higher bioavailability than acyclovir).",
+          "Famciclovir 500 mg PO TID × 7 days."
+        ],
+        secondary: [
+          "Acyclovir 800 mg PO 5 times daily × 7 days (lowest cost; harder adherence). Renally adjust ALL three agents if CrCl <50!"
+        ],
+        pearls: "Start within 72 hrs of rash onset (still treat >72h if new vesicles forming or ophthalmic/ear involvement). URGENT ophthalmology referral if lesions on nose tip (Hutchinson sign) or eye! Recommend Shingrix after acute episode resolves.",
+        drugs: ["valacyclovir", "famciclovir", "acyclovir"]
+      },
+      {
+        id: "hsv", cat: "Infectious", guide: "CDC STI",
+        title: "Herpes Simplex (Cold Sores / Genital HSV)",
+        syn: "cold sore, fever blister, hsv, herpes, genital herpes, herpes labialis, oral herpes",
+        preferred: [
+          "Cold sore (Labialis): Valacyclovir 2 g PO q12h × 1 day (2 doses total — start at first tingle!).",
+          "Genital HSV — 1st episode: Valacyclovir 1 g PO BID × 7–10 days • Recurrent episode: Valacyclovir 500 mg PO BID × 3 days."
+        ],
+        secondary: [
+          "Famciclovir 1500 mg × 1 (cold sore) or 1 g BID × 1 day (recurrent genital) • Acyclovir 400 mg PO TID.",
+          "Daily suppression (≥6 outbreaks/yr or partner protection): Valacyclovir 500–1000 mg daily or Acyclovir 400 mg BID."
+        ],
+        pearls: "Counsel hydration & renal dose adjustments. OTC docosanol (Abreva) shortens cold sores by <1 day — oral valacyclovir at prodrome is far superior.",
+        drugs: ["valacyclovir", "famciclovir", "acyclovir"]
+      },
+      {
+        id: "chlamydia", cat: "Infectious", guide: "CDC STI",
+        title: "Chlamydia (Urogenital / Rectal)",
+        syn: "chlamydia, sti, std, cervicitis, urethritis, chlamydial",
+        preferred: [
+          "Doxycycline 100 mg PO BID × 7 days (preferred for both urogenital & rectal chlamydia)."
+        ],
+        secondary: [
+          "Azithromycin 1 g PO × 1 single dose (PREFERRED in pregnancy or when adherence to 7d doxy is unlikely).",
+          "Levofloxacin 500 mg PO daily × 7 days (non-pregnant alternative)."
+        ],
+        pearls: "Abstain from sex for 7 days after single-dose or until 7-day regimen finishes & partners are treated. Expedited Partner Therapy (EPT) is permitted in NY!",
+        drugs: ["doxycycline", "azithromycin"]
+      },
+      {
+        id: "gonorrhea", cat: "Infectious", guide: "CDC STI",
+        title: "Gonorrhea (Uncomplicated)",
+        syn: "gonorrhea, clap, neisseria, sti, std, urethritis, cervicitis",
+        preferred: [
+          "Ceftriaxone 500 mg IM × 1 single dose (increase to 1 g IM if body weight ≥150 kg / 300 lb)."
+        ],
+        secondary: [
+          "Cephalosporin allergy: Gentamicin 240 mg IM × 1 PLUS Azithromycin 2 g PO × 1.",
+          "If ceftriaxone unavailable: Cefixime 800 mg PO × 1 (inferior for pharyngeal gonorrhea — test of cure required)."
+        ],
+        pearls: "Add Doxycycline 100 mg PO BID × 7 days if chlamydia has not been ruled out. Azithromycin is NO LONGER part of routine dual gonorrhea therapy.",
+        drugs: ["ceftriaxone", "cefixime", "doxycycline"]
+      },
+      {
+        id: "bv-trich", cat: "Infectious", guide: "CDC STI",
+        title: "Bacterial Vaginosis (BV) & Trichomoniasis",
+        syn: "bacterial vaginosis, bv, trichomoniasis, trich, vaginitis, fishy odor, metronidazole",
+        preferred: [
+          "BV: Metronidazole 500 mg PO BID × 7 days OR Metronidazole 0.75% vaginal gel 5 g HS × 5 days OR Clindamycin 2% vaginal cream HS × 7 days.",
+          "Trichomoniasis: Metronidazole 500 mg PO BID × 7 days (women — superior to 2 g single dose!) or 2 g PO × 1 (men)."
+        ],
+        secondary: [
+          "Tinidazole 2 g PO daily × 2 days (BV) or 2 g PO × 1 (Trich) • Secnidazole 2 g oral granules × 1 • Clindamycin 300 mg PO BID × 7d (BV)."
+        ],
+        pearls: "Counsel avoiding alcohol during & 24h after metronidazole (72h tinidazole) for GI comfort; oil-based clindamycin vaginal cream weakens latex condoms for 5 days.",
+        drugs: ["metronidazole", "tinidazole", "clindamycin"]
+      },
+      {
+        id: "vaginal-yeast", cat: "Infectious", guide: "CDC STI / IDSA",
+        title: "Vulvovaginal Candidiasis (Vaginal Yeast Infection)",
+        syn: "yeast infection, vaginal yeast, vulvovaginal candidiasis, candida, vaginal itching, diflucan, monistat",
+        preferred: [
+          "Fluconazole (Diflucan) 150 mg PO × 1 single dose (uncomplicated, non-pregnant).",
+          "OTC Topical Azoles: Clotrimazole, Miconazole, or Tioconazole vaginal cream/suppository × 1–7 days."
+        ],
+        secondary: [
+          "Severe / Recurrent: Fluconazole 150 mg q72h × 3 doses (then weekly × 6 mo for recurrent) • Oteseconazole / Ibrexafungerp (non-reproductive recurrent).",
+          "Pregnancy: 7-day topical azole ONLY (AVOID oral fluconazole in pregnancy!)."
+        ],
+        pearls: "Check fluconazole CYP2C9/3A4 & QTc interactions (warfarin, statins, citalopram, amiodarone).",
+        drugs: ["fluconazole", "clotrimazole", "miconazole"]
+      },
+      {
+        id: "oral-thrush", cat: "Infectious", guide: "IDSA",
+        title: "Oral Thrush (Oropharyngeal Candidiasis)",
+        syn: "thrush, oral thrush, oral candidiasis, white tongue, mouth yeast, inhaler thrush",
+        preferred: [
+          "Mild: Clotrimazole 10 mg troches 5×/day × 7–14 days OR Nystatin suspension 4–6 mL (400k–600k U) swish & swallow QID × 7–14 days.",
+          "Moderate–Severe: Fluconazole 100–200 mg PO daily × 7–14 days."
+        ],
+        secondary: [
+          "Fluconazole-refractory: Itraconazole oral solution 200 mg daily (swish & swallow) or Posaconazole suspension."
+        ],
+        pearls: "Always counsel inhaled corticosteroid (ICS) users to rinse mouth & spit with water after every dose; soak dentures nightly in antifungal/cleanser.",
+        drugs: ["nystatin", "clotrimazole", "fluconazole"]
+      },
+      {
+        id: "dental-infection", cat: "Infectious", guide: "ADA",
+        title: "Dental / Odontogenic Infection (Tooth Abscess)",
+        syn: "tooth infection, tooth abscess, dental abscess, dental infection, swollen gum, molar infection, odontogenic",
+        preferred: [
+          "Amoxicillin 500 mg PO TID × 5–7 days OR Penicillin V Potassium 500 mg PO QID × 5–7 days."
+        ],
+        secondary: [
+          "Severe / recent abx / treatment failure: Amoxicillin-clavulanate 875/125 mg PO BID × 5–7 days.",
+          "PCN allergy: Clindamycin 300 mg PO TID–QID × 5–7 days (or Azithromycin 500 mg d1 → 250 mg d2–5; note lower anaerobe coverage)."
+        ],
+        pearls: "Antibiotics are an ADJUNCT only when systemic signs/spreading swelling exist — prompt dental drainage/root canal/extraction is essential. Manage pain with ibuprofen + acetaminophen.",
+        drugs: ["amoxicillin", "amoxicillin-clavulanate", "clindamycin"]
+      },
+      {
+        id: "cdiff", cat: "Infectious", guide: "IDSA / SHEA",
+        title: "Clostridioides difficile Infection (C. diff)",
+        syn: "c diff, c. diff, cdiff, clostridioides, clostridium difficile, antibiotic diarrhea",
+        preferred: [
+          "Fidaxomicin (Dificid) 200 mg PO BID × 10 days (IDSA preferred — lowest recurrence rate).",
+          "Vancomycin 125 mg PO QID × 10 days (acceptable 1st-line alternative; lower cost)."
+        ],
+        secondary: [
+          "1st Recurrence: Fidaxomicin standard/extended-pulsed OR tapered/pulsed oral Vancomycin.",
+          "Oral Metronidazole 500 mg TID × 10–14d ONLY if both fidaxomicin & oral vancomycin are unavailable."
+        ],
+        pearls: "IV vancomycin does NOT treat C. diff (must be ORAL!). Stop offending antibiotic if possible, avoid antimotility agents (loperamide), and deprescribe unnecessary PPIs.",
+        drugs: ["fidaxomicin", "vancomycin"]
+      },
+      {
+        id: "h-pylori", cat: "Infectious", guide: "ACG 2024",
+        title: "H. pylori Infection (Peptic Ulcer / Gastritis)",
+        syn: "h pylori, h. pylori, helicobacter, stomach ulcer, peptic ulcer, bismuth quadruple",
+        preferred: [
+          "Optimized Bismuth Quadruple Therapy × 14 days: PPI BID + Bismuth subsalicylate 300–524 mg QID + Tetracycline 500 mg QID + Metronidazole 500 mg TID–QID.",
+          "Vonoprazan (Voquezna) Dual Pak (vonoprazan + amoxicillin) or Triple Pak × 14 days (if non-PCN-allergic)."
+        ],
+        secondary: [
+          "Rifabutin Triple Therapy (Talicia: omeprazole + amoxicillin + rifabutin) × 14 days.",
+          "AVOID empiric clarithromycin triple therapy unless clarithromycin susceptibility is proven!"
+        ],
+        pearls: "Counsel harmless black stools/dark tongue from bismuth & strict 14-day adherence. Confirm eradication ≥4 wks after finishing (hold PPI ≥2 wks prior to breath/stool test).",
+        drugs: ["vonoprazan", "tetracycline", "metronidazole", "amoxicillin"]
+      },
+      {
+        id: "parasites-lice-scabies", cat: "Infectious", guide: "CDC / AAP",
+        title: "Pinworms, Scabies & Head Lice",
+        syn: "pinworm, pinworms, enterobius, scabies, itchy mites, head lice, lice, nits, permethrin, pyrantel",
+        preferred: [
+          "Pinworms: Albendazole 400 mg PO × 1 OR OTC Pyrantel pamoate 11 mg/kg (max 1 g) × 1 — REPEAT dose in 2 weeks!",
+          "Scabies: Permethrin 5% cream neck-down for 8–14 hrs (repeat in 7 days) OR Oral Ivermectin 200 mcg/kg on Days 1 & 8.",
+          "Head Lice: OTC Permethrin 1% lotion (repeat in 9d) OR OTC Ivermectin 0.5% lotion (Sklice — single 10-min application)."
+        ],
+        secondary: [
+          "Resistant Head Lice: Spinosad 0.9% suspension (Natroba) or Malathion 0.5% lotion (avoid <6 yrs, flammable)."
+        ],
+        pearls: "Treat close household contacts for pinworms & scabies; wash bedding/clothing in hot water & high-heat dry. Scabies itching can persist 2–4 wks after cure (post-scabetic dermatitis).",
+        drugs: ["permethrin", "ivermectin", "albendazole"]
+      },
+
+      // --- RESP & ENT ---
+      {
+        id: "strep-throat", cat: "Resp", guide: "IDSA",
+        title: "Strep Pharyngitis (Group A Strep Throat)",
+        syn: "strep, strep throat, pharyngitis, sore throat, gas pharyngitis, tonsillitis",
+        preferred: [
+          "Amoxicillin 500 mg PO BID (or 1000 mg daily; peds 50 mg/kg daily, max 1000 mg) × 10 days.",
+          "Penicillin V Potassium 500 mg PO BID–TID × 10 days • Benzathine Penicillin G IM × 1 (adherence option)."
+        ],
+        secondary: [
+          "Mild/non-anaphylactic PCN allergy: Cephalexin 500 mg PO BID × 10 days OR Cefadroxil 1 g daily × 10 days.",
+          "Severe PCN allergy (anaphylaxis): Azithromycin 500 mg d1 → 250 mg d2–5 OR Clindamycin 300 mg PO TID × 10 days."
+        ],
+        pearls: "Confirm GAS with rapid antigen test (RADT) or throat culture before antibiotics. Complete the full 10-day beta-lactam course to prevent acute rheumatic fever.",
+        drugs: ["amoxicillin", "cephalexin", "azithromycin", "clindamycin"]
+      },
+      {
+        id: "sinusitis", cat: "Resp", guide: "IDSA",
+        title: "Acute Bacterial Sinusitis (Rhinosinusitis)",
+        syn: "sinusitis, sinus infection, rhinosinusitis, facial pressure, sinus pressure, congested sinus",
+        preferred: [
+          "Amoxicillin-clavulanate 875/125 mg PO BID × 5–7 days (adults; children 10 days). Use high-dose XR 2000/125 mg BID if high resistance risk / severe / recent abx."
+        ],
+        secondary: [
+          "PCN allergy (adults): Doxycycline 100 mg PO BID × 5–7 days.",
+          "Severe PCN allergy / failure: Levofloxacin 500–750 mg daily or Moxifloxacin 400 mg daily × 5–7 days (reserve!).",
+          "AVOID Azithromycin/Clarithromycin & TMP-SMX (high S. pneumoniae resistance!)."
+        ],
+        pearls: "Most sinusitis is VIRAL! Antibiotics indicated only if persistent ≥10 days, severe onset (fever ≥39°C + purulent discharge ≥3d), or double-sickening. Pair with saline irrigation + intranasal steroid.",
+        drugs: ["amoxicillin-clavulanate", "doxycycline", "fluticasone"]
+      },
+      {
+        id: "otitis-media", cat: "Resp", guide: "AAP",
+        title: "Acute Otitis Media (Middle Ear Infection — AOM)",
+        syn: "ear infection, otitis media, aom, earache, middle ear, child ear infection",
+        preferred: [
+          "High-dose Amoxicillin 80–90 mg/kg/day PO div BID (adults 875 mg BID or 500 mg TID) × 5–10 days (10d if <2 yrs or severe; 5–7d if ≥6 yrs mild-mod).",
+          "Amoxicillin-clavulanate (ES 90 mg/kg/day) if amoxicillin used in past 30 days or concurrent purulent conjunctivitis."
+        ],
+        secondary: [
+          "Non-severe PCN allergy: Cefdinir 14 mg/kg/day (max 600 mg/d), Cefuroxime, or Cefpodoxime.",
+          "Severe PCN allergy / vomiting: Ceftriaxone 50 mg/kg IM × 1–3 days OR Clindamycin (note: misses H. influenzae)."
+        ],
+        pearls: "Watchful waiting (48–72h) is appropriate for mild unilateral AOM in children ≥2 yrs. Always address pain with weight-based ibuprofen or acetaminophen (see Renal & Peds tab!).",
+        drugs: ["amoxicillin", "amoxicillin-clavulanate", "cefdinir"]
+      },
+      {
+        id: "otitis-externa", cat: "Resp", guide: "AAO-HNS",
+        title: "Otitis Externa (Swimmer's Ear)",
+        syn: "swimmers ear, swimmer's ear, otitis externa, outer ear infection, ear drops, pseudomonas ear",
+        preferred: [
+          "Ciprofloxacin-dexamethasone (Ciprodex) 4 drops affected ear BID × 7 days (covers Pseudomonas & S. aureus + reduces swelling; SAFE if eardrum perforated!).",
+          "Ofloxacin 0.3% otic drops (10 drops daily adults / 5 drops peds × 7 days — safe if perforated)."
+        ],
+        secondary: [
+          "Neomycin-polymyxin B-hydrocortisone (Cortisporin — ONLY if tympanic membrane is intact; ototoxic if perforated!).",
+          "Acetic acid 2% otic solution (mild cases / prevention after swimming)."
+        ],
+        pearls: "Oral antibiotics are NOT needed for uncomplicated otitis externa. Warm bottle in hands 1–2 min before instilling to prevent dizziness; lie on side 3–5 min.",
+        drugs: ["ciprofloxacin-dexamethasone otic", "ofloxacin otic"]
+      },
+      {
+        id: "cap", cat: "Resp", guide: "ATS / IDSA",
+        title: "Community-Acquired Pneumonia (CAP — Outpatient)",
+        syn: "pneumonia, cap, lung infection, walking pneumonia, atypical pneumonia, chest infection",
+        preferred: [
+          "Healthy (no comorbidities, no abx past 3 mo): Amoxicillin 1 g PO TID × 5 days OR Doxycycline 100 mg PO BID × 5 days.",
+          "With comorbidities (heart/lung/liver/renal/DM/asplenia): Amoxicillin-clavulanate 875/125 mg BID (or Cefpodoxime 200 mg BID / Cefuroxime 500 mg BID) PLUS Azithromycin (500 mg d1 → 250 mg d2–5) or Doxycycline 100 mg BID."
+        ],
+        secondary: [
+          "Comorbidities / PCN-allergic monotherapy: Levofloxacin 750 mg PO daily × 5 days OR Moxifloxacin 400 mg PO daily × 5 days."
+        ],
+        pearls: "Macrolide monotherapy ONLY if local S. pneumoniae resistance <25% (rare in US/NY). 5-day duration is standard once afebrile ≥48h & clinically stable.",
+        drugs: ["amoxicillin", "doxycycline", "amoxicillin-clavulanate", "levofloxacin"]
+      },
+      {
+        id: "copd-exac", cat: "Resp", guide: "GOLD 2026",
+        title: "COPD Exacerbation (Acute Flare)",
+        syn: "copd flare, copd exacerbation, emphysema flare, chronic bronchitis flare, copd",
+        preferred: [
+          "Short-acting bronchodilator (Albuterol ± Ipratropium) + Oral Prednisone 40 mg PO daily × 5 days.",
+          "Antibiotic (if increased sputum purulence + dyspnea/volume): Doxycycline 100 mg PO BID × 5d, Azithromycin × 5d, or Amoxicillin-clavulanate 875/125 mg BID × 5d."
+        ],
+        secondary: [
+          "Cefuroxime 500 mg BID or Cefpodoxime 200 mg BID × 5d • Levofloxacin 750 mg daily (if Pseudomonas risk or recent antibiotic failure)."
+        ],
+        pearls: "A 5-day prednisone burst (40 mg/day) is non-inferior to 14 days (REDUCE trial) with less steroid hyperglycemia. Review maintenance inhaler technique (LAMA/LABA ± ICS).",
+        drugs: ["prednisone", "doxycycline", "azithromycin", "albuterol"]
+      },
+      {
+        id: "asthma", cat: "Resp", guide: "GINA 2026",
+        title: "Asthma Maintenance & Reliever Therapy",
+        syn: "asthma, wheezing, inhaler, mart, symbicort, albuterol, shortness of breath",
+        preferred: [
+          "GINA Track 1 (Preferred): Low-dose ICS-Formoterol (Budesonide-formoterol / Symbicort / Breyna) PRN for Steps 1–2, and daily + PRN (MART) for Steps 3–4."
+        ],
+        secondary: [
+          "Track 2: Albuterol SABA PRN + low-dose ICS taken together (or Airsupra albuterol-budesonide PRN), stepping up to ICS-LABA (Advair, Breo) ± LAMA (Spiriva, Trelegy) or biologic (Dupixent/Tezspire)."
+        ],
+        pearls: "SABA-only monotherapy (albuterol alone) is NO LONGER recommended in asthma due to severe exacerbation risk! Counsel rinsing & spitting after every ICS dose.",
+        drugs: ["budesonide-formoterol", "albuterol", "fluticasone-salmeterol"]
+      },
+      {
+        id: "allergic-rhinitis", cat: "Resp", guide: "AAAAI / ACAAI",
+        title: "Allergic Rhinitis (Seasonal / Perennial Allergies)",
+        syn: "allergies, allergic rhinitis, hay fever, sneezing, runny nose, itchy nose, pollen, nasal spray",
+        preferred: [
+          "Intranasal corticosteroid (Fluticasone / Flonase, Triamcinolone / Nasacort, Mometasone — single most effective therapy!).",
+          "2nd-gen non-sedating oral antihistamine: Cetirizine (Zyrtec), Fexofenadine (Allegra), Loratadine (Claritin), or Levocetirizine (Xyzal)."
+        ],
+        secondary: [
+          "Intranasal antihistamine: Azelastine (Astepro — fast 15-min onset!) or combo Azelastine-Fluticasone (Dymista).",
+          "Montelukast (Singulair) ONLY if inadequate response/intolerance (FDA Boxed Warning for neuropsychiatric events!)."
+        ],
+        pearls: "Aim nasal spray nozzle slightly outward toward the outer corner of the eye (away from nasal septum) to prevent nosebleeds. Avoid Afrin/oxymetazoline >3 days (rebound congestion).",
+        drugs: ["fluticasone", "cetirizine", "fexofenadine", "azelastine"]
+      },
+      {
+        id: "acute-bronchitis", cat: "Resp", guide: "CHEST / CDC",
+        title: "Acute Bronchitis (Uncomplicated Viral Cough)",
+        syn: "bronchitis, acute bronchitis, chest cold, viral cough, hacking cough, sputum",
+        preferred: [
+          "NO ANTIBIOTICS (90%+ viral)! Supportive relief: Dextromethorphan, Honey (age ≥1 yr), Guaifenesin, or Benzonatate 100–200 mg TID PRN (adults/≥10 yrs)."
+        ],
+        secondary: [
+          "Albuterol inhaler ONLY if wheezing or underlying asthma/COPD. Avoid codeine/promethazine cough syrups in <18 yrs."
+        ],
+        pearls: "Counsel that normal post-viral cough lasts 2–3 weeks and green/yellow sputum does NOT prove bacterial infection. CRITICAL: Benzonatate pearls are fatal if chewed or accidentally ingested by young children!",
+        drugs: ["benzonatate", "dextromethorphan", "guaifenesin"]
+      },
+      {
+        id: "croup", cat: "Resp", guide: "AAP",
+        title: "Croup (Pediatric Barking Cough)",
+        syn: "croup, barking cough, seal cough, stridor, laryngotracheitis, pediatric cough",
+        preferred: [
+          "Dexamethasone 0.6 mg/kg PO × 1 single dose (max 16 mg) — effective for mild, moderate, and severe croup."
+        ],
+        secondary: [
+          "Nebulized Budesonide 2 mg × 1 (if child cannot tolerate oral dexamethasone) • ED racemic epinephrine nebulizer if stridor at rest."
+        ],
+        pearls: "Oral dexamethasone liquid is bitter — can mix with small amount of chocolate syrup/juice. Single dose improves symptoms within hours & reduces ED return visits.",
+        drugs: ["dexamethasone", "budesonide"]
+      },
+
+      // --- DERM & EYE ---
+      {
+        id: "bacterial-conjunctivitis", cat: "Derm", guide: "AAO",
+        title: "Bacterial Conjunctivitis (\"Pink Eye\")",
+        syn: "pink eye, conjunctivitis, eye infection, pus in eye, red eye, crusty eye, contact lens eye",
+        preferred: [
+          "Non-contact-lens wearer: Polymyxin B-trimethoprim (Polytrim) 1 drop QID × 5–7d • Erythromycin 0.5% ointment QID × 5–7d • Azithromycin 1% drops.",
+          "Contact lens wearer (MUST cover Pseudomonas!): Moxifloxacin 0.5% (Vigamox), Ofloxacin 0.3%, or Ciprofloxacin 0.3% drops — discontinue lenses immediately!"
+        ],
+        secondary: [
+          "Tobramycin 0.3% drops (non-lens wearer) • AVOID steroid-antibiotic combos (TobraDex) unless examined by eye MD (can worsen corneal ulcers / herpes keratitis!)."
+        ],
+        pearls: "Red flags requiring urgent eye MD exam: severe eye pain, vision loss, photophobia, contact-lens corneal ulcer, or vesicular rash on eyelid/nose tip.",
+        drugs: ["polymyxin b-trimethoprim", "erythromycin ophthalmic", "moxifloxacin ophthalmic"]
+      },
+      {
+        id: "allergic-conjunctivitis", cat: "Derm", guide: "AAO",
+        title: "Allergic Conjunctivitis (Itchy Watery Eyes)",
+        syn: "itchy eyes, eye allergies, allergic conjunctivitis, watery eyes, pataday, zaditor",
+        preferred: [
+          "Dual-action OTC antihistamine/mast-cell stabilizer drops: Olopatadine 0.2%–0.7% (Pataday once daily) OR Ketotifen 0.035% (Zaditor BID)."
+        ],
+        secondary: [
+          "Preservative-free artificial tears (chilled in fridge!) • Oral 2nd-gen antihistamine (cetirizine/fexofenadine) if nasal symptoms coexist."
+        ],
+        pearls: "Avoid chronic vasoconstrictor drops (Visine/naphazoline) due to rebound redness. Wait 5–10 min before inserting contact lenses.",
+        drugs: ["olopatadine", "ketotifen ophthalmic"]
+      },
+      {
+        id: "acne", cat: "Derm", guide: "AAD 2024",
+        title: "Acne Vulgaris",
+        syn: "acne, pimples, zits, blackheads, whiteheads, cystic acne, breakouts, hormonal acne",
+        preferred: [
+          "Comedonal / Mild: Topical retinoid (Adapalene 0.1% OTC or Tretinoin) nightly + Benzoyl peroxide (2.5–5%) wash/gel.",
+          "Inflammatory: Add Topical Clindamycin 1% (ALWAYS pair with Benzoyl Peroxide to prevent Cutibacterium resistance!)."
+        ],
+        secondary: [
+          "Moderate–Severe: Oral Doxycycline 100 mg daily–BID (limit ≤3–4 mo; always continue topical BPO/retinoid) • Females (hormonal): Spironolactone 50–100 mg daily or COC.",
+          "Severe nodular / scarring: Oral Isotretinoin (iPLEDGE REMS; strict contraception!)."
+        ],
+        pearls: "Start retinoids 2–3 nights/wk with moisturizer + daily SPF 30+; warn patients that benzoyl peroxide bleaches towels & pillowcases.",
+        drugs: ["adapalene", "tretinoin", "clindamycin-benzoyl peroxide", "doxycycline", "isotretinoin"]
+      },
+      {
+        id: "rosacea", cat: "Derm", guide: "NRS / AAD",
+        title: "Rosacea (Facial Redness & Papules)",
+        syn: "rosacea, facial redness, flushing, red bumps face, finacea, soolantra, metrogel",
+        preferred: [
+          "Papules/pustules: Topical Ivermectin 1% cream (Soolantra) daily, Azelaic acid 15% gel (Finacea) BID, or Metronidazole 0.75–1% gel.",
+          "Persistent erythema/flushing: Topical Brimonidine 0.33% or Oxymetazoline 1% cream daily."
+        ],
+        secondary: [
+          "Moderate–severe inflammatory: Sub-antimicrobial Doxycycline 40 mg ER daily (Oracea) or Doxycycline 50–100 mg daily."
+        ],
+        pearls: "Gentle non-soap cleanser + daily mineral SPF 30+ (zinc/titanium); avoid triggers (heat, alcohol, spicy food). Azelaic acid is minimally absorbed & preferred in pregnancy.",
+        drugs: ["azelaic acid", "ivermectin topical", "metronidazole topical", "doxycycline"]
+      },
+      {
+        id: "eczema-poison-ivy", cat: "Derm", guide: "AAD",
+        title: "Eczema (Atopic Dermatitis) & Poison Ivy (Contact Dermatitis)",
+        syn: "eczema, atopic dermatitis, poison ivy, poison oak, contact dermatitis, itchy rash, allergic rash",
+        preferred: [
+          "Thick fragrance-free emollient (petrolatum/ceramide ointment) + Topical Corticosteroid matched to site: Triamcinolone 0.1% (body/limbs); Hydrocortisone 2.5% or Desonide 0.05% (face/folds).",
+          "Severe Poison Ivy (>20% BSA, face, or genitals): Oral Prednisone taper over 14–21 days (NOT a 6-day Medrol pack — causes severe rebound rash!)."
+        ],
+        secondary: [
+          "Steroid-sparing topicals (face/eyelids/maintenance): Tacrolimus 0.03–0.1%, Pimecrolimus 1%, Ruxolitinib 1.5% (Opzelura), or Crisaborole.",
+          "Moderate–severe atopic dermatitis: Dupilumab (Dupixent) or Upadacitinib (Rinvoq)."
+        ],
+        pearls: "Check Bench's Topical Steroids Potency & FTU Tube Calculator in Conversions & TE! Apply ointment within 3 minutes after lukewarm shower to lock in moisture.",
+        drugs: ["triamcinolone", "desonide", "prednisone", "tacrolimus topical", "dupilumab"]
+      },
+      {
+        id: "tinea-fungal", cat: "Derm", guide: "AAD",
+        title: "Tinea (Ringworm, Athlete's Foot, Jock Itch) & Nail Fungus",
+        syn: "ringworm, athletes foot, athlete's foot, jock itch, tinea, tinea pedis, tinea corporis, tinea cruris, nail fungus, toenail fungus, onychomycosis, scalp fungus",
+        preferred: [
+          "Skin (corporis/cruris/pedis): Topical Terbinafine 1% cream (Lamisil — fungicidal, fastest 1–2 wks!) OR Clotrimazole / Ketoconazole BID × 2–4 wks.",
+          "Toenail Fungus (Onychomycosis): Oral Terbinafine 250 mg PO daily × 12 weeks (6 weeks for fingernails)."
+        ],
+        secondary: [
+          "Nail fungus alt: Oral Itraconazole pulse OR Topical Efinaconazole 10% (Jublia) / Ciclopirox 8% lacquer × 48 wks.",
+          "Tinea Capitis (scalp — topicals fail, MUST use oral!): Oral Terbinafine or Griseofulvin × 4–8 wks."
+        ],
+        pearls: "AVOID clotrimazole-betamethasone (Lotrisone) — high-potency steroid worsens fungal spread & causes skin atrophy! Check baseline LFTs before oral terbinafine.",
+        drugs: ["terbinafine", "clotrimazole", "ketoconazole", "itraconazole"]
+      },
+      {
+        id: "psoriasis", cat: "Derm", guide: "AAD / NPF",
+        title: "Plaque Psoriasis (Outpatient Topical & Systemic)",
+        syn: "psoriasis, plaque psoriasis, scaly plaques, elbow scales, scalp psoriasis",
+        preferred: [
+          "High-potency topical steroid (Clobetasol 0.05%, Betamethasone dipropionate, Fluocinonide) × 2–4 wks + Vitamin D analog (Calcipotriene — or combo Calcipotriene-Betamethasone foam/ointment)."
+        ],
+        secondary: [
+          "Steroid-free daily topicals (safe for face/folds!): Roflumilast 0.3% cream (Zoryve) or Tapinarof 1% cream (Vtama).",
+          "Moderate–severe (>3–10% BSA or psoriatic arthritis): Biologics (Skyrizi, Tremfya, Cosentyx, Humira) or Oral Apremilast (Otezla) / Methotrexate."
+        ],
+        pearls: "Limit Class 1 super-potent steroids (clobetasol/halobetasol) to ≤50 g/week and avoid face/groin/axillae.",
+        drugs: ["clobetasol", "calcipotriene", "roflumilast topical", "apremilast"]
+      },
+
+      // --- CARDIO & ENDO ---
+      {
+        id: "hypertension", cat: "Cardio", guide: "AHA / ACC",
+        title: "Hypertension (High Blood Pressure)",
+        syn: "hypertension, htn, high blood pressure, bp, blood pressure",
+        preferred: [
+          "General 1st-line: Thiazide-like diuretic (Chlorthalidone, HCTZ), DHP CCB (Amlodipine), ACEi (Lisinopril), or ARB (Losartan).",
+          "CKD / Proteinuria / Diabetes: ACEi or ARB • Black patients w/o CKD/HF: CCB (Amlodipine) or Thiazide."
+        ],
+        secondary: [
+          "Resistant HTN (4th-line add-on): Spironolactone 25–50 mg daily.",
+          "Pregnancy: Labetalol, Nifedipine ER, or Methyldopa (NEVER ACEi/ARB — Boxed Fetal Toxicity!).",
+          "Beta-blockers (Metoprolol/Carvedilol) reserved for compelling CAD, HFrEF, or AFib."
+        ],
+        pearls: "Never combine ACEi + ARB (↑ AKI/hyperkalemia, no benefit). Check BMP (SCr & K+) 2–4 weeks after starting/titrating ACEi, ARB, or diuretic.",
+        drugs: ["amlodipine", "lisinopril", "losartan", "chlorthalidone", "hydrochlorothiazide"]
+      },
+      {
+        id: "t2dm", cat: "Cardio", guide: "ADA 2026",
+        title: "Type 2 Diabetes Mellitus",
+        syn: "diabetes, type 2 diabetes, t2d, t2dm, high blood sugar, a1c, hyperglycemia",
+        preferred: [
+          "Metformin (titrate ER 500 → 2000 mg daily w/ meals; hold/avoid if eGFR <30).",
+          "Cardiorenal / Weight Priority (independent of A1C): SGLT2i (Empagliflozin / Dapagliflozin for HF or CKD) and/or GLP-1/GIP RA (Semaglutide / Tirzepatide for ASCVD or weight loss)."
+        ],
+        secondary: [
+          "DPP-4i (Sitagliptin, Linagliptin — weight-neutral) • Basal insulin (Lantus, Toujeo, Tresiba, or once-weekly Awiqli/Onswik — see Conversions & TE!) • Sulfonylureas (Glipizide — low cost, hypoglycemia risk)."
+        ],
+        pearls: "Check Vitamin B12 periodically on long-term metformin; hold SGLT2 inhibitors 3–4 days before scheduled surgery (euglycemic DKA risk).",
+        drugs: ["metformin", "empagliflozin", "semaglutide", "tirzepatide"]
+      },
+      {
+        id: "hyperlipidemia", cat: "Cardio", guide: "AHA / ACC",
+        title: "Hyperlipidemia / High Cholesterol (ASCVD Statin Therapy)",
+        syn: "cholesterol, high cholesterol, hyperlipidemia, dyslipidemia, statin, high ldl, high triglycerides",
+        preferred: [
+          "High-Intensity Statin (clinical ASCVD, LDL ≥190, or high-risk DM): Atorvastatin 40–80 mg or Rosuvastatin 20–40 mg daily.",
+          "Moderate-Intensity Statin (primary prevention / DM age 40–75): Atorvastatin 10–20 mg, Rosuvastatin 5–10 mg, Pravastatin 40–80 mg, or Pitavastatin 1–4 mg."
+        ],
+        secondary: [
+          "1st Non-Statin Add-On: Ezetimibe 10 mg daily → PCSK9i (Evolocumab/Repatha, Alirocumab/Praluent, Inclisiran/Leqvio) or Bempedoic acid (Nexletol).",
+          "Elevated Triglycerides (≥150 + ASCVD/DM): Icosapent ethyl (Vascepa) 2 g BID w/ food."
+        ],
+        pearls: "Check Bench Interactions for CYP3A4 statin caps (simvastatin max 20 mg w/ amlodipine; hold simvastatin/lovastatin during Paxlovid). Rosuvastatin/pravastatin/pitavastatin have lowest CYP3A4 DDI risk.",
+        drugs: ["atorvastatin", "rosuvastatin", "ezetimibe", "icosapent ethyl"]
+      },
+      {
+        id: "afib", cat: "Cardio", guide: "ACC / AHA",
+        title: "Atrial Fibrillation (Anticoagulation & Rate Control)",
+        syn: "afib, a-fib, atrial fibrillation, irregular heartbeat, blood thinner, anticoagulation",
+        preferred: [
+          "Stroke Prevention (CHA₂DS₂-VASc ≥2 men / ≥3 women): DOAC — Apixaban (Eliquis) 5 mg BID or Rivaroxaban (Xarelto) 20 mg daily with evening meal.",
+          "Rate Control: Beta-blocker (Metoprolol, Carvedilol) or Non-DHP CCB (Diltiazem/Verapamil — avoid if HFrEF!)."
+        ],
+        secondary: [
+          "Warfarin (INR 2–3 — REQUIRED over DOACs for mechanical heart valves or moderate-severe mitral stenosis!) • Dabigatran • Digoxin (adjunct rate control)."
+        ],
+        pearls: "Verify Eliquis 2.5 mg BID dose-reduction criteria (MUST meet ≥2 of: age ≥80, weight ≤60 kg, SCr ≥1.5) — inappropriate underdosing increases stroke risk!",
+        drugs: ["apixaban", "rivaroxaban", "warfarin", "metoprolol succinate"]
+      },
+      {
+        id: "hfref", cat: "Cardio", guide: "AHA / ACC / HFSA",
+        title: "Heart Failure (HFrEF — 4-Pillar GDMT)",
+        syn: "heart failure, hfref, chf, congestive heart failure, gdmt, entresto, fluid overload",
+        preferred: [
+          "4-Pillar GDMT: (1) ARNI Sacubitril-valsartan (Entresto — or ACEi/ARB) + (2) Evidence-based Beta-Blocker (Carvedilol, Metoprolol succinate, or Bisoprolol) + (3) MRA (Spironolactone/Eplerenone) + (4) SGLT2i (Empagliflozin/Dapagliflozin)."
+        ],
+        secondary: [
+          "Loop diuretic (Furosemide, Torsemide, Bumetanide) PRN/daily for congestion/edema • Hydralazine-Isosorbide dinitrate (self-identified Black patients w/ NYHA III–IV) • Ivabradine."
+        ],
+        pearls: "MANDATORY 36-hour washout when switching from an ACE inhibitor to Entresto (angioedema risk)! Avoid NSAIDs, diltiazem/verapamil, and pioglitazone in HFrEF.",
+        drugs: ["sacubitril-valsartan", "carvedilol", "spironolactone", "empagliflozin", "furosemide"]
+      },
+      {
+        id: "hypothyroidism", cat: "Cardio", guide: "ATA",
+        title: "Hypothyroidism (Underactive Thyroid)",
+        syn: "hypothyroidism, thyroid, underactive thyroid, high tsh, synthroid, levothyroxine",
+        preferred: [
+          "Levothyroxine (Synthroid / Levoxyl / Tirosint): Full replacement ~1.6 mcg/kg/day (start low 25–50 mcg/day in elderly >65 yrs or coronary artery disease!)."
+        ],
+        secondary: [
+          "Tirosint softgel/liquid for malabsorption (celiac, PPI use, bariatric surgery) • Avoid desiccated thyroid (Armour) in pregnancy."
+        ],
+        pearls: "Take on an empty stomach 30–60 min before breakfast (or bedtime ≥3–4 hrs after last meal) with water. Separate Ca, Fe, Mg, PPIs & sucralfate by ≥4 hrs; recheck TSH in 6–8 wks.",
+        drugs: ["levothyroxine"]
+      },
+      {
+        id: "osteoporosis", cat: "Cardio", guide: "AACE / Endocrine",
+        title: "Osteoporosis (Fracture Prevention)",
+        syn: "osteoporosis, osteopenia, bone density, brittle bones, bisphosphonate, fosamax",
+        preferred: [
+          "Oral Bisphosphonate: Alendronate 70 mg PO once weekly OR Risedronate 35 mg PO once weekly (+ Calcium 1000–1200 mg/d total & Vitamin D 800–1000 IU/d)."
+        ],
+        secondary: [
+          "GI intolerance / malabsorption / high risk: Denosumab (Prolia) 60 mg SC q6mo OR Zoledronic acid (Reclast) 5 mg IV yearly.",
+          "Very high fracture risk: Romosozumab (Evenity) or Teriparatide (Forteo)."
+        ],
+        pearls: "Bisphosphonates: take first thing in morning with 6–8 oz PLAIN water only, stay upright ≥30 min before eating/drinking/other meds; avoid if CrCl <30–35. Never delay Prolia >7 mo (rebound vertebral fracture!).",
+        drugs: ["alendronate", "risedronate", "denosumab"]
+      },
+
+      // --- GI, GU & GOUT ---
+      {
+        id: "gerd", cat: "GI", guide: "ACG",
+        title: "GERD / Acid Reflux (Heartburn)",
+        syn: "gerd, acid reflux, heartburn, reflux, esophagitis, sour stomach, ppi",
+        preferred: [
+          "PPI once daily 30–60 min before breakfast × 8 weeks: Omeprazole 20 mg, Pantoprazole 40 mg, Esomeprazole 20–40 mg, or Lansoprazole 30 mg.",
+          "Mild/intermittent heartburn: Famotidine (Pepcid) 20 mg PO BID PRN or OTC antacids/alginate."
+        ],
+        secondary: [
+          "Vonoprazan (Voquezna — PCAB for erosive esophagitis; no meal-timing requirement!).",
+          "Step down to lowest effective dose or PRN after 8 weeks if non-erosive GERD."
+        ],
+        pearls: "Choose pantoprazole or rabeprazole with clopidogrel (avoid omeprazole/esomeprazole CYP2C19 inhibition!). Red flags needing GI eval: dysphagia, weight loss, GI bleed.",
+        drugs: ["pantoprazole", "omeprazole", "famotidine", "vonoprazan"]
+      },
+      {
+        id: "constipation", cat: "GI", guide: "AGA / ACG",
+        title: "Constipation (Chronic & Opioid-Induced)",
+        syn: "constipation, backed up, hard stools, oic, opioid constipation, miralax, senna",
+        preferred: [
+          "Chronic idiopathic: Polyethylene glycol 3350 (MiraLAX) 17 g daily • Psyllium fiber + adequate fluids.",
+          "Opioid-Induced Constipation (OIC): Scheduled Stimulant laxative (Senna 2 tabs HS–BID ± PEG 3350) — NEVER use bulk fiber or docusate alone!"
+        ],
+        secondary: [
+          "Prescription CIC/IBS-C: Linaclotide (Linzess), Plecanatide (Trulance), Lubiprostone (Amitiza), or Prucalopride (Motegrity).",
+          "Refractory OIC: PAMORA — Naloxegol (Movantik) or Methylnaltrexone (Relistor)."
+        ],
+        pearls: "Docusate (Colace) alone has no better efficacy than placebo for OIC — always pair scheduled opioids with senna or PEG!",
+        drugs: ["polyethylene glycol", "senna", "linaclotide", "naloxegol"]
+      },
+      {
+        id: "nausea-vomiting", cat: "GI", guide: "ACOG / AGA",
+        title: "Nausea & Vomiting (incl. Pregnancy / Morning Sickness)",
+        syn: "nausea, vomiting, throwing up, morning sickness, pregnancy nausea, stomach bug, motion sickness, zofran",
+        preferred: [
+          "Acute general nausea: Ondansetron (Zofran) 4–8 mg PO/ODT q8h PRN.",
+          "Pregnancy 1st-Line (ACOG): Vitamin B6 (Pyridoxine 10–25 mg TID–QID) + Doxylamine 12.5 mg (or Rx combo Diclegis)."
+        ],
+        secondary: [
+          "Metoclopramide 10 mg, Prochlorperazine 5–10 mg, or Promethazine 12.5–25 mg.",
+          "Motion sickness / vertigo: Meclizine 25 mg or Scopolamine 1.5 mg transdermal patch q72h (wash hands after applying!)."
+        ],
+        pearls: "Watch QTc prolongation & constipation with ondansetron; metoclopramide carries a Boxed Warning for tardive dyskinesia if used >12 weeks.",
+        drugs: ["ondansetron", "doxylamine-pyridoxine", "metoclopramide", "meclizine"]
+      },
+      {
+        id: "bph", cat: "GI", guide: "AUA",
+        title: "Benign Prostatic Hyperplasia (BPH — Enlarged Prostate)",
+        syn: "bph, enlarged prostate, weak stream, nocturia, prostate, flomax, tamsulosin",
+        preferred: [
+          "Fast symptom relief (Alpha-1 blocker): Tamsulosin (Flomax) 0.4 mg PO daily (30 min after same meal) OR Alfuzosin 10 mg ER daily w/ meal.",
+          "Large prostate (>30–40 g / PSA >1.5): Add 5-ARI — Finasteride 5 mg or Dutasteride 0.5 mg daily (takes 6–12 mo for full shrinkage)."
+        ],
+        secondary: [
+          "Tadalafil (Cialis) 5 mg PO daily (ideal if concurrent erectile dysfunction!) • Silodosin 8 mg daily."
+        ],
+        pearls: "Tamsulosin/alfuzosin cause far less orthostatic hypotension than terazosin/doxazosin. Warn cataract surgeon (IFIS risk); pregnant women must NOT handle crushed finasteride/dutasteride.",
+        drugs: ["tamsulosin", "finasteride", "dutasteride", "tadalafil"]
+      },
+      {
+        id: "oab", cat: "GI", guide: "AUA / SUFU",
+        title: "Overactive Bladder (Urge Incontinence)",
+        syn: "overactive bladder, oab, urgency, urinary incontinence, bladder leaks, frequent peeing, myrbetriq, gemtesa",
+        preferred: [
+          "Beta-3 Agonist (NO anticholinergic dementia/dry-mouth burden!): Mirabegron (Myrbetriq) 25–50 mg daily OR Vibegron (Gemtesa) 75 mg daily."
+        ],
+        secondary: [
+          "Selective Antimuscarinic: Solifenacin (VESIcare) 5–10 mg daily or Trospium (minimal CNS penetration).",
+          "AVOID Oxybutynin IR in older adults (Beers Criteria: cognitive decline, falls, dry mouth, constipation!)."
+        ],
+        pearls: "Monitor blood pressure with mirabegron (avoid if severe uncontrolled HTN ≥180/110); vibegron has minimal BP & CYP2D6 impact.",
+        drugs: ["mirabegron", "vibegron", "solifenacin", "trospium"]
+      },
+      {
+        id: "gout", cat: "GI", guide: "ACR",
+        title: "Acute Gout Flare & Gout Prevention (ULT)",
+        syn: "gout, gout flare, big toe pain, uric acid, podagra, colchicine, allopurinol",
+        preferred: [
+          "Acute Flare (start within 24h!): Colchicine 1.2 mg × 1, then 0.6 mg 1 hr later (max 1.8 mg Day 1!) OR Oral Prednisone 30–40 mg daily × 5d OR NSAID (Naproxen 500 mg BID / Indomethacin).",
+          "Long-Term Prevention (ULT): Allopurinol — start LOW 100 mg/day (50 mg/day if CKD stage ≥4) and titrate q2–4wks to serum uric acid <6 mg/dL."
+        ],
+        secondary: [
+          "Febuxostat (Uloric) 40–80 mg daily (if allopurinol intolerant; CV Boxed Warning).",
+          "Flare prophylaxis during first 3–6 mo of ULT: Colchicine 0.6 mg daily or low-dose NSAID."
+        ],
+        pearls: "NEVER stop chronic allopurinol during an acute flare! Screen strong CYP3A4/P-gp inhibitors (clarithromycin, Paxlovid, cyclosporine) with colchicine — fatal toxicity risk!",
+        drugs: ["colchicine", "prednisone", "naproxen", "allopurinol"]
+      },
+
+      // --- NEURO, PAIN & PSYCH ---
+      {
+        id: "migraine", cat: "Neuro", guide: "AHS 2024",
+        title: "Migraine (Acute Abortive & Prevention)",
+        syn: "migraine, severe headache, aura headache, triptan, nurtec, sumatriptan, headache",
+        preferred: [
+          "Mild–Mod Acute: Ibuprofen 400–600 mg, Naproxen 500 mg, or Acetaminophen • Mod–Severe Acute: Triptan (Sumatriptan 50–100 mg, Rizatriptan 10 mg) OR Gepant (Rimegepant / Nurtec ODT 75 mg, Ubrogepant 50–100 mg).",
+          "Prevention (≥4 migraine days/mo): Propranolol, Topiramate, Amitriptyline, or CGRP therapy (Aimovig, Ajovy, Emgality, Qulipta, Nurtec qod)."
+        ],
+        secondary: [
+          "Add Metoclopramide 10 mg or Prochlorperazine for nausea & gastric stasis.",
+          "CAD, stroke, or uncontrolled HTN: Triptans CONTRAINDICATED — use Gepants (Nurtec/Ubrelvy) instead!"
+        ],
+        pearls: "Take abortive meds at earliest onset! Limit triptans/combo analgesics to <10 days/mo (NSAIDs <15 days/mo) to prevent medication-overuse headache.",
+        drugs: ["sumatriptan", "rizatriptan", "rimegepant", "ubrogepant", "topiramate"]
+      },
+      {
+        id: "neuropathic-pain", cat: "Neuro", guide: "AAN / ADA",
+        title: "Neuropathic Pain (Diabetic Neuropathy / Shingles PHN)",
+        syn: "neuropathy, nerve pain, diabetic neuropathy, dpn, phn, postherpetic neuralgia, burning feet, tingling feet, sciatica",
+        preferred: [
+          "Duloxetine (Cymbalta) 60 mg PO daily • Gabapentin (start 300 mg HS, titrate to 300–600 mg TID; renally adjust!) • Pregabalin (Lyrica) 75–150 mg BID.",
+          "TCA option (younger adults): Nortriptyline or Amitriptyline 10–75 mg HS (avoid in elderly — Beers Criteria)."
+        ],
+        secondary: [
+          "Localized pain (esp. Shingles PHN): Topical Lidocaine 5% patch (up to 3 patches 12 hrs on / 12 hrs off) or Capsaicin cream/patch.",
+          "Avoid opioids as first-line for chronic neuropathic pain."
+        ],
+        pearls: "Allow 4–8 weeks at target dose to assess full efficacy; counsel dizziness/somnolence & fall precautions with gabapentinoids (watch additive CNS depression w/ opioids!).",
+        drugs: ["duloxetine", "gabapentin", "pregabalin", "lidocaine patch"]
+      },
+      {
+        id: "back-pain-oa", cat: "Neuro", guide: "ACP / ACR",
+        title: "Osteoarthritis (OA) & Acute Low Back Pain",
+        syn: "back pain, low back pain, muscle spasm, osteoarthritis, knee arthritis, joint pain, arthritis, pulled back",
+        preferred: [
+          "Knee/Hand OA: Topical Diclofenac 1% gel QID (1st-line — minimal systemic GI/renal risk!) OR Oral NSAID (Naproxen, Meloxicam, Celecoxib).",
+          "Acute Low Back Pain: Oral NSAID + heat/gentle activity ± short-term skeletal muscle relaxant (Cyclobenzaprine 5 mg TID or Tizanidine — limit <2 wks)."
+        ],
+        secondary: [
+          "Acetaminophen (when NSAIDs contraindicated) • Duloxetine 60 mg daily (chronic OA or chronic low back pain).",
+          "AVOID Carisoprodol (Soma — high abuse/meprobamate metabolite) & routine opioids!"
+        ],
+        pearls: "Add a PPI for chronic oral NSAID + GI bleed risk; avoid oral NSAIDs in CKD, heart failure, or patients on warfarin/DOACs.",
+        drugs: ["diclofenac", "naproxen", "meloxicam", "cyclobenzaprine", "duloxetine"]
+      },
+      {
+        id: "depression-anxiety", cat: "Neuro", guide: "APA",
+        title: "Major Depression (MDD) & Generalized Anxiety (GAD)",
+        syn: "depression, anxiety, mdd, gad, panic attacks, ssri, depressed, anxious",
+        preferred: [
+          "SSRI 1st-line: Sertraline 50–200 mg, Escitalopram 10–20 mg, or Fluoxetine 20–60 mg daily.",
+          "SNRI 1st-line (esp. w/ comorbid pain): Duloxetine 60 mg daily or Venlafaxine XR 75–225 mg daily."
+        ],
+        secondary: [
+          "Bupropion XL (MDD — no sexual side effects or weight gain; avoid in seizure/eating disorder; NOT first-line for GAD).",
+          "Mirtazapine 15–45 mg HS (helps insomnia/poor appetite) • Buspirone 15–60 mg/day (non-sedating GAD)."
+        ],
+        pearls: "Allow 4–8 weeks for full benefit; NEVER stop abruptly (taper to prevent discontinuation syndrome — especially paroxetine/venlafaxine). Avoid chronic benzodiazepines for GAD.",
+        drugs: ["sertraline", "escitalopram", "duloxetine", "bupropion", "buspirone"]
+      },
+      {
+        id: "insomnia", cat: "Neuro", guide: "AASM",
+        title: "Insomnia (Sleep-Onset & Sleep-Maintenance)",
+        syn: "insomnia, cant sleep, trouble sleeping, sleep aid, waking up at night, sleeping pill",
+        preferred: [
+          "CBT-I (Cognitive Behavioral Therapy for Insomnia) is 1st-line!",
+          "Sleep-onset: Ramelteon 8 mg, Zaleplon 5–10 mg, or Zolpidem 5 mg (5 mg max in women & elderly!).",
+          "Sleep-maintenance: Low-dose Doxepin 3–6 mg HS, Eszopiclone 1–3 mg, or Dual Orexin Antagonist (Suvorexant, Lemborexant, Daridorexant)."
+        ],
+        secondary: [
+          "Trazodone 25–50 mg HS (commonly used off-label; monitor orthostatic dizziness) • Melatonin 0.5–3 mg (circadian rhythm)."
+        ],
+        pearls: "AVOID diphenhydramine/doxylamine (ZzzQuil/Advil PM) & benzodiazepines in older adults (Beers Criteria: delirium, falls, dementia risk). Counsel complex sleep behaviors on Z-drugs.",
+        drugs: ["ramelteon", "doxepin", "zolpidem", "daridorexant", "trazodone"]
+      },
+      {
+        id: "adhd", cat: "Neuro", guide: "AAP / APSARD",
+        title: "ADHD (Pediatric & Adult)",
+        syn: "adhd, add, attention deficit, focus, hyperactivity, stimulant, adderall, vyvanse, concerta",
+        preferred: [
+          "Long-acting Stimulants (1st-line, age ≥6 yrs & adults): Methylphenidate ER (Concerta, Ritalin LA, Focalin XR) OR Amphetamine ER (Adderall XR, Lisdexamfetamine / Vyvanse)."
+        ],
+        secondary: [
+          "Non-stimulants (if substance-use risk, tics, anxiety, or stimulant intolerance): Atomoxetine (Strattera), Viloxazine (Qelbree), Guanfacine ER (Intuniv), or Clonidine ER."
+        ],
+        pearls: "Check NYS PMP before dispensing C-II; counsel morning dosing to minimize insomnia; monitor BP/HR, appetite, and pediatric growth.",
+        drugs: ["methylphenidate", "amphetamine-dextroamphetamine", "lisdexamfetamine", "atomoxetine"]
+      },
+      {
+        id: "smoking-cessation", cat: "Neuro", guide: "ATS / USPSTF",
+        title: "Smoking & Vaping Cessation (Tobacco Use Disorder)",
+        syn: "smoking cessation, quit smoking, nicotine, vaping, tobacco, chantix, nicotine patch",
+        preferred: [
+          "Varenicline (Chantix) 0.5 mg d1–3 → 0.5 mg BID d4–7 → 1 mg BID × 12 weeks (highest single-agent quit rate!).",
+          "Combination NRT: Nicotine Patch (21 mg if ≥10 cig/d; 14 mg if <10 cig/d) PLUS Nicotine Gum or Lozenge PRN for cravings."
+        ],
+        secondary: [
+          "Bupropion SR (Zyban) 150 mg daily × 3d → 150 mg BID × 7–12 weeks (start 1–2 wks before quit date; avoid in seizure disorder)."
+        ],
+        pearls: "NY Medicaid (NYRx) covers varenicline, bupropion, and OTC nicotine patch/gum/lozenge with a prescription! Take varenicline after eating with full glass of water to prevent nausea.",
+        drugs: ["varenicline", "nicotine", "bupropion"]
+      },
+      {
+        id: "bells-palsy", cat: "Neuro", guide: "AAN / AAO-HNS",
+        title: "Bell's Palsy (Acute Idiopathic Facial Paralysis)",
+        syn: "bells palsy, bell's palsy, facial droop, facial paralysis, seventh nerve palsy",
+        preferred: [
+          "Oral Prednisone 60 mg PO daily × 5 days, then taper over 5 days (MUST start within 72 hrs of symptom onset — strongly improves full facial recovery!)."
+        ],
+        secondary: [
+          "Severe / complete facial paralysis ONLY: Add Valacyclovir 1 g PO TID × 7 days to prednisone (NEVER antiviral monotherapy without steroids!)."
+        ],
+        pearls: "Rule out stroke (forehead IS affected in Bell's palsy, spared in central stroke). CRITICAL eye protection: preservative-free artificial tears q1–2h daytime + lubricating ointment & eye taping at night!",
+        drugs: ["prednisone", "valacyclovir"]
+      }
+    ];
+
+    let activeDxCat = "ALL";
+    const dxSearchInput = document.getElementById("dx-search-input");
+    const dxClearBtn = document.getElementById("dx-clear-btn");
+    const dxResultsEl = document.getElementById("dx-results");
+    const dxCountBadge = document.getElementById("dx-count-badge");
+
+    function normDxText(str) {
+      return String(str || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    const DX_INDEX = DX_RX_GUIDE.map((entry) => {
+      const titleNorm = normDxText(entry.title);
+      const titleWords = [...new Set(titleNorm.split(/[\s-]+/).filter((w) => w.length >= 3))];
+      const synList = entry.syn.split(",").map((s) => normDxText(s)).filter(Boolean);
+      const drugText = normDxText([...entry.preferred, ...entry.secondary, ...entry.drugs].join(" "));
+      const fullText = `${titleNorm} ${synList.join(" ")} ${drugText} ${normDxText(entry.pearls)}`;
+      const words = [...new Set(fullText.split(/[\s-]+/).filter((w) => w.length >= 3))];
+      return { ...entry, titleNorm, titleWords, synList, drugText, fullText, words };
+    });
+
+    function dxHasToken(haystack, tok) {
+      if (tok.length <= 4) {
+        return new RegExp(`(?:^|[\\s-])${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|[\\s-]|s\\b)`).test(haystack);
+      }
+      return haystack.includes(tok);
+    }
+
+    function searchDxGuide(query, cat = "ALL") {
+      const qNorm = normDxText(query);
+      const pool = cat === "ALL" ? DX_INDEX : DX_INDEX.filter((e) => e.cat === cat);
+      if (!qNorm) return pool;
+
+      const tokens = qNorm.split(/\s+/).filter((t) => t.length >= 2);
+      if (!tokens.length) return pool;
+
+      const scored = [];
+      for (const e of pool) {
+        let score = 0;
+        let matchedTokens = 0;
+
+        if (e.titleNorm === qNorm || e.synList.includes(qNorm)) score += 160;
+        else if (e.titleNorm.startsWith(qNorm)) score += 120;
+        else if (e.synList.some((s) => s.startsWith(qNorm))) score += 105;
+        else if (dxHasToken(e.titleNorm, qNorm)) score += 90;
+        else if (e.synList.some((s) => dxHasToken(s, qNorm))) score += 80;
+
+        for (const tok of tokens) {
+          if (dxHasToken(e.titleNorm, tok)) {
+            score += 38;
+            matchedTokens++;
+          } else if (e.synList.some((s) => dxHasToken(s, tok))) {
+            score += 32;
+            matchedTokens++;
+          } else if (dxHasToken(e.drugText, tok)) {
+            score += 18;
+            matchedTokens++;
+          } else if (dxHasToken(e.fullText, tok)) {
+            score += 10;
+            matchedTokens++;
+          } else if (tok.length >= 4) {
+            const maxD = tok.length >= 7 ? 2 : 1;
+            const titleFuzzy = e.titleWords.some((w) => Math.abs(w.length - tok.length) <= maxD && levenshteinDist(tok, w) <= maxD);
+            if (titleFuzzy) {
+              score += 34;
+              matchedTokens++;
+            } else {
+              const anyFuzzy = e.words.some((w) => Math.abs(w.length - tok.length) <= maxD && levenshteinDist(tok, w) <= maxD);
+              if (anyFuzzy) {
+                score += 18;
+                matchedTokens++;
+              }
+            }
+          }
+        }
+
+        if (matchedTokens === tokens.length && score > 0) {
+          score += 40;
+          scored.push({ entry: e, score });
+        } else if (tokens.length > 1 && matchedTokens >= Math.ceil(tokens.length * 0.65) && score >= 45) {
+          scored.push({ entry: e, score });
+        }
+      }
+
+      scored.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title));
+      return scored.map((s) => s.entry);
+    }
+
+    function renderDxResults() {
+      if (!dxResultsEl) return;
+      const q = (dxSearchInput && dxSearchInput.value.trim()) || "";
+      if (dxClearBtn) dxClearBtn.classList.toggle("hidden", !q);
+      const list = searchDxGuide(q, activeDxCat);
+      if (dxCountBadge) dxCountBadge.textContent = `${list.length} ${list.length === 1 ? "Condition" : "Conditions"}`;
+
+      if (!list.length) {
+        dxResultsEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500 space-y-2">
+            <div>No diagnosis matched <strong>"${esc(q)}"</strong>${activeDxCat !== "ALL" ? " in this category" : ""}.</div>
+            ${activeDxCat !== "ALL" ? `<button type="button" id="dx-reset-cat-btn" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white font-semibold">Search All Categories</button>` : `<div>Try a broader term like <em>dog bite</em>, <em>tick</em>, <em>UTI</em>, <em>cellulitis</em>, <em>strep</em>, <em>shingles</em>, or <em>migraine</em>.</div>`}
+          </div>`;
+        const resetBtn = document.getElementById("dx-reset-cat-btn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            const allBtn = document.querySelector('.dx-cat-btn[data-cat="ALL"]');
+            if (allBtn) allBtn.click();
+          });
+        }
+        return;
+      }
+
+      const catLabels = {
+        Infectious: "Bites & Infectious",
+        Resp: "Resp & ENT",
+        Derm: "Derm & Eye",
+        Cardio: "Cardio & Endo",
+        GI: "GI, GU & Gout",
+        Neuro: "Neuro, Pain & Psych"
+      };
+
+      dxResultsEl.innerHTML = list.map((d) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${esc(d.title)}</h3>
+              <div class="text-[11px] text-slate-500 mt-0.5">${esc(catLabels[d.cat] || d.cat)}</div>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 shrink-0">${esc(d.guide)}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-900">Preferred (First-Line)</div>
+              <ul class="space-y-1 text-xs text-emerald-950 leading-relaxed">
+                ${d.preferred.map((p) => `<li class="pl-3 relative"><span class="absolute left-0 font-bold text-emerald-700">&bull;</span>${esc(p)}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wide text-amber-900">Secondary / Allergy / Alternative</div>
+              <ul class="space-y-1 text-xs text-amber-950 leading-relaxed">
+                ${d.secondary.map((s) => `<li class="pl-3 relative"><span class="absolute left-0 font-bold text-amber-700">&bull;</span>${esc(s)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
+            <strong class="text-indigo-900">Bench Pearl:</strong> ${esc(d.pearls)}
+          </div>
+
+          ${d.drugs && d.drugs.length ? `
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
+              <span class="text-slate-500 font-semibold">Check FDA PI:</span>
+              ${d.drugs.map((dr) => `<button type="button" class="dx-pi-jump px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 border border-slate-200 font-semibold text-slate-700 transition" data-drug="${esc(dr)}">${esc(dr)} ↗</button>`).join("")}
+            </div>
+          ` : ""}
+        </article>
+      `).join("");
+
+      dxResultsEl.querySelectorAll(".dx-pi-jump").forEach((b) => {
+        b.addEventListener("click", () => {
+          const drug = b.dataset.drug;
+          const piTab = document.querySelector('.tab-btn[data-tab="pi"]');
+          if (piTab) selectModule(piTab);
+          const piInp = document.getElementById("pi-query");
+          if (piInp) piInp.value = drug;
+          searchPi(drug);
+        });
+      });
+    }
+
+    // Instant diagnosis autocomplete dropdown on #dx-search-input
+    (function wireDxAutocomplete() {
+      if (!dxSearchInput || !dxSearchInput.parentElement) return;
+      const parent = dxSearchInput.parentElement;
+      const menu = document.createElement("div");
+      menu.className = "drug-ac-menu hidden";
+      menu.setAttribute("role", "listbox");
+      parent.appendChild(menu);
+
+      let matches = [];
+      let activeIdx = -1;
+
+      const close = () => {
+        menu.classList.add("hidden");
+        menu.innerHTML = "";
+        matches = [];
+        activeIdx = -1;
+      };
+
+      const pick = (idx) => {
+        const chosen = matches[idx];
+        if (!chosen) return;
+        dxSearchInput.value = chosen.title;
+        close();
+        activeDxCat = "ALL";
+        document.querySelectorAll(".dx-cat-btn").forEach((b) => {
+          b.className = b.dataset.cat === "ALL"
+            ? "dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm"
+            : "dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+        });
+        renderDxResults();
+      };
+
+      const renderMenu = () => {
+        const q = dxSearchInput.value.trim();
+        if (q.length < 2) { close(); return; }
+        matches = searchDxGuide(q, "ALL").slice(0, 7);
+        activeIdx = -1;
+        if (!matches.length) { close(); return; }
+        const qNorm = normDxText(q);
+        menu.innerHTML = matches.map((m, i) => {
+          const synHit = m.synList.find((s) => s.includes(qNorm) && !m.titleNorm.includes(qNorm)) || m.guide;
+          return `
+            <button type="button" class="drug-ac-item" role="option" data-idx="${i}">
+              <span>${highlightDrugMatch(m.title, q)}</span>
+              <span class="drug-ac-alias">${esc(synHit)}</span>
+            </button>
+          `;
+        }).join("");
+        menu.classList.remove("hidden");
+        menu.querySelectorAll(".drug-ac-item").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            pick(Number(btn.dataset.idx));
+          });
+        });
+      };
+
+      const updateActive = () => {
+        menu.querySelectorAll(".drug-ac-item").forEach((btn, i) => {
+          btn.classList.toggle("drug-ac-active", i === activeIdx);
+          if (i === activeIdx) btn.scrollIntoView({ block: "nearest" });
+        });
+      };
+
+      dxSearchInput.addEventListener("input", () => {
+        renderDxResults();
+        renderMenu();
+      });
+      dxSearchInput.addEventListener("focus", () => {
+        if (dxSearchInput.value.trim().length >= 2) renderMenu();
+      });
+      dxSearchInput.addEventListener("blur", () => setTimeout(close, 140));
+      dxSearchInput.addEventListener("keydown", (e) => {
+        if (menu.classList.contains("hidden") || !matches.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % matches.length;
+          updateActive();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeIdx = (activeIdx - 1 + matches.length) % matches.length;
+          updateActive();
+        } else if (e.key === "Enter" && activeIdx >= 0) {
+          e.preventDefault();
+          pick(activeIdx);
+        } else if (e.key === "Escape") {
+          close();
+        }
+      });
+    })();
+
+    if (dxClearBtn) {
+      dxClearBtn.addEventListener("click", () => {
+        dxSearchInput.value = "";
+        renderDxResults();
+        dxSearchInput.focus();
+      });
+    }
+    document.querySelectorAll(".dx-cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeDxCat = btn.dataset.cat || "ALL";
+        document.querySelectorAll(".dx-cat-btn").forEach((b) => {
+          b.className = b === btn
+            ? "dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm"
+            : "dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+        });
+        renderDxResults();
+      });
+    });
+    renderDxResults();
 
     // ==================== TAB 11: CONTRACEPTION (CDC US MEC / SPR 2024) ====================
     const MEC_CONDS = [
