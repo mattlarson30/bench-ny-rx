@@ -471,6 +471,60 @@
     }
     html[data-theme="light"] main input[type="checkbox"],
     html[data-theme="light"] main input[type="radio"] { accent-color: #ea580c; }
+
+    /* Instant Drug Name Autocomplete Dropdown */
+    .drug-ac-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 45;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      max-height: 260px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .drug-ac-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+      font-size: 0.8125rem;
+      line-height: 1.25;
+      color: #0f172a;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .drug-ac-item:last-child { border-bottom: 0; }
+    .drug-ac-item:hover,
+    .drug-ac-item.drug-ac-active { background-color: #fff7ed; color: #9a3412; }
+    .drug-ac-alias { font-size: 0.7rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48%; }
+    .drug-ac-mark { font-weight: 700; color: #ea580c; }
+
+    html[data-theme="dark"] .drug-ac-menu {
+      background-color: #151b26;
+      border-color: #2d384c;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+    html[data-theme="dark"] .drug-ac-item {
+      color: #f1f5f9;
+      border-bottom-color: #212a3a;
+    }
+    html[data-theme="dark"] .drug-ac-item:hover,
+    html[data-theme="dark"] .drug-ac-item.drug-ac-active {
+      background-color: rgba(249, 115, 22, 0.18);
+      color: #fed7aa;
+    }
+    html[data-theme="dark"] .drug-ac-alias { color: #94a3b8; }
+    html[data-theme="dark"] .drug-ac-mark { color: #fb923c; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -681,7 +735,7 @@
         <form id="pi-search-form" class="flex flex-col sm:flex-row gap-2">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="pi-query" type="text" placeholder="Search brand, generic, or NDC (e.g., Eliquis, gabapentin, 00071-0155)..." class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+            <input id="pi-query" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search brand, generic, or NDC (e.g., Eliquis, gabapentin, 00071-0155)..." class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
           </div>
           <button type="submit" class="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-xl transition shrink-0">
             Search FDA Labels
@@ -965,7 +1019,7 @@
           <form id="ndc-live-form" class="flex flex-col sm:flex-row gap-2" autocomplete="off">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="ndc-live-query" type="search" inputmode="search" enterkeyhint="search" placeholder="NDC (e.g., 31722-0562-24) or drug (e.g., lidocaine patch, metformin 500mg)..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+              <input id="ndc-live-query" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="NDC (e.g., 31722-0562-24) or drug (e.g., lidocaine patch, metformin 500mg)..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
             </div>
             <button type="submit" id="ndc-live-btn" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 inline-flex items-center justify-center gap-1.5"><i data-lucide="search" class="w-4 h-4"></i>Search</button>
           </form>
@@ -2164,22 +2218,15 @@
           <span class="text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full self-start">Rapid PI Screen • Verify in DUR/Lexicomp</span>
         </div>
 
-        <form id="ix-add-form" class="flex flex-col sm:flex-row gap-2">
-          <input id="ix-drug-input" type="text" placeholder="Add a medication (e.g., Paxlovid, apixaban, simvastatin, warfarin, tramadol)..." class="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+        <form id="ix-add-form" class="flex flex-col sm:flex-row gap-2" autocomplete="off">
+          <div class="relative flex-1">
+            <input id="ix-drug-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Add a medication (e.g., amlodipine, simvastatin, apixaban, Paxlovid)..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+          </div>
           <div class="flex gap-2">
             <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl shrink-0">+ Add Drug</button>
             <button id="ix-run-btn" type="button" class="px-5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold rounded-xl shrink-0">Screen Regimen</button>
           </div>
         </form>
-
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="text-slate-500">Bench test regimens:</span>
-          <button type="button" class="ix-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-drugs="paxlovid,apixaban,simvastatin">Paxlovid + Eliquis + Simvastatin</button>
-          <button type="button" class="ix-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-drugs="warfarin,sulfamethoxazole,amiodarone">Warfarin + Bactrim + Amiodarone</button>
-          <button type="button" class="ix-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-drugs="sertraline,tramadol,ondansetron">Sertraline + Tramadol + Ondansetron</button>
-          <button type="button" class="ix-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-drugs="oxycodone,alprazolam,gabapentin">Oxycodone + Xanax + Gabapentin</button>
-          <button type="button" class="ix-preset px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-800 font-medium text-slate-700" data-drugs="lisinopril,spironolactone,ibuprofen">Lisinopril + Spironolactone + Ibuprofen</button>
-        </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div id="ix-chip-list" class="flex flex-wrap gap-1.5"></div>
@@ -6499,7 +6546,7 @@
     document.getElementById("dea-lastname").addEventListener("input", validateDea);
 
     // ==================== TAB 10: PI DRUG INTERACTION SCREENER ====================
-    let ixDrugs = ["paxlovid", "apixaban", "simvastatin"];
+    let ixDrugs = [];
 
     const IX_GROUPS = {
       strong3a4: ["paxlovid", "ritonavir", "nirmatrelvir", "clarithromycin", "itraconazole", "ketoconazole", "voriconazole", "posaconazole", "cobicistat"],
@@ -6816,17 +6863,21 @@
       }).join("");
     }
 
-    document.getElementById("ix-add-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("ix-drug-input");
-      const val = inp.value.trim();
-      if (!val) return;
-      if (ixDrugs.length >= 6) { showToast("Max 6 drugs per rapid screen"); return; }
+    function addIxDrug(rawVal) {
+      const val = String(rawVal || "").trim();
+      if (!val) return false;
+      if (ixDrugs.length >= 6) { showToast("Max 6 drugs per rapid screen"); return false; }
       if (!ixDrugs.some((x) => x.toLowerCase() === val.toLowerCase())) {
         ixDrugs.push(val);
         renderIxChips();
       }
-      inp.value = "";
+      return true;
+    }
+
+    document.getElementById("ix-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("ix-drug-input");
+      if (addIxDrug(inp.value)) inp.value = "";
     });
     document.getElementById("ix-run-btn").addEventListener("click", runInteractionScreen);
     document.getElementById("ix-clear-btn").addEventListener("click", () => {
@@ -6834,14 +6885,347 @@
       renderIxChips();
       document.getElementById("ix-results-wrap").classList.add("hidden");
     });
-    document.querySelectorAll(".ix-preset").forEach((b) => {
-      b.addEventListener("click", () => {
-        ixDrugs = b.dataset.drugs.split(",");
-        renderIxChips();
-        runInteractionScreen();
-      });
-    });
     renderIxChips();
+
+    // ==================== INSTANT OFFLINE DRUG AUTOCOMPLETE (TOP 500+ RETAIL RX) ====================
+    const TOP_DRUG_ENTRIES = [
+      // Cardiovascular
+      "Atorvastatin|Lipitor", "Rosuvastatin|Crestor", "Simvastatin|Zocor", "Pravastatin|Pravachol", "Lovastatin|Mevacor",
+      "Pitavastatin|Livalo", "Fluvastatin", "Ezetimibe|Zetia", "Ezetimibe-Simvastatin|Vytorin", "Fenofibrate|Tricor",
+      "Gemfibrozil|Lopid", "Icosapent Ethyl|Vascepa", "Omega-3 Acid Ethyl Esters|Lovaza", "Cholestyramine|Questran",
+      "Colesevelam|Welchol", "Evolocumab|Repatha", "Alirocumab|Praluent", "Bempedoic Acid|Nexletol", "Inclisiran|Leqvio",
+      "Lisinopril|Prinivil, Zestril", "Lisinopril-Hydrochlorothiazide|Zestoretic", "Enalapril|Vasotec", "Benazepril|Lotensin",
+      "Ramipril|Altace", "Quinapril|Accupril", "Fosinopril", "Perindopril", "Trandolapril", "Captopril",
+      "Losartan|Cozaar", "Losartan-Hydrochlorothiazide|Hyzaar", "Valsartan|Diovan", "Valsartan-Hydrochlorothiazide|Diovan HCT",
+      "Irbesartan|Avapro", "Olmesartan|Benicar", "Olmesartan-Hydrochlorothiazide|Benicar HCT", "Telmisartan|Micardis",
+      "Candesartan|Atacand", "Azilsartan|Edarbi", "Sacubitril-Valsartan|Entresto",
+      "Amlodipine|Norvasc", "Amlodipine-Benazepril|Lotrel", "Amlodipine-Valsartan|Exforge", "Amlodipine-Olmesartan|Azor",
+      "Amlodipine-Atorvastatin|Caduet", "Nifedipine|Procardia, Adalat", "Felodipine", "Diltiazem|Cardizem, Tiazac",
+      "Verapamil|Calan, Verelan", "Metoprolol Succinate|Toprol XL", "Metoprolol Tartrate|Lopressor", "Carvedilol|Coreg",
+      "Atenolol|Tenormin", "Propranolol|Inderal", "Bisoprolol|Zebeta", "Nebivolol|Bystolic", "Labetalol", "Nadolol|Corgard",
+      "Sotalol|Betapace", "Hydrochlorothiazide|Microzide", "Chlorthalidone", "Indapamide", "Metolazone|Zaroxolyn",
+      "Furosemide|Lasix", "Torsemide|Demadex", "Bumetanide|Bumex", "Spironolactone|Aldactone", "Eplerenone|Inspra",
+      "Triamterene-Hydrochlorothiazide|Maxzide, Dyazide", "Amiloride", "Acetazolamide|Diamox",
+      "Clonidine|Catapres", "Guanfacine|Tenex, Intuniv", "Hydralazine", "Isosorbide Mononitrate|Imdur",
+      "Isosorbide Dinitrate|Isordil", "Nitroglycerin|Nitrostat, Nitro-Dur", "Ranolazine|Ranexa", "Minoxidil",
+      "Doxazosin|Cardura", "Prazosin|Minipress", "Terazosin", "Methyldopa", "Midodrine", "Ivabradine|Corlanor",
+      "Amiodarone|Pacerone, Cordarone", "Dronedarone|Multaq", "Flecainide|Tambocor", "Propafenone|Rythmol",
+      "Dofetilide|Tikosyn", "Digoxin|Lanoxin", "Apixaban|Eliquis", "Rivaroxaban|Xarelto", "Dabigatran|Pradaxa",
+      "Edoxaban|Savaysa", "Warfarin|Coumadin, Jantoven", "Enoxaparin|Lovenox", "Fondaparinux|Arixtra",
+      "Clopidogrel|Plavix", "Prasugrel|Effient", "Ticagrelor|Brilinta", "Aspirin", "Aspirin-Dipyridamole|Aggrenox",
+      "Cilostazol|Pletal", "Pentoxifylline", "Tranexamic Acid|Lysteda",
+      // Endocrine, Diabetes & Thyroid
+      "Metformin|Glucophage", "Glipizide|Glucotrol", "Glyburide|DiaBeta", "Glimepiride|Amaryl", "Pioglitazone|Actos",
+      "Sitagliptin|Januvia", "Sitagliptin-Metformin|Janumet", "Linagliptin|Tradjenta", "Linagliptin-Metformin|Jentadueto",
+      "Saxagliptin|Onglyza", "Alogliptin|Nesina", "Empagliflozin|Jardiance", "Empagliflozin-Metformin|Synjardy",
+      "Dapagliflozin|Farxiga", "Dapagliflozin-Metformin|Xigduo", "Canagliflozin|Invokana", "Ertugliflozin|Steglatro",
+      "Semaglutide|Ozempic, Wegovy, Rybelsus", "Tirzepatide|Mounjaro, Zepbound", "Dulaglutide|Trulicity",
+      "Liraglutide|Victoza, Saxenda", "Exenatide|Bydureon", "Repaglinide|Prandin", "Acarbose", "Glucagon|Baqsimi, Gvoke",
+      "Insulin Glargine|Lantus, Basaglar, Semglee, Toujeo", "Insulin Degludec|Tresiba", "Insulin Lispro|Humalog, Lyumjev, Admelog",
+      "Insulin Aspart|NovoLog, Fiasp", "Insulin Glulisine|Apidra", "Insulin Regular|Humulin R, Novolin R",
+      "Insulin NPH|Humulin N, Novolin N", "Insulin Icodec|Awiqli", "Insulin Efsitora|Onswik",
+      "Levothyroxine|Synthroid, Levoxyl, Tirosint, Unithroid", "Liothyronine|Cytomel", "Thyroid Desiccated|Armour Thyroid, NP Thyroid",
+      "Methimazole|Tapazole", "Propylthiouracil", "Prednisone", "Prednisolone|Orapred", "Methylprednisolone|Medrol",
+      "Dexamethasone|Decadron", "Hydrocortisone|Cortef", "Fludrocortisone|Florinef", "Budesonide|Entocort",
+      "Calcitriol|Rocaltrol", "Cinacalcet|Sensipar", "Desmopressin|DDAVP", "Phentermine|Adipex-P", "Phentermine-Topiramate|Qsymia",
+      "Naltrexone-Bupropion|Contrave", "Orlistat|Xenical",
+      // CNS, Psychiatry, Neurology & Pain
+      "Sertraline|Zoloft", "Escitalopram|Lexapro", "Fluoxetine|Prozac", "Citalopram|Celexa", "Paroxetine|Paxil",
+      "Fluvoxamine|Luvox", "Vilazodone|Viibryd", "Vortioxetine|Trintellix", "Duloxetine|Cymbalta", "Venlafaxine|Effexor",
+      "Desvenlafaxine|Pristiq", "Levomilnacipran|Fetzima", "Bupropion|Wellbutrin, Zyban", "Trazodone|Desyrel",
+      "Mirtazapine|Remeron", "Amitriptyline|Elavil", "Nortriptyline|Pamelor", "Doxepin|Silenor", "Imipramine",
+      "Clomipramine|Anafranil", "Desipramine", "Buspirone|BuSpar", "Hydroxyzine|Atarax, Vistaril",
+      "Alprazolam|Xanax", "Lorazepam|Ativan", "Clonazepam|Klonopin", "Diazepam|Valium", "Temazepam|Restoril",
+      "Chlordiazepoxide|Librium", "Oxazepam", "Triazolam|Halcion", "Zolpidem|Ambien", "Eszopiclone|Lunesta",
+      "Zaleplon|Sonata", "Ramelteon|Rozerem", "Suvorexant|Belsomra", "Lemborexant|Dayvigo", "Daridorexant|Quviviq",
+      "Quetiapine|Seroquel", "Aripiprazole|Abilify", "Risperidone|Risperdal", "Olanzapine|Zyprexa", "Ziprasidone|Geodon",
+      "Lurasidone|Latuda", "Cariprazine|Vraylar", "Brexpiprazole|Rexulti", "Paliperidone|Invega", "Haloperidol|Haldol",
+      "Clozapine|Clozaril", "Chlorpromazine", "Fluphenazine", "Loxapine", "Pimavanserin|Nuplazid",
+      "Lithium|Lithobid", "Lamotrigine|Lamictal", "Valproate|Depakote", "Divalproex|Depakote", "Carbamazepine|Tegretol",
+      "Oxcarbazepine|Trileptal", "Levetiracetam|Keppra", "Topiramate|Topamax", "Zonisamide|Zonegran", "Lacosamide|Vimpat",
+      "Phenytoin|Dilantin", "Phenobarbital", "Primidone|Mysoline", "Brivaracetam|Briviact", "Cenobamate|Xcopri",
+      "Clobazam|Onfi", "Ethosuximide|Zarontin", "Gabapentin|Neurontin", "Pregabalin|Lyrica",
+      "Amphetamine-Dextroamphetamine|Adderall", "Lisdexamfetamine|Vyvanse", "Methylphenidate|Ritalin, Concerta, Metadate",
+      "Dexmethylphenidate|Focalin", "Dextroamphetamine|Dexedrine", "Atomoxetine|Strattera", "Viloxazine|Qelbree",
+      "Modafinil|Provigil", "Armodafinil|Nuvigil", "Solriamfetol|Sunosi", "Naltrexone|Vivitrol", "Acamprosate|Campral",
+      "Disulfiram|Antabuse", "Varenicline|Chantix", "Nicotine", "Naloxone|Narcan",
+      "Sumatriptan|Imitrex", "Rizatriptan|Maxalt", "Zolmitriptan|Zomig", "Eletriptan|Relpax", "Naratriptan|Amerge",
+      "Almotriptan", "Frovatriptan", "Rimegepant|Nurtec ODT", "Ubrogepant|Ubrelvy", "Atogepant|Qulipta",
+      "Erenumab|Aimovig", "Fremanezumab|Ajovy", "Galcanezumab|Emgality", "Butalbital-Acetaminophen-Caffeine|Fioricet",
+      "Carbidopa-Levodopa|Sinemet", "Pramipexole|Mirapex", "Ropinirole|Requip", "Amantadine", "Benztropine|Cogentin",
+      "Trihexyphenidyl", "Selegiline", "Rasagiline|Azilect", "Entacapone|Comtan", "Donepezil|Aricept",
+      "Memantine|Namenda", "Rivastigmine|Exelon", "Galantamine", "Baclofen", "Cyclobenzaprine|Flexeril",
+      "Tizanidine|Zanaflex", "Methocarbamol|Robaxin", "Carisoprodol|Soma", "Metaxalone|Skelaxin", "Orphenadrine",
+      "Chlorzoxazone", "Dantrolene", "Oxycodone|OxyContin, Roxicodone", "Oxycodone-Acetaminophen|Percocet",
+      "Hydrocodone-Acetaminophen|Norco, Vicodin", "Morphine|MS Contin", "Hydromorphone|Dilaudid", "Fentanyl|Duragesic",
+      "Methadone", "Tramadol|Ultram", "Tapentadol|Nucynta", "Codeine-Acetaminophen|Tylenol #3",
+      "Buprenorphine-Naloxone|Suboxone", "Buprenorphine|Subutex, Butrans", "Ibuprofen|Motrin, Advil", "Naproxen|Aleve, Naprosyn",
+      "Meloxicam|Mobic", "Celecoxib|Celebrex", "Diclofenac|Voltaren, Cataflam", "Ketorolac|Toradol", "Indomethacin|Indocin",
+      "Etodolac", "Nabumetone", "Piroxicam|Feldene", "Sulindac", "Flurbiprofen", "Acetaminophen|Tylenol",
+      "Lidocaine|Lidoderm", "Lidocaine Patch|Lidoderm", "Capsaicin",
+      // Infectious Disease
+      "Amoxicillin|Amoxil", "Amoxicillin-Clavulanate|Augmentin", "Ampicillin", "Penicillin V Potassium", "Dicloxacillin",
+      "Cephalexin|Keflex", "Cefdinir|Omnicef", "Cefuroxime|Ceftin", "Cefpodoxime", "Cefixime|Suprax", "Cefadroxil",
+      "Cefprozil", "Cefaclor", "Azithromycin|Zithromax, Z-Pak", "Clarithromycin|Biaxin", "Erythromycin",
+      "Doxycycline|Vibramycin, Doryx", "Minocycline|Minocin", "Tetracycline", "Ciprofloxacin|Cipro",
+      "Levofloxacin|Levaquin", "Moxifloxacin|Avelox", "Ofloxacin", "Sulfamethoxazole-Trimethoprim|Bactrim, Septra",
+      "Trimethoprim", "Nitrofurantoin|Macrobid, Macrodantin", "Fosfomycin|Monurol", "Clindamycin|Cleocin",
+      "Metronidazole|Flagyl", "Tinidazole|Tindamax", "Vancomycin|Vancocin", "Fidaxomicin|Dificid", "Linezolid|Zyvox",
+      "Rifampin|Rifadin", "Rifabutin", "Rifaximin|Xifaxan", "Isoniazid", "Ethambutol", "Pyrazinamide", "Dapsone",
+      "Nirmatrelvir-Ritonavir|Paxlovid", "Molnupiravir|Lagevrio", "Oseltamivir|Tamiflu", "Baloxavir|Xofluza",
+      "Valacyclovir|Valtrex", "Acyclovir|Zovirax", "Famciclovir|Famvir", "Valganciclovir|Valcyte",
+      "Bictegravir-Emtricitabine-TAF|Biktarvy", "Emtricitabine-TAF|Descovy", "Emtricitabine-TDF|Truvada",
+      "Dolutegravir|Tivicay", "Dolutegravir-Lamivudine|Dovato", "Ritonavir|Norvir", "Cobicistat", "Tenofovir",
+      "Entecavir|Baraclude", "Sofosbuvir-Velpatasvir|Epclusa", "Glecaprevir-Pibrentasvir|Mavyret",
+      "Fluconazole|Diflucan", "Itraconazole|Sporanox", "Ketoconazole|Nizoral", "Voriconazole|Vfend", "Posaconazole|Noxafil",
+      "Terbinafine|Lamisil", "Nystatin", "Clotrimazole|Lotrimin", "Miconazole", "Griseofulvin", "Ciclopirox",
+      "Ivermectin|Stromectol, Soolantra", "Albendazole", "Mebendazole", "Permethrin|Elimite", "Praziquantel",
+      "Atovaquone-Proguanil|Malarone", "Hydroxychloroquine|Plaquenil", "Chloroquine", "Primaquine",
+      // Respiratory & Allergy
+      "Albuterol|ProAir, Ventolin, Proventil", "Levalbuterol|Xopenex", "Ipratropium|Atrovent",
+      "Ipratropium-Albuterol|Combivent, DuoNeb", "Tiotropium|Spiriva", "Umeclidinium|Incruse Ellipta",
+      "Aclidinium|Tudorza", "Revefenacin|Yupelri", "Fluticasone|Flovent, Flonase, Arnuity", "Budesonide|Pulmicort, Rhinocort",
+      "Beclomethasone|Qvar", "Mometasone|Asmanex, Nasonex", "Ciclesonide|Alvesco",
+      "Fluticasone-Salmeterol|Advair, Wixela, AirDuo", "Budesonide-Formoterol|Symbicort, Breyna",
+      "Fluticasone-Vilanterol|Breo Ellipta", "Mometasone-Formoterol|Dulera",
+      "Fluticasone-Umeclidinium-Vilanterol|Trelegy Ellipta", "Budesonide-Glycopyrrolate-Formoterol|Breztri",
+      "Umeclidinium-Vilanterol|Anoro Ellipta", "Tiotropium-Olodaterol|Stiolto Respimat", "Salmeterol|Serevent",
+      "Formoterol|Perforomist", "Montelukast|Singulair", "Zafirlukast", "Roflumilast|Daliresp", "Theophylline",
+      "Dupilumab|Dupixent", "Omalizumab|Xolair", "Mepolizumab|Nucala", "Benralizumab|Fasenra", "Tezepelumab|Tezspire",
+      "Cetirizine|Zyrtec", "Levocetirizine|Xyzal", "Loratadine|Claritin", "Desloratadine|Clarinex", "Fexofenadine|Allegra",
+      "Diphenhydramine|Benadryl", "Chlorpheniramine", "Cyproheptadine", "Azelastine|Astelin, Astepro",
+      "Azelastine-Fluticasone|Dymista", "Olopatadine|Patanol, Pataday, Patanase", "Triamcinolone Nasal|Nasacort",
+      "Oxymetazoline|Afrin", "Pseudoephedrine|Sudafed", "Benzonatate|Tessalon", "Guaifenesin|Mucinex",
+      "Dextromethorphan", "Promethazine-Codeine", "Promethazine-DM", "Epinephrine|EpiPen, Auvi-Q",
+      // Gastrointestinal
+      "Omeprazole|Prilosec", "Pantoprazole|Protonix", "Esomeprazole|Nexium", "Lansoprazole|Prevacid",
+      "Rabeprazole|Aciphex", "Dexlansoprazole|Dexilant", "Vonoprazan|Voquezna", "Famotidine|Pepcid", "Cimetidine|Tagamet",
+      "Nizatidine", "Sucralfate|Carafate", "Misoprostol|Cytotec", "Bismuth Subsalicylate|Pepto-Bismol",
+      "Ondansetron|Zofran", "Promethazine|Phenergan", "Prochlorperazine|Compazine", "Metoclopramide|Reglan",
+      "Meclizine|Antivert", "Scopolamine|Transderm Scop", "Aprepitant|Emend", "Doxylamine-Pyridoxine|Diclegis",
+      "Dicyclomine|Bentyl", "Hyoscyamine|Levsin", "Glycopyrrolate", "Mesalamine|Lialda, Apriso, Canasa, Pentasa",
+      "Sulfasalazine|Azulfidine", "Balsalazide", "Polyethylene Glycol|MiraLAX", "Lactulose", "Senna", "Bisacodyl|Dulcolax",
+      "Docusate|Colace", "Linaclotide|Linzess", "Plecanatide|Trulance", "Lubiprostone|Amitiza", "Prucalopride|Motegrity",
+      "Naloxegol|Movantik", "Methylnaltrexone|Relistor", "Loperamide|Imodium", "Diphenoxylate-Atropine|Lomotil",
+      "Ursodiol|Actigall", "Pancrelipase|Creon, Zenpep", "Simethicone", "Sodium Zirconium Cyclosilicate|Lokelma",
+      "Patiromer|Veltassa", "Sodium Polystyrene Sulfonate|Kayexalate",
+      // Dermatology
+      "Triamcinolone|Kenalog", "Clobetasol|Temovate, Clobex", "Halobetasol|Ultravate", "Betamethasone Dipropionate|Diprolene",
+      "Betamethasone Valerate", "Fluocinonide|Vanos, Lidex", "Desoximetasone|Topicort", "Fluticasone Topical|Cutivate",
+      "Mometasone Topical|Elocon", "Hydrocortisone Valerate", "Hydrocortisone Butyrate", "Desonide|DesOwen",
+      "Alclometasone", "Fluocinolone|Synalar", "Hydrocortisone Topical", "Tretinoin|Retin-A", "Adapalene|Differin",
+      "Tazarotene|Tazorac", "Trifarotene|Aklief", "Azelaic Acid|Finacea, Azelex", "Benzoyl Peroxide",
+      "Clindamycin Topical|Cleocin T", "Clindamycin-Benzoyl Peroxide|BenzaClin, Onexton", "Erythromycin Topical",
+      "Dapsone Topical|Aczone", "Isotretinoin|Accutane, Absorica, Claravis", "Spironolactone", "Metronidazole Topical|MetroGel",
+      "Ivermectin Topical|Soolantra", "Brimonidine Topical|Mirvaso", "Mupirocin|Bactroban", "Silver Sulfadiazine|Silvadene",
+      "Tacrolimus Topical|Protopic", "Pimecrolimus|Elidel", "Crisaborole|Eucrisa", "Ruxolitinib Topical|Opzelura",
+      "Roflumilast Topical|Zoryve", "Tapinarof|Vtama", "Calcipotriene|Dovonex", "Imiquimod|Aldara", "Fluorouracil Topical|Efudex",
+      "Selenium Sulfide", "Ketoconazole Shampoo|Nizoral", "Ciclopirox Shampoo", "Clotrimazole-Betamethasone|Lotrisone",
+      "Nystatin-Triamcinolone", "Acitretin|Soriatane", "Apremilast|Otezla",
+      // Urology, Women's & Men's Health
+      "Tamsulosin|Flomax", "Alfuzosin|Uroxatral", "Silodosin|Rapaflo", "Finasteride|Proscar, Propecia",
+      "Dutasteride|Avodart", "Oxybutynin|Ditropan", "Solifenacin|VESIcare", "Tolterodine|Detrol", "Trospium",
+      "Fesoterodine|Toviaz", "Darifenacin", "Mirabegron|Myrbetriq", "Vibegron|Gemtesa", "Sildenafil|Viagra, Revatio",
+      "Tadalafil|Cialis", "Vardenafil|Levitra", "Phenazopyridine|Pyridium, AZO", "Potassium Citrate|Urocit-K",
+      "Estradiol|Estrace, Climara, Vivelle-Dot, Vagifem", "Conjugated Estrogens|Premarin", "Progesterone|Prometrium",
+      "Medroxyprogesterone|Provera, Depo-Provera", "Norethindrone|Aygestin, Camila, Errin", "Norgestrel|Opill",
+      "Drospirenone|Slynd", "Ethinyl Estradiol-Norgestimate|Sprintec, Tri-Sprintec", "Ethinyl Estradiol-Norethindrone|Lo Loestrin, Junel",
+      "Ethinyl Estradiol-Drospirenone|Yaz, Yasmin", "Ethinyl Estradiol-Levonorgestrel|Seasonale, Aviane",
+      "Etonogestrel-Ethinyl Estradiol|NuvaRing", "Norelgestromin-Ethinyl Estradiol|Xulane", "Ulipristal|Ella",
+      "Levonorgestrel|Plan B, Mirena", "Clomiphene|Clomid", "Letrozole|Femara", "Anastrozole|Arimidex",
+      "Exemestane|Aromasin", "Tamoxifen", "Raloxifene|Evista", "Ospemifene|Osphena", "Elagolix|Orilissa",
+      "Testosterone|AndroGel, Depo-Testosterone", "Sildenafil", "Cabergoline", "Bromocriptine",
+      // Ophthalmology & Otic
+      "Latanoprost|Xalatan", "Bimatoprost|Lumigan", "Travoprost|Travatan Z", "Tafluprost|Zioptan",
+      "Timolol Ophthalmic|Timoptic", "Brimonidine Ophthalmic|Alphagan", "Dorzolamide|Trusopt",
+      "Dorzolamide-Timolol|Cosopt", "Brinzolamide|Azopt", "Netarsudil|Rhopressa", "Pilocarpine",
+      "Cyclosporine Ophthalmic|Restasis, Cequa", "Lifitegrast|Xiidra", "Varenicline Nasal|Tyrvaya",
+      "Moxifloxacin Ophthalmic|Vigamox", "Ofloxacin Ophthalmic|Ocuflox", "Ciprofloxacin Ophthalmic|Ciloxan",
+      "Tobramycin Ophthalmic|Tobrex", "Tobramycin-Dexamethasone|TobraDex", "Erythromycin Ophthalmic",
+      "Polymyxin B-Trimethoprim|Polytrim", "Prednisolone Acetate|Pred Forte", "Loteprednol|Lotemax",
+      "Ketorolac Ophthalmic|Acular", "Nepafenac", "Ketotifen Ophthalmic|Zaditor",
+      "Ciprofloxacin-Dexamethasone Otic|Ciprodex", "Ofloxacin Otic", "Neomycin-Polymyxin-Hydrocortisone Otic|Cortisporin",
+      // Rheumatology, Gout, Bone, Vitamins, Hematology & Oncology
+      "Allopurinol|Zyloprim", "Febuxostat|Uloric", "Colchicine|Colcrys, Mitigare", "Probenecid",
+      "Methotrexate|Trexall, Otrexup", "Leflunomide|Arava", "Azathioprine|Imuran", "Mycophenolate|CellCept, Myfortic",
+      "Tacrolimus|Prograf", "Cyclosporine|Neoral, Sandimmune", "Sirolimus|Rapamune", "Adalimumab|Humira",
+      "Etanercept|Enbrel", "Secukinumab|Cosentyx", "Ixekizumab|Taltz", "Ustekinumab|Stelara", "Guselkumab|Tremfya",
+      "Risankizumab|Skyrizi", "Tofacitinib|Xeljanz", "Upadacitinib|Rinvoq", "Baricitinib|Olumiant",
+      "Alendronate|Fosamax", "Risedronate|Actonel", "Ibandronate|Boniva", "Denosumab|Prolia", "Teriparatide|Forteo",
+      "Calcitonin", "Ergocalciferol|Vitamin D2", "Cholecalciferol|Vitamin D3", "Vitamin D|Ergocalciferol, Cholecalciferol",
+      "Vitamin B12|Cyanocobalamin", "Cyanocobalamin|Vitamin B12", "Folic Acid", "Thiamine|Vitamin B1",
+      "Pyridoxine|Vitamin B6", "Ascorbic Acid|Vitamin C", "Ferrous Sulfate|Iron", "Ferrous Gluconate",
+      "Potassium Chloride|Klor-Con, K-Dur", "Magnesium Oxide", "Calcium Carbonate", "Calcium Citrate",
+      "Zinc Sulfate", "Multivitamin", "Prenatal Vitamin", "Hydroxyurea|Hydrea", "Anagrelide",
+      "Imatinib|Gleevec", "Ibrutinib|Imbruvica", "Venetoclax|Venclexta", "Osimertinib|Tagrisso",
+      "Enzalutamide|Xtandi", "Abiraterone|Zytiga", "Apalutamide|Erleada", "Capecitabine|Xeloda",
+      "Lenalidomide|Revlimid", "Palbociclib|Ibrance", "Ribociclib|Kisqali", "Abemaciclib|Verzenio",
+      "Olaparib|Lynparza", "Megestrol|Megace", "Filgrastim|Neupogen", "Epoetin Alfa|Procrit", "Deferasirox|Jadenu"
+    ];
+
+    function buildDrugAutocompleteIndex() {
+      const seen = new Map();
+      const addEntry = (name, alias = "") => {
+        const cleanName = String(name || "").trim();
+        if (cleanName.length < 3) return;
+        const key = cleanName.toLowerCase();
+        if (!seen.has(key)) {
+          seen.set(key, { name: cleanName, alias: alias.trim(), lower: key, aliasLower: alias.trim().toLowerCase() });
+        } else if (alias && !seen.get(key).alias) {
+          const cur = seen.get(key);
+          cur.alias = alias.trim();
+          cur.aliasLower = alias.trim().toLowerCase();
+        }
+      };
+
+      // 1. Add curated Top 500+ generics + reverse brand entries
+      for (const raw of TOP_DRUG_ENTRIES) {
+        const [primary, brandStr] = raw.split("|");
+        addEntry(primary, brandStr || "");
+        if (brandStr) {
+          brandStr.split(",").map((b) => b.trim()).filter(Boolean).forEach((b) => {
+            addEntry(b, primary.toLowerCase());
+          });
+        }
+      }
+
+      // 2. Merge clean base drug names already bundled in NYRX_DATA & IX_GROUPS (zero extra bundle weight)
+      if (typeof NYRX_DATA !== "undefined" && Array.isArray(NYRX_DATA)) {
+        for (const row of NYRX_DATA) {
+          const n = String(row.drug || "").replace(/\s*\([^)]*\)/g, "").trim();
+          if (n.length >= 3 && n.length <= 36 && /^[A-Za-z]/.test(n) && !/\d/.test(n)) addEntry(n, "");
+        }
+      }
+      for (const grp of Object.values(IX_GROUPS)) {
+        for (const kw of grp) {
+          const titled = kw.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+          if (titled.length >= 4) addEntry(titled, "");
+        }
+      }
+
+      return [...seen.values()];
+    }
+
+    const DRUG_AC_INDEX = buildDrugAutocompleteIndex();
+
+    function searchDrugSuggestions(query, maxResults = 8) {
+      const q = String(query || "").trim().toLowerCase();
+      if (q.length < 2 || /^\d/.test(q)) return [];
+      const scored = [];
+      for (const item of DRUG_AC_INDEX) {
+        let score = 0;
+        if (item.lower === q) score = 120;
+        else if (item.lower.startsWith(q)) score = 100 - Math.min(20, item.lower.length - q.length) * 0.2;
+        else if (item.aliasLower && item.aliasLower.split(/,\s*/).some((a) => a.startsWith(q))) score = 78;
+        else if (item.lower.includes(` ${q}`) || item.lower.includes(`-${q}`)) score = 68;
+        else if (q.length >= 3 && item.lower.includes(q)) score = 45;
+        else if (q.length >= 3 && item.aliasLower.includes(q)) score = 32;
+        if (score > 0) scored.push({ item, score });
+      }
+      scored.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+      return scored.slice(0, maxResults).map((s) => s.item);
+    }
+
+    function highlightDrugMatch(text, query) {
+      const q = String(query || "").trim();
+      if (!q) return esc(text);
+      const idx = text.toLowerCase().indexOf(q.toLowerCase());
+      if (idx < 0) return esc(text);
+      return `${esc(text.slice(0, idx))}<span class="drug-ac-mark">${esc(text.slice(idx, idx + q.length))}</span>${esc(text.slice(idx + q.length))}`;
+    }
+
+    function attachDrugAutocomplete(inputEl, onSelect) {
+      if (!inputEl || !inputEl.parentElement) return;
+      const parent = inputEl.parentElement;
+      if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
+
+      const menu = document.createElement("div");
+      menu.className = "drug-ac-menu hidden";
+      menu.setAttribute("role", "listbox");
+      parent.appendChild(menu);
+
+      let matches = [];
+      let activeIdx = -1;
+
+      const close = () => {
+        menu.classList.add("hidden");
+        menu.innerHTML = "";
+        matches = [];
+        activeIdx = -1;
+      };
+
+      const pick = (idx) => {
+        const chosen = matches[idx];
+        if (!chosen) return;
+        close();
+        onSelect(chosen.name, chosen);
+      };
+
+      const render = () => {
+        const q = inputEl.value;
+        matches = searchDrugSuggestions(q, 8);
+        activeIdx = -1;
+        if (!matches.length) { close(); return; }
+        menu.innerHTML = matches.map((m, i) => `
+          <button type="button" class="drug-ac-item" role="option" data-idx="${i}">
+            <span>${highlightDrugMatch(m.name, q)}</span>
+            ${m.alias ? `<span class="drug-ac-alias">${esc(m.alias)}</span>` : ""}
+          </button>
+        `).join("");
+        menu.classList.remove("hidden");
+        menu.querySelectorAll(".drug-ac-item").forEach((btn) => {
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            pick(Number(btn.dataset.idx));
+          });
+        });
+      };
+
+      const updateActive = () => {
+        menu.querySelectorAll(".drug-ac-item").forEach((btn, i) => {
+          btn.classList.toggle("drug-ac-active", i === activeIdx);
+          if (i === activeIdx) btn.scrollIntoView({ block: "nearest" });
+        });
+      };
+
+      inputEl.addEventListener("input", render);
+      inputEl.addEventListener("focus", () => { if (inputEl.value.trim().length >= 2) render(); });
+      inputEl.addEventListener("blur", () => { setTimeout(close, 140); });
+      inputEl.addEventListener("keydown", (e) => {
+        if (menu.classList.contains("hidden") || !matches.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % matches.length;
+          updateActive();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeIdx = (activeIdx - 1 + matches.length) % matches.length;
+          updateActive();
+        } else if (e.key === "Enter" && activeIdx >= 0) {
+          e.preventDefault();
+          pick(activeIdx);
+        } else if (e.key === "Escape") {
+          close();
+        }
+      });
+    }
+
+    // Wire instant drug autocomplete to Interactions, PI & NDC, and Live Full NDC inputs
+    attachDrugAutocomplete(document.getElementById("ix-drug-input"), (drugName) => {
+      const inp = document.getElementById("ix-drug-input");
+      if (addIxDrug(drugName)) inp.value = "";
+    });
+    attachDrugAutocomplete(document.getElementById("pi-query"), (drugName) => {
+      const inp = document.getElementById("pi-query");
+      inp.value = drugName;
+      searchPi(drugName);
+    });
+    attachDrugAutocomplete(document.getElementById("ndc-live-query"), (drugName) => {
+      const inp = document.getElementById("ndc-live-query");
+      inp.value = drugName;
+      const form = document.getElementById("ndc-live-form");
+      if (form) form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+    });
 
     // ==================== TAB 11: CONTRACEPTION (CDC US MEC / SPR 2024) ====================
     const MEC_CONDS = [
