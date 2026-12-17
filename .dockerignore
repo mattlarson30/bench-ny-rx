@@ -1,0 +1,6 @@
+.git
+.gitignore
+.netlify
+node_modules
+README.md
+*.md
