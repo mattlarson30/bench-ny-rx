@@ -2336,7 +2336,7 @@
             <h2 class="text-base font-bold text-slate-900">Diagnosis → Preferred &amp; Secondary Rx Guide</h2>
             <p class="text-xs text-slate-500">Smart outpatient guideline lookup (IDSA, CDC, AAP, AHA/ACC, ADA, GINA, AAD) — works 100% offline with lay-term &amp; typo matching.</p>
           </div>
-          <span id="dx-count-badge" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full self-start shrink-0">61 Conditions</span>
+          <span id="dx-count-badge" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full self-start shrink-0">101 Conditions</span>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -8249,6 +8249,590 @@
         ],
         pearls: "Rule out stroke (forehead IS affected in Bell's palsy, spared in central stroke). CRITICAL eye protection: preservative-free artificial tears q1–2h daytime + lubricating ointment & eye taping at night!",
         drugs: ["prednisone", "valacyclovir"]
+      },
+
+      // --- BATCH 2: +40 HIGH-YIELD OUTPATIENT CONDITIONS ---
+      // Bites, Stings & Infectious (+10)
+      {
+        id: "bee-wasp-anaphylaxis", cat: "Infectious", guide: "AAAAI / ACAAI",
+        title: "Bee / Wasp Sting & Anaphylaxis",
+        syn: "bee sting, wasp sting, hornet sting, yellow jacket, insect sting, anaphylaxis, epipen, allergic reaction, swelling throat",
+        preferred: [
+          "Anaphylaxis (hives + wheezing, throat tightness, hypotension, or GI): Epinephrine IM anterolateral thigh IMMEDIATELY — 0.3 mg (≥30 kg) or 0.15 mg (15–30 kg) [EpiPen / Auvi-Q] OR Epinephrine nasal spray (neffy 2 mg, ≥30 kg); repeat q5–15min PRN & call 911!",
+          "Local reaction only: Remove stinger, cold compress, 2nd-gen oral antihistamine (Cetirizine/Fexofenadine), Topical Hydrocortisone 1%, and Ibuprofen/Acetaminophen."
+        ],
+        secondary: [
+          "Large local swelling (>10 cm, non-systemic): Short oral Prednisone burst (40 mg/day × 3–5 days) may reduce severe edema.",
+          "Antihistamines & steroids NEVER replace epinephrine in anaphylaxis (adjuncts only!)."
+        ],
+        pearls: "Prescribe 2-pack epinephrine auto-injectors or neffy nasal spray for any systemic sting reactor; check expiration dates annually & refer to allergist for venom immunotherapy.",
+        drugs: ["epinephrine", "cetirizine", "prednisone"]
+      },
+      {
+        id: "male-uti-prostatitis", cat: "Infectious", guide: "IDSA / AUA",
+        title: "Male UTI / Complicated UTI & Acute Bacterial Prostatitis",
+        syn: "male uti, men uti, prostatitis, prostate infection, complicated uti, pelvic pain fever, painful ejaculation",
+        preferred: [
+          "Afebrile Male Cystitis (7 days): TMP-SMX DS 1 tab PO BID × 7d OR Ciprofloxacin 500 mg BID × 7d OR Levofloxacin 750 mg daily × 5–7d (Nitrofurantoin 100 mg BID × 7d only if strictly lower-tract & no prostate/fever signs).",
+          "Acute Bacterial Prostatitis (14–28 days): Ciprofloxacin 500 mg PO BID OR Levofloxacin 500–750 mg daily OR TMP-SMX DS BID (high prostatic tissue penetration!)."
+        ],
+        secondary: [
+          "If STI risk (age <35): Add Ceftriaxone 500 mg IM × 1 + Doxycycline 100 mg BID × 10d for gonorrhea/chlamydia.",
+          "AVOID nitrofurantoin & fosfomycin for prostatitis or febrile male UTI (poor prostate penetration!)."
+        ],
+        pearls: "Always obtain urine culture in men; add alpha-blocker (tamsulosin 0.4 mg daily) if obstructive urinary retention symptoms accompany prostatitis.",
+        drugs: ["ciprofloxacin", "levofloxacin", "sulfamethoxazole-trimethoprim", "tamsulosin"]
+      },
+      {
+        id: "travelers-diarrhea", cat: "Infectious", guide: "CDC Yellow Book / ISTM",
+        title: "Traveler's Diarrhea",
+        syn: "travelers diarrhea, traveler's diarrhea, montezuma, bali belly, travel stomach bug, bloody diarrhea travel",
+        preferred: [
+          "Mild (tolerable, non-bloody): Oral hydration + Loperamide (4 mg then 2 mg per loose stool) OR Bismuth subsalicylate (Pepto-Bismol).",
+          "Moderate–Severe or Dysentery (fever/bloody): Azithromycin 1,000 mg PO × 1 single dose OR 500 mg PO daily × 3 days (1st-line worldwide, especially Southeast Asia!)."
+        ],
+        secondary: [
+          "Non-invasive watery diarrhea (no fever/blood): Rifaximin (Xifaxan) 200 mg PO TID × 3 days.",
+          "Ciprofloxacin 500 mg BID × 1–3d (reserve for non-SE Asia due to Campylobacter FQ resistance)."
+        ],
+        pearls: "NEVER use loperamide monotherapy if high fever or bloody stools (may prolong invasive pathogen). Pair Azithromycin with loperamide ONLY for watery non-bloody severe cases.",
+        drugs: ["azithromycin", "rifaximin", "loperamide", "ciprofloxacin"]
+      },
+      {
+        id: "mastitis", cat: "Infectious", guide: "ABM / ACOG",
+        title: "Mastitis (Lactational Breast Infection)",
+        syn: "mastitis, breast infection, breastfeeding infection, clogged duct infection, red painful breast, nursing mastitis",
+        preferred: [
+          "Dicloxacillin 500 mg PO QID × 10–14 days OR Cephalexin 500 mg PO QID × 10–14 days (covers MSSA; safe during breastfeeding!)."
+        ],
+        secondary: [
+          "PCN allergy or suspected MRSA: Clindamycin 300 mg PO TID–QID × 10–14 days OR TMP-SMX DS 1 tab PO BID × 10–14 days.",
+          "AVOID TMP-SMX if breastfed infant is <1 month old, premature, jaundiced, or G6PD-deficient!"
+        ],
+        pearls: "KEEP BREASTFEEDING or pumping on the affected side (stopping worsens engorgement & abscess risk!). Pair with ibuprofen + ice packs (2022 ABM update favors ice & physiologic feeding over aggressive pumping/heat).",
+        drugs: ["cephalexin", "dicloxacillin", "clindamycin", "ibuprofen"]
+      },
+      {
+        id: "diverticulitis", cat: "Infectious", guide: "AGA / ACP",
+        title: "Acute Uncomplicated Diverticulitis (Outpatient)",
+        syn: "diverticulitis, left lower quadrant pain, llq pain, diverticula, augmentin diverticulitis",
+        preferred: [
+          "Immunocompetent mild uncomplicated cases: AGA/ACP allow selective observation (clear liquids + acetaminophen) WITHOUT routine antibiotics.",
+          "When antibiotics indicated (fever, frail, immunocompromised, severe pain, CRP↑): Amoxicillin-clavulanate 875/125 mg PO BID × 4–7 days (single-pill regimen!)."
+        ],
+        secondary: [
+          "PCN allergy: Ciprofloxacin 500 mg PO BID (or Levofloxacin 750 mg daily or TMP-SMX DS BID) PLUS Metronidazole 500 mg PO TID × 4–7 days."
+        ],
+        pearls: "Avoid NSAIDs (increase perforation/bleed risk in diverticular disease); arrange follow-up colonoscopy 6–8 weeks after resolution if not done recently.",
+        drugs: ["amoxicillin-clavulanate", "ciprofloxacin", "metronidazole"]
+      },
+      {
+        id: "syphilis", cat: "Infectious", guide: "CDC STI",
+        title: "Syphilis (Primary, Secondary & Early Latent)",
+        syn: "syphilis, chancre, rpr, treponema, bicillin, sti, std",
+        preferred: [
+          "Benzathine Penicillin G (Bicillin L-A) 2.4 million units IM × 1 single dose (for early syphilis <1 yr; late latent/unknown duration = 2.4M U IM weekly × 3 doses!)."
+        ],
+        secondary: [
+          "Non-pregnant PCN allergy: Doxycycline 100 mg PO BID × 14 days (28 days for late latent syphilis).",
+          "Pregnancy w/ PCN allergy: Penicillin is the ONLY proven fetal therapy — MUST undergo PCN desensitization and receive Benzathine PCN G!"
+        ],
+        pearls: "VERIFY product is Bicillin L-A (NOT Bicillin C-R — fatal treatment error!). Warn about Jarisch-Herxheimer reaction (transient fever/chills within 24 hrs of treatment).",
+        drugs: ["doxycycline"]
+      },
+      {
+        id: "pid", cat: "Infectious", guide: "CDC STI",
+        title: "Pelvic Inflammatory Disease (PID — Outpatient)",
+        syn: "pid, pelvic inflammatory disease, pelvic infection, tubo-ovarian, cervical motion tenderness",
+        preferred: [
+          "Triple Therapy (CDC 2021+): Ceftriaxone 500 mg IM × 1 (1 g if ≥150 kg) PLUS Doxycycline 100 mg PO BID × 14 days PLUS Metronidazole 500 mg PO BID × 14 days!"
+        ],
+        secondary: [
+          "Cephalosporin allergy (low gonorrhea risk): Levofloxacin 500 mg PO daily × 14d (or Moxifloxacin 400 mg daily × 14d) + Metronidazole 500 mg BID × 14d."
+        ],
+        pearls: "Metronidazole is now ROUTINELY added to all outpatient PID regimens for anaerobic/BV coverage. Re-evaluate within 72 hrs; treat sexual partners from past 60 days; abstain until all finish.",
+        drugs: ["doxycycline", "metronidazole", "ceftriaxone"]
+      },
+      {
+        id: "diabetic-foot", cat: "Infectious", guide: "IDSA / IWGDF",
+        title: "Diabetic Foot Infection (Mild Outpatient)",
+        syn: "diabetic foot, foot ulcer, diabetic ulcer, toe infection diabetes, dfi",
+        preferred: [
+          "Mild superficial infection (no prior MRSA/Pseudomonas): Amoxicillin-clavulanate 875/125 mg PO BID OR Cephalexin 500 mg QID OR Dicloxacillin × 1–2 weeks."
+        ],
+        secondary: [
+          "MRSA risk (prior MRSA, purulence, recent hospitalization): Add Doxycycline 100 mg BID or TMP-SMX DS BID to beta-lactam, OR use Clindamycin 300–450 mg TID.",
+          "Pseudomonas risk (macerated/wet wound): Ciprofloxacin or Levofloxacin + anaerobic/gram+ coverage."
+        ],
+        pearls: "NEVER prescribe antibiotics for clinically uninfected diabetic ulcers! Offloading pressure, wound debridement, vascular check, and glycemic control are just as vital as antibiotics.",
+        drugs: ["amoxicillin-clavulanate", "cephalexin", "doxycycline", "clindamycin"]
+      },
+      {
+        id: "pertussis", cat: "Infectious", guide: "CDC",
+        title: "Pertussis (Whooping Cough — Treatment & Household PEP)",
+        syn: "pertussis, whooping cough, bordetella, 100 day cough, post-tussive vomiting, tdap",
+        preferred: [
+          "Azithromycin: Adults 500 mg Day 1 → 250 mg Days 2–5 • Infants <6 mo: 10 mg/kg daily × 5d • Children ≥6 mo: 10 mg/kg (max 500 mg) Day 1 → 5 mg/kg (max 250 mg) Days 2–5."
+        ],
+        secondary: [
+          "Clarithromycin 500 mg BID × 7 days (avoid <1 mo old) • Macrolide allergy (age ≥2 mo): TMP-SMX DS 1 tab PO BID × 14 days."
+        ],
+        pearls: "Same regimen is used for BOTH treatment AND Post-Exposure Prophylaxis (PEP) for all household contacts & high-risk exposures (infants, 3rd-trimester pregnant women) regardless of vaccination status!",
+        drugs: ["azithromycin", "clarithromycin", "sulfamethoxazole-trimethoprim"]
+      },
+      {
+        id: "folliculitis", cat: "Infectious", guide: "AAD / IDSA",
+        title: "Folliculitis & Hot Tub Folliculitis",
+        syn: "folliculitis, hot tub rash, razor bumps, infected hair follicles, pseudomonas rash",
+        preferred: [
+          "Mild bacterial folliculitis: Benzoyl peroxide wash or Chlorhexidine cleanser + Topical Clindamycin 1% or Mupirocin 2% BID × 5–7 days.",
+          "Hot Tub Folliculitis (Pseudomonas): Usually self-limited in 7–10 days — gentle cleansing & anti-itch care (NO antibiotics needed in healthy hosts!)."
+        ],
+        secondary: [
+          "Extensive/deep Staph folliculitis: Oral Cephalexin 500 mg QID (or Doxycycline/TMP-SMX if MRSA suspected).",
+          "Severe/immunocompromised Hot Tub Folliculitis: Oral Ciprofloxacin 500 mg PO BID × 5–7 days."
+        ],
+        pearls: "Avoid shaving irritated area & avoid occlusive heavy oils; treat nasal carriage if recurrent furunculosis/folliculitis.",
+        drugs: ["mupirocin", "clindamycin topical", "cephalexin", "ciprofloxacin"]
+      },
+
+      // Resp & ENT (+5)
+      {
+        id: "copd-maintenance", cat: "Resp", guide: "GOLD 2026",
+        title: "COPD Maintenance Therapy (GOLD Group A / B / E)",
+        syn: "copd maintenance, emphysema inhaler, chronic bronchitis inhaler, spiriva, anoro, trelegy, breztri, lama laba",
+        preferred: [
+          "Group A (low symptoms/risk): Short- or long-acting bronchodilator (LAMA like Tiotropium/Umeclidinium preferred).",
+          "Group B (more symptoms, low exacerbations): Dual LAMA + LABA (Anoro Ellipta, Stiolto Respimat, Bevespi).",
+          "Group E (≥2 mod or ≥1 severe exacerbation/yr): Dual LAMA + LABA, OR Single-Inhaler Triple ICS + LAMA + LABA (Trelegy Ellipta, Breztri) if blood eosinophils ≥300 cells/µL!"
+        ],
+        secondary: [
+          "Persistent exacerbations on triple therapy: Add Dupilumab (Dupixent — if eos ≥300 + chronic bronchitis), Roflumilast (if FEV1 <50% + chronic bronchitis), or Azithromycin 250 mg daily (former smokers)."
+        ],
+        pearls: "Do NOT use ICS-LABA alone without LAMA in COPD (higher pneumonia risk than LAMA-LABA). Always verify inhaler technique, spacer use, and pneumococcal/RSV/flu/Tdap vaccines!",
+        drugs: ["tiotropium", "umeclidinium-vilanterol", "fluticasone-umeclidinium-vilanterol", "dupilumab"]
+      },
+      {
+        id: "epistaxis", cat: "Resp", guide: "AAO-HNS",
+        title: "Epistaxis (Nosebleed — Acute & Prevention)",
+        syn: "nosebleed, epistaxis, bloody nose, nasal bleed, afrin nosebleed",
+        preferred: [
+          "First Aid: Sit upright leaning slightly FORWARD and pinch the soft lower nostrils firmly for 10–15 continuous minutes.",
+          "Topical Vasoconstrictor: Oxymetazoline 0.05% (Afrin) 2 sprays into bleeding nostril (causes rapid local vasoconstriction!)."
+        ],
+        secondary: [
+          "Prevention of recurrent dry-air bleeds: Saline nasal gel/spray + thin layer of petrolatum/Aquaphor inside anterior nostrils + bedroom humidifier.",
+          "Refractory bleeds: Topical Tranexamic acid-soaked gauze (ED/urgent care) or nasal packing."
+        ],
+        pearls: "Review blood thinners (warfarin INR check, DOACs, aspirin/clopidogrel), intranasal steroid spray aim (point away from septum!), and severe uncontrolled hypertension.",
+        drugs: ["oxymetazoline", "tranexamic acid"]
+      },
+      {
+        id: "cerumen-impaction", cat: "Resp", guide: "AAO-HNS",
+        title: "Cerumen Impaction (Earwax Buildup)",
+        syn: "earwax, ear wax, cerumen, blocked ear, muffled ear, debrox",
+        preferred: [
+          "Cerumenolytic OTC drops: Carbamide peroxide 6.5% (Debrox) 5–10 drops BID × up to 4 days, OR Mineral oil / Saline / Docusate sodium liquid drops."
+        ],
+        secondary: [
+          "Gentle warm body-temp bulb syringe irrigation AFTER softening drops (if no contraindications) or office manual removal."
+        ],
+        pearls: "CONTRAINDICATED if eardrum perforation, ear tubes, active ear infection/drainage, or prior ear surgery! Counsel against cotton swabs (Q-tips push wax deeper) and ear candling (burns/no benefit).",
+        drugs: ["docusate"]
+      },
+      {
+        id: "canker-sores", cat: "Resp", guide: "ADA / AAFP",
+        title: "Canker Sores (Aphthous Ulcers) & Oral Pain",
+        syn: "canker sore, canker sores, mouth ulcer, aphthous ulcer, mouth sore, kenalog orabase, magic mouthwash",
+        preferred: [
+          "Topical Steroid Paste: Triamcinolone acetonide 0.1% dental paste (Kenalog in Orabase) dabbed onto dry ulcer 2–3×/day after meals & bedtime (do NOT rub in!).",
+          "Pain Relief: OTC Benzocaine 20% gel (Orajel/Anbesol — avoid <2 yrs due to methemoglobinemia!) or Lidocaine 2% viscous (swish & spit)."
+        ],
+        secondary: [
+          "Severe/multiple ulcers: Dexamethasone 0.5 mg/5 mL elixir (swish & spit QID) or short oral prednisone burst.",
+          "Switch to SLS-free toothpaste (sodium lauryl sulfate triggers recurrent canker sores!)."
+        ],
+        pearls: "Not contagious (unlike HSV cold sores, which occur on outer lip/hard palate). Evaluate B12, iron, folate, or celiac disease if frequent severe ulcers.",
+        drugs: ["triamcinolone", "lidocaine", "dexamethasone"]
+      },
+      {
+        id: "common-cold", cat: "Resp", guide: "CDC / AAP",
+        title: "Common Cold / Acute Viral URI",
+        syn: "common cold, cold, uri, viral uri, runny nose, stuffy nose, congestion, head cold, sore throat cold",
+        preferred: [
+          "NO ANTIBIOTICS! Supportive care: Saline nasal spray/rinse, Acetaminophen or Ibuprofen for aches/fever, Honey (age ≥1 yr) for cough.",
+          "Adults nasal congestion: Oral Pseudoephedrine (behind counter — watch BP/insomnia!) OR Oxymetazoline spray (STRICTLY ≤3 days max!)."
+        ],
+        secondary: [
+          "Rhinorrhea/sneezing: Ipratropium 0.06% nasal spray (dries watery drip!) or 1st-gen antihistamine + decongestant (adults).",
+          "Oral Phenylephrine (Sudafed PE) is NO better than placebo (FDA advisory panel) — recommend pseudoephedrine or Afrin instead!"
+        ],
+        pearls: "NEVER give OTC cough/cold combos to children <4–6 yrs! Watch hidden acetaminophen duplication in multi-symptom cold/flu products (DayQuil/NyQuil/Theraflu).",
+        drugs: ["pseudoephedrine", "oxymetazoline", "ipratropium", "ibuprofen"]
+      },
+
+      // Derm & Eye (+8)
+      {
+        id: "stye-blepharitis", cat: "Derm", guide: "AAO",
+        title: "Hordeolum (Stye), Chalazion & Blepharitis",
+        syn: "stye, hordeolum, chalazion, eyelid bump, blepharitis, flaky eyelids, swollen eyelid",
+        preferred: [
+          "Warm compresses for 10–15 minutes 3–4×/day (cornerstone of treatment — melts blocked meibomian gland oil!) + gentle lid hygiene (hypochlorous acid spray or diluted baby shampoo lid scrubs)."
+        ],
+        secondary: [
+          "If draining/infected or persistent anterior blepharitis: Erythromycin 0.5% or Bacitracin ophthalmic ointment to lid margin BID–QID × 7–10 days.",
+          "Severe/recurrent posterior blepharitis (ocular rosacea): Oral Doxycycline 50–100 mg daily."
+        ],
+        pearls: "NEVER squeeze or pop a stye (risks preseptal/orbital cellulitis!). Discard old eye makeup/mascara & pause contact lenses until resolved.",
+        drugs: ["erythromycin ophthalmic", "doxycycline"]
+      },
+      {
+        id: "dry-eye", cat: "Derm", guide: "AAO",
+        title: "Dry Eye Disease (Keratoconjunctivitis Sicca)",
+        syn: "dry eye, dry eyes, gritty eyes, burning eyes, artificial tears, restasis, xiidra, miebo",
+        preferred: [
+          "Preservative-Free Artificial Tears (Refresh / Systane PF) 4–6×/day + Lubricating Gel/Ointment at bedtime (preservative-free required if using >4×/day!)."
+        ],
+        secondary: [
+          "Rx Anti-Inflammatory / Tear Production: Cyclosporine ophthalmic (Restasis 0.05%, Cequa 0.09%), Lifitegrast 5% (Xiidra), or Varenicline nasal spray (Tyrvaya).",
+          "Evaporative / MGD Dry Eye: Perfluorohexyloctane (Miebo) QID (locks in tear lipid layer)."
+        ],
+        pearls: "Screen medications that worsen dry eye (oral antihistamines, anticholinergics, TCAs, isotretinoin, diuretics, beta-blockers). Cyclosporine can take 1–3 months for full relief.",
+        drugs: ["cyclosporine ophthalmic", "lifitegrast", "varenicline nasal"]
+      },
+      {
+        id: "glaucoma", cat: "Derm", guide: "AAO",
+        title: "Open-Angle Glaucoma (First-Line Eye Drops)",
+        syn: "glaucoma, high eye pressure, iop, latanoprost, xalatan, timolol eye drops",
+        preferred: [
+          "Prostaglandin Analog (1st-line — once daily at BEDTIME): Latanoprost 0.005%, Bimatoprost 0.01%, Travoprost 0.004%, or Tafluprost."
+        ],
+        secondary: [
+          "Beta-Blocker: Timolol 0.25–0.5% (AVOID in asthma, severe COPD, bradycardia, or 2nd/3rd-degree heart block!).",
+          "Carbonic Anhydrase Inhibitor (Dorzolamide, Brinzolamide) • Alpha-2 Agonist (Brimonidine) • Rho-Kinase Inhibitor (Netarsudil / Rhopressa) • Combo drops (Cosopt, Combigan)."
+        ],
+        pearls: "Counsel punctal occlusion (press inner corner of eye for 1–2 min after drop to cut systemic absorption!) & separate different eye drops by ≥5 minutes. Prostaglandins darken iris/eyelashes.",
+        drugs: ["latanoprost", "bimatoprost", "timolol ophthalmic", "dorzolamide-timolol", "brimonidine ophthalmic"]
+      },
+      {
+        id: "seborrheic-dermatitis", cat: "Derm", guide: "AAD",
+        title: "Seborrheic Dermatitis (Dandruff / Facial Flaking)",
+        syn: "dandruff, seborrheic dermatitis, seb derm, cradle cap, flaky scalp, flaky eyebrows, red flaky face",
+        preferred: [
+          "Scalp: Ketoconazole 1–2% shampoo (Nizoral), Selenium sulfide 1–2.5%, Zinc pyrithione, or Ciclopirox 1% shampoo 2–3×/week (LEAVE lather on scalp for 5 minutes before rinsing!).",
+          "Face / Eyebrows / Nasolabial folds: Ketoconazole 2% cream daily–BID ± short-course Hydrocortisone 1–2.5% or Desonide 0.05% for flare redness."
+        ],
+        secondary: [
+          "Steroid-free Rx foam (scalp & face!): Roflumilast 0.3% foam (Zoryve) once daily • Tacrolimus 0.1% / Pimecrolimus 1% cream for chronic facial maintenance."
+        ],
+        pearls: "Rotate antifungal shampoos if effectiveness wanes; avoid potent fluorinated steroids on the face (causes steroid rosacea & atrophy).",
+        drugs: ["ketoconazole shampoo", "selenium sulfide", "ciclopirox shampoo", "roflumilast topical"]
+      },
+      {
+        id: "tinea-versicolor", cat: "Derm", guide: "AAD",
+        title: "Tinea Versicolor (Pityriasis Versicolor)",
+        syn: "tinea versicolor, pityriasis versicolor, white spots chest, discolored skin patches, malassezia, sun fungus",
+        preferred: [
+          "Topical Antifungal Wash (1st-line): Ketoconazole 2% shampoo OR Selenium sulfide 2.5% lotion applied to affected trunk/back for 10 minutes daily × 5–7 days (or ketoconazole shampoo × 1–3 days)."
+        ],
+        secondary: [
+          "Extensive / refractory: Oral Fluconazole 300 mg PO once weekly × 2 weeks OR Itraconazole 200 mg daily × 5–7 days.",
+          "NOTE: Oral Terbinafine is INEFFECTIVE for tinea versicolor (doesn't concentrate in sweat/stratum corneum for Malassezia!)."
+        ],
+        pearls: "CRITICAL counseling: Even after the fungus is completely cured, skin discoloration takes 2–6 MONTHS to fade back to normal — don't mistake lingering pigment for treatment failure!",
+        drugs: ["ketoconazole shampoo", "selenium sulfide", "fluconazole"]
+      },
+      {
+        id: "urticaria-hives", cat: "Derm", guide: "EAACI / AAAAI",
+        title: "Urticaria (Hives — Acute & Chronic Spontaneous)",
+        syn: "hives, urticaria, welts, itchy bumps, chronic hives, csu, angioedema",
+        preferred: [
+          "2nd-Gen Non-Sedating H1 Antihistamine daily (1st-line): Cetirizine 10 mg, Fexofenadine 180 mg, Loratadine 10 mg, or Levocetirizine 5 mg.",
+          "If inadequate control in Chronic Spontaneous Urticaria (CSU): Up-dose 2nd-gen antihistamine up to 4× standard daily dose (e.g., cetirizine 20 mg BID) per international guidelines!"
+        ],
+        secondary: [
+          "Refractory CSU: Omalizumab (Xolair) 300 mg SC q4wks OR Dupilumab (Dupixent) • Optional add-on Famotidine (H2 blocker) for symptom relief.",
+          "Severe acute hives / facial angioedema: Short Oral Prednisone burst (40 mg/day × 3–5d) — avoid long-term steroids."
+        ],
+        pearls: "Check for drug triggers (NSAIDs, antibiotics, ACEi angioedema!). Avoid 1st-gen sedating antihistamines (diphenhydramine/hydroxyzine) for daytime or elderly use.",
+        drugs: ["cetirizine", "fexofenadine", "levocetirizine", "omalizumab", "prednisone"]
+      },
+      {
+        id: "sunburn-minor-burn", cat: "Derm", guide: "AAD / ABA",
+        title: "Sunburn & Minor 1st/2nd-Degree Thermal Burns",
+        syn: "sunburn, burn, minor burn, blister burn, kitchen burn, thermal burn, silvadene",
+        preferred: [
+          "Sunburn / 1st-degree: Cool (NOT icy!) water compresses, liberal plain petrolatum or fragrance-free aloe/ceramide moisturizer, Oral Ibuprofen/Acetaminophen, and hydration.",
+          "Minor 2nd-degree (blistered): Gentle soap & water cleansing + plain Petrolatum or Bacitracin/Polysporin ointment + non-stick gauze."
+        ],
+        secondary: [
+          "Silver sulfadiazine 1% (Silvadene) for deeper partial-thickness burns (AVOID on face [gray staining], sulfa allergy, late pregnancy, or infants <2 mo!)."
+        ],
+        pearls: "NEVER apply ice, butter, or pop intact blisters (increases infection risk). Refer to ED/burn center if >10% BSA, full-thickness (white/charred), electrical/chemical, or involving face/hands/feet/genitals.",
+        drugs: ["silver sulfadiazine", "ibuprofen"]
+      },
+      {
+        id: "hair-loss", cat: "Derm", guide: "AAD",
+        title: "Androgenetic Alopecia (Male & Female Pattern Hair Loss)",
+        syn: "hair loss, balding, thinning hair, alopecia, receding hairline, minoxidil, rogaine, propecia, finasteride",
+        preferred: [
+          "Topical Minoxidil 5% foam or solution (men BID; women 5% foam once daily or 2% solution BID) — OTC 1st-line for both men & women.",
+          "Men: Add Oral Finasteride 1 mg PO daily (Propecia) for superior vertex/crown regrowth."
+        ],
+        secondary: [
+          "Low-dose Oral Minoxidil (0.625–2.5 mg daily off-label — popular derm option for adherence; watch hypertrichosis/edema).",
+          "Women (off-label): Spironolactone 50–200 mg daily (pair w/ reliable contraception!) • Men refractory: Dutasteride 0.5 mg (off-label)."
+        ],
+        pearls: "Counsel patience: takes 3–6 months for visible growth, temporary shedding in Weeks 2–8 is NORMAL, and benefits stop if discontinued! Keep topical minoxidil away from cats (highly toxic to felines!).",
+        drugs: ["minoxidil", "finasteride", "spironolactone", "dutasteride"]
+      },
+
+      // Cardio & Endo (+5)
+      {
+        id: "dvt-pe", cat: "Cardio", guide: "CHEST / ASH",
+        title: "DVT / PE (Venous Thromboembolism — Outpatient)",
+        syn: "dvt, pe, blood clot, deep vein thrombosis, pulmonary embolism, leg clot, eliquis dvt, xarelto dvt",
+        preferred: [
+          "Apixaban (Eliquis): 10 mg PO BID × 7 days, then 5 mg PO BID (NO parenteral LMWH bridge needed!).",
+          "Rivaroxaban (Xarelto): 15 mg PO BID × 21 days WITH FOOD, then 20 mg PO daily WITH FOOD (NO bridge needed!)."
+        ],
+        secondary: [
+          "Dabigatran or Edoxaban (REQUIRE 5–10 days of parenteral LMWH/enoxaparin first!).",
+          "Warfarin (INR 2–3 — requires ≥5 days LMWH bridge until INR ≥2.0 × 24h; preferred in antiphospholipid syndrome or severe CKD CrCl <15)."
+        ],
+        pearls: "ALWAYS double-check the loading-phase starter pack switch date (Day 8 for Eliquis; Day 22 for Xarelto) and counsel Xarelto 15/20 mg MUST be taken with a full meal for absorption!",
+        drugs: ["apixaban", "rivaroxaban", "enoxaparin", "warfarin"]
+      },
+      {
+        id: "stable-angina", cat: "Cardio", guide: "AHA / ACC",
+        title: "Stable Angina / Chronic Coronary Artery Disease",
+        syn: "angina, chest pain, cad, coronary artery disease, nitroglycerin, heart attack prevention",
+        preferred: [
+          "Acute Relief: Sublingual Nitroglycerin 0.4 mg SL PRN (sit down first!; if no relief after 1st dose at 5 min, call 911 — may repeat q5min up to 3 doses).",
+          "Event Prevention + Antianginal: Aspirin 81 mg daily + High-Intensity Statin + Beta-Blocker (Metoprolol / Carvedilol / Bisoprolol)."
+        ],
+        secondary: [
+          "Add-on Antianginals: CCB (Amlodipine or Diltiazem) • Long-Acting Nitrate (Isosorbide mononitrate ER — MUST keep 10–12 hr nitrate-free window to avoid tolerance!) • Ranolazine (Ranexa — no HR/BP drop; watch CYP3A4 & QTc!)."
+        ],
+        pearls: "STRICTLY CONTRAINDICATED: Any nitrate with PDE-5 inhibitors (sildenafil/vardenafil within 24h; tadalafil within 48h — severe fatal hypotension!). Keep SL nitro in original amber glass bottle.",
+        drugs: ["nitroglycerin", "isosorbide mononitrate", "ranolazine", "atorvastatin", "metoprolol succinate"]
+      },
+      {
+        id: "hyperthyroidism", cat: "Cardio", guide: "ATA",
+        title: "Hyperthyroidism / Graves' Disease",
+        syn: "hyperthyroidism, overactive thyroid, graves disease, low tsh, methimazole, ptu, thyroid storm",
+        preferred: [
+          "Methimazole (1st-line for almost all non-pregnant adults & 2nd/3rd trimester pregnancy) — once-daily dosing, lower hepatotoxicity than PTU.",
+          "Symptom Relief (palpitations, tremor, anxiety): Propranolol 10–40 mg TID–QID or Atenolol 25–100 mg daily."
+        ],
+        secondary: [
+          "1st Trimester Pregnancy ONLY (or thyroid storm): Propylthiouracil (PTU) — lower teratogenicity than methimazole in Weeks 1–16, then switch to methimazole in 2nd trimester!"
+        ],
+        pearls: "CRITICAL counseling on methimazole & PTU: STOP drug and get urgent CBC if fever or sore throat develops (rare life-threatening agranulocytosis!), and report jaundice/dark urine (hepatotoxicity).",
+        drugs: ["methimazole", "propylthiouracil", "propranolol"]
+      },
+      {
+        id: "iron-deficiency", cat: "Cardio", guide: "AGA 2024",
+        title: "Iron Deficiency Anemia",
+        syn: "anemia, iron deficiency, low iron, low ferritin, ferrous sulfate, iron supplement",
+        preferred: [
+          "Oral Ferrous Sulfate 325 mg (65 mg elemental Fe) ONCE daily or EVERY OTHER DAY (alternate-day dosing lowers hepcidin, improves absorption & cuts nausea/constipation!)."
+        ],
+        secondary: [
+          "Better-tolerated gentler forms: Ferrous gluconate (27–38 mg elemental), Ferrous bisglycinate, or Polysaccharide-iron complex.",
+          "IV Iron (Iron sucrose, Ferric carboxymaltose) if oral intolerance, IBD, CKD, celiac, or bariatric malabsorption."
+        ],
+        pearls: "Take on empty stomach with Vitamin C / orange juice if tolerated; separate by ≥2–4 hrs from calcium, dairy, tea/coffee, PPIs, levothyroxine, tetracyclines, and fluoroquinolones! Counsel harmless dark/black stools; continue 3 mo after Hgb normalizes to refill ferritin.",
+        drugs: ["ferrous sulfate", "ferrous gluconate"]
+      },
+      {
+        id: "vitamin-d-deficiency", cat: "Cardio", guide: "Endocrine Society",
+        title: "Vitamin D Deficiency",
+        syn: "vitamin d, low vitamin d, vitamin d deficiency, vit d, ergocalciferol, cholecalciferol, 50000 units",
+        preferred: [
+          "Severe Deficiency (<20 ng/mL): Ergocalciferol (Vitamin D2) 50,000 IU PO ONCE WEEKLY × 8 weeks (or Cholecalciferol D3 6,000 IU daily × 8 wks), followed by maintenance Vitamin D3 1,000–2,000 IU daily.",
+          "Mild Insufficiency (20–29 ng/mL): Cholecalciferol (Vitamin D3) 1,000–2,000 IU PO daily."
+        ],
+        secondary: [
+          "Malabsorption / Obesity / Post-bariatric: Higher D3 maintenance (2,000–4,000+ IU daily) monitored by 25(OH)D level in 3 months."
+        ],
+        pearls: "CRITICAL SAFETY CHECK: Verify 50,000 IU capsules are dispensed **ONCE WEEKLY** (NEVER daily — causes severe hypercalcemia & AKI!). Take with the largest fat-containing meal for best absorption.",
+        drugs: ["ergocalciferol", "cholecalciferol"]
+      },
+
+      // GI, GU & Gout (+6)
+      {
+        id: "acute-diarrhea", cat: "GI", guide: "ACG / IDSA",
+        title: "Acute Diarrhea (Viral / Foodborne — Non-Bloody)",
+        syn: "diarrhea, stomach flu, gastroenteritis, food poisoning, loose stools, imodium, pepto",
+        preferred: [
+          "Oral Rehydration Solution (Pedialyte / WHO ORS) is #1 priority for all ages!",
+          "Adults (afebrile, non-bloody): Loperamide (Imodium) 4 mg × 1 then 2 mg after each loose stool (max 8 mg/d OTC / 16 mg/d Rx) OR Bismuth subsalicylate (Pepto-Bismol)."
+        ],
+        secondary: [
+          "Antibiotics are NOT recommended for routine acute watery diarrhea (reserve for severe traveler's diarrhea, C. diff, or confirmed invasive bacterial pathogens)."
+        ],
+        pearls: "AVOID loperamide if high fever (>38.5°C) or bloody stools, and avoid in children <2 yrs! Avoid bismuth subsalicylate in children/teens with viral illness (Reye's syndrome) or aspirin allergy.",
+        drugs: ["loperamide", "bismuth subsalicylate"]
+      },
+      {
+        id: "hemorrhoids", cat: "GI", guide: "ASCRS / AGA",
+        title: "Hemorrhoids (Internal & External)",
+        syn: "hemorrhoids, piles, rectal itching, rectal bleeding, preparation h, proctosol",
+        preferred: [
+          "Stool Softening (stops straining!): Psyllium fiber + Polyethylene glycol 3350 (MiraLAX) + warm sitz baths 10–15 min BID–TID.",
+          "Topical Relief: Hydrocortisone 1%–2.5% cream/suppository (Proctosol-HC / Anusol-HC) BID × 7–14 days max + Pramoxine 1% or Lidocaine for pain + Witch hazel pads."
+        ],
+        secondary: [
+          "Thrombosed external hemorrhoid (severe acute pain <72h): Refer for office excision; oral analgesics & sitz baths if >72h."
+        ],
+        pearls: "Limit topical hydrocortisone to ≤7–14 days to prevent perianal skin thinning. Any new rectal bleeding in adults ≥45 yrs (or alarm symptoms) needs GI evaluation.",
+        drugs: ["hydrocortisone topical", "polyethylene glycol", "lidocaine"]
+      },
+      {
+        id: "ibs", cat: "GI", guide: "ACG / AGA",
+        title: "Irritable Bowel Syndrome (IBS-D & IBS-C)",
+        syn: "ibs, irritable bowel, ibs-d, ibs-c, abdominal cramping, bloating, bentyl, linzess, xifaxan",
+        preferred: [
+          "IBS-D (Diarrhea): Loperamide PRN • Rifaximin (Xifaxan) 550 mg PO TID × 14 days • Low-dose TCA (Amitriptyline 10–30 mg HS for pain + slowing).",
+          "IBS-C (Constipation): Soluble fiber (Psyllium — NOT wheat bran!) + PEG 3350 • Rx: Linaclotide (Linzess) 290 mcg daily 30 min before breakfast, Plecanatide (Trulance), or Lubiprostone."
+        ],
+        secondary: [
+          "Abdominal cramping/spasms: Enteric-coated Peppermint oil OR Dicyclomine (Bentyl) 10–20 mg PRN (avoid anticholinergics in elderly!).",
+          "IBS-D alt: Eluxadoline (Viberzi — CONTRAINDICATED if no gallbladder or heavy alcohol use due to pancreatitis!)."
+        ],
+        pearls: "Counsel Linzess must be taken on an empty stomach ≥30 min before first meal (and keep capsules in original bottle with desiccant!).",
+        drugs: ["rifaximin", "linaclotide", "dicyclomine", "amitriptyline"]
+      },
+      {
+        id: "kidney-stones", cat: "GI", guide: "AUA",
+        title: "Kidney Stones (Nephrolithiasis — Expulsive & Prevention)",
+        syn: "kidney stone, kidney stones, renal colic, nephrolithiasis, ureteral stone, flomax stone",
+        preferred: [
+          "Acute Renal Colic Pain: NSAIDs (Ibuprofen / Ketorolac) are 1st-line (superior to opioids — reduce ureteral spasm!) + Hydration + Ondansetron for nausea.",
+          "Medical Expulsive Therapy (distal ureteral stones 5–10 mm): Tamsulosin (Flomax) 0.4 mg PO daily × up to 4 weeks."
+        ],
+        secondary: [
+          "Recurrent Stone Prevention: Fluids (≥2.5 L urine/day) + Potassium citrate (alkalinizes urine for calcium oxalate & uric acid stones) • Thiazide diuretic (Chlorthalidone/HCTZ for hypercalciuria) • Allopurinol (hyperuricosuria)."
+        ],
+        pearls: "RED FLAG: Kidney stone + FEVER/CHILLS = surgical emergency (obstructive pyelonephritis — send to ED immediately!). Do NOT restrict normal dietary calcium (dietary Ca binds oxalate in the gut!).",
+        drugs: ["tamsulosin", "ibuprofen", "potassium citrate", "allopurinol"]
+      },
+      {
+        id: "erectile-dysfunction", cat: "GI", guide: "AUA",
+        title: "Erectile Dysfunction (ED)",
+        syn: "erectile dysfunction, ed, viagra, cialis, sildenafil, tadalafil, impotence",
+        preferred: [
+          "PDE-5 Inhibitors (1st-line): Sildenafil 25–100 mg PO 30–60 min PRN (best on empty stomach; lasts 4–6 hrs) OR Tadalafil 10–20 mg PRN (lasts up to 36 hrs!) or 2.5–5 mg once daily (also treats BPH!)."
+        ],
+        secondary: [
+          "Vardenafil 10–20 mg PRN • Avanafil (Stendra — fast 15–30 min onset) • Non-oral: Alprostadil urethral/intracavernosal or vacuum device."
+        ],
+        pearls: "ABSOLUTE CONTRAINDICATION with ANY nitrate (nitroglycerin, isosorbide, amyl nitrite 'poppers') or riociguat — severe fatal hypotension! Separate from alpha-blockers carefully & counsel ER visit if erection >4 hrs (priapism).",
+        drugs: ["sildenafil", "tadalafil", "vardenafil"]
+      },
+      {
+        id: "menopause-vms", cat: "GI", guide: "Menopause Society (NAMS)",
+        title: "Menopause (Hot Flashes / VMS & Vaginal GSM)",
+        syn: "menopause, hot flashes, night sweats, vms, perimenopause, vaginal dryness, gsm, hrt, estradiol, veozah",
+        preferred: [
+          "Moderate–Severe Hot Flashes (<60 yrs or within 10 yrs of menopause, no contraindications): Systemic Estradiol (transdermal patch has lowest VTE/stroke risk!) + Micronized Progesterone 100–200 mg HS if intact uterus!",
+          "Vaginal Dryness / GSM only: Low-dose Vaginal Estradiol (cream/tablet/ring) or Prasterone (minimal systemic absorption — no progestogen needed)."
+        ],
+        secondary: [
+          "Non-Hormonal (history of breast cancer, VTE, or patient preference): Fezolinetant (Veozah 45 mg daily — check baseline & q3mo LFTs!), Paroxetine 7.5 mg, Venlafaxine XR, Escitalopram, or Gabapentin HS."
+        ],
+        pearls: "CRITICAL SAFETY CHECK: Any woman WITH an intact uterus taking systemic estrogen MUST also take a progestogen (prevents endometrial cancer!). Avoid paroxetine/fluoxetine with tamoxifen (CYP2D6 block — use venlafaxine/citalopram instead).",
+        drugs: ["estradiol", "progesterone", "venlafaxine", "gabapentin"]
+      },
+
+      // Neuro, Pain & Psych (+6)
+      {
+        id: "vertigo-bppv", cat: "Neuro", guide: "AAO-HNS",
+        title: "Vertigo (BPPV & Acute Vestibular Neuritis)",
+        syn: "vertigo, dizziness, room spinning, bppv, meclizine, ear crystals, labyrinthitis",
+        preferred: [
+          "BPPV (brief spinning triggered by head roll): Canalith repositioning (Epley maneuver) is 1st-line — medications do NOT cure BPPV!",
+          "Acute severe spinning/nausea (≤3 days MAX!): Meclizine 25 mg q6–8h PRN OR Ondansetron 4–8 mg ODT PRN."
+        ],
+        secondary: [
+          "Acute Vestibular Neuritis (continuous severe vertigo >24h): Short Oral Prednisone taper within 72h + vestibular rehab PT."
+        ],
+        pearls: "Counsel limiting meclizine/antihistamines to ≤3 days — prolonged use DELAYS brain vestibular compensation & causes drowsiness/falls in older adults (Beers Criteria)! Rule out stroke if diplopia, dysarthria, weakness, or ataxia.",
+        drugs: ["meclizine", "ondansetron", "prednisone"]
+      },
+      {
+        id: "restless-legs", cat: "Neuro", guide: "AASM 2025",
+        title: "Restless Legs Syndrome (RLS)",
+        syn: "restless legs, rls, creepy crawly legs, leg urge at night, gabapentin rls, pramipexole, ropinirole",
+        preferred: [
+          "Step 1 — Check Ferritin & TSAT: Supplement Iron (oral ferrous sulfate + Vit C, or IV iron) if serum ferritin ≤75–100 ng/mL!",
+          "AASM 2025 1st-Line Rx: Alpha-2-delta ligands — Gabapentin (300–1200 mg evening), Gabapentin enacarbil (Horizant), or Pregabalin (75–300 mg evening)!"
+        ],
+        secondary: [
+          "Dopamine Agonists (Pramipexole, Ropinirole, Rotigotine patch) are NO LONGER 1st-line (AASM 2025) due to high risk of long-term augmentation (worsening/earlier symptoms) & impulse-control disorders!"
+        ],
+        pearls: "Review & remove RLS-worsening triggers: OTC diphenhydramine/doxylamine (Benadryl/Unisom!), SSRIs/SNRIs, mirtazapine, metoclopramide, caffeine, and alcohol.",
+        drugs: ["gabapentin", "pregabalin", "ferrous sulfate", "pramipexole"]
+      },
+      {
+        id: "essential-tremor", cat: "Neuro", guide: "AAN",
+        title: "Essential Tremor (Action / Postural Hand Tremor)",
+        syn: "tremor, essential tremor, shaky hands, shaking hands, propranolol tremor, primidone",
+        preferred: [
+          "Propranolol 40–320 mg/day (ER or divided IR — avoid in asthma, bradycardia, decompensated HF).",
+          "Primidone 50–250 mg HS (START VERY LOW at 25–50 mg HS to avoid severe initial sedation/nausea!)."
+        ],
+        secondary: [
+          "Topiramate (up to 200–400 mg/day; watch cognitive slowing & kidney stones) • Gabapentin • Atenolol or Sotalol (if propranolol not tolerated)."
+        ],
+        pearls: "Unlike Parkinson's resting tremor, essential tremor worsens with action (writing, holding a cup) and often improves briefly with small amounts of alcohol. Primidone is a strong CYP inducer (screen DDIs!).",
+        drugs: ["propranolol", "primidone", "topiramate", "gabapentin"]
+      },
+      {
+        id: "tension-headache", cat: "Neuro", guide: "AHS / EFNS",
+        title: "Tension-Type Headache (Acute & Prevention)",
+        syn: "tension headache, headache, band headache, stress headache, daily headache, fioricet",
+        preferred: [
+          "Acute: Ibuprofen 400 mg, Naproxen 500 mg, Aspirin 650–1000 mg, or Acetaminophen 1,000 mg.",
+          "Frequent / Chronic Prevention: Amitriptyline 10–75 mg HS (1st-line preventive)."
+        ],
+        secondary: [
+          "Preventive alternatives: Venlafaxine XR or Mirtazapine (if amitriptyline contraindicated/elderly).",
+          "AVOID Butalbital combos (Fioricet) & opioids — very high risk of medication-overuse (rebound) headache and dependence!"
+        ],
+        pearls: "Limit simple analgesics to <15 days/month (combination analgesics w/ caffeine to <10 days/month) to prevent medication-overuse headache.",
+        drugs: ["ibuprofen", "naproxen", "acetaminophen", "amitriptyline"]
+      },
+      {
+        id: "panic-performance-anxiety", cat: "Neuro", guide: "APA",
+        title: "Panic Disorder & Performance Anxiety",
+        syn: "panic disorder, panic attack, performance anxiety, stage fright, public speaking anxiety, propranolol anxiety",
+        preferred: [
+          "Panic Disorder (long-term 1st-line): SSRI (Sertraline, Escitalopram, Fluoxetine, Paroxetine) OR SNRI (Venlafaxine XR) — START AT HALF USUAL DOSE (e.g., sertraline 25 mg, escitalopram 5 mg) for 1 wk to prevent initial jitteriness!",
+          "Performance / Situational Anxiety: Propranolol 10–40 mg PO 30–60 minutes before event (blocks racing heart/tremor without sedation; avoid in asthma!)."
+        ],
+        secondary: [
+          "Short-term bridge only (2–4 wks while SSRI kicks in) if severe disabling panic: Clonazepam or Lorazepam (avoid chronic daily benzos or use w/ opioids!).",
+          "Hydroxyzine 25–50 mg PRN (non-controlled acute anxiety option; sedating)."
+        ],
+        pearls: "Counsel that SSRIs take 4–6 weeks for full panic control; CBT is equally effective & reduces relapse.",
+        drugs: ["sertraline", "escitalopram", "propranolol", "hydroxyzine", "lorazepam"]
+      },
+      {
+        id: "alcohol-use-disorder", cat: "Neuro", guide: "APA / ASAM",
+        title: "Alcohol Use Disorder (AUD — Relapse Prevention)",
+        syn: "alcohol use disorder, aud, alcoholism, quit drinking, alcohol cravings, naltrexone, acamprosate, vivitrol",
+        preferred: [
+          "Naltrexone 50 mg PO daily OR 380 mg IM monthly (Vivitrol) — reduces cravings & heavy drinking; can start even while still drinking! (CONTRAINDICATED if on opioids or acute hepatitis/liver failure!).",
+          "Acamprosate (Campral) 666 mg PO TID — preferred in liver disease (renally cleared; avoid if CrCl <30!)."
+        ],
+        secondary: [
+          "Topiramate (titrate up to 100–300 mg/day) OR Gabapentin 300–600 mg TID (off-label 2nd-line).",
+          "Disulfiram (Antabuse — strictly for motivated abstinent patients; severe flushing/vomiting with ANY alcohol including mouthwash/elixirs!)."
+        ],
+        pearls: "BEFORE dispensing naltrexone, ALWAYS verify the patient has been opioid-free for ≥7–10 days (otherwise precipitates severe acute opioid withdrawal!). Note: Acute alcohol withdrawal requires benzodiazepines (CIWA), NOT naltrexone/acamprosate.",
+        drugs: ["naltrexone", "acamprosate", "topiramate", "gabapentin"]
       }
     ];
 
@@ -8313,9 +8897,11 @@
             matchedTokens++;
           } else if (tok.length >= 4) {
             const maxD = tok.length >= 7 ? 2 : 1;
-            const titleFuzzy = e.titleWords.some((w) => Math.abs(w.length - tok.length) <= maxD && levenshteinDist(tok, w) <= maxD);
+            const leadWord = e.titleWords[0] || "";
+            const leadFuzzy = leadWord && Math.abs(leadWord.length - tok.length) <= maxD && levenshteinDist(tok, leadWord) <= maxD;
+            const titleFuzzy = leadFuzzy || e.titleWords.some((w) => Math.abs(w.length - tok.length) <= maxD && levenshteinDist(tok, w) <= maxD);
             if (titleFuzzy) {
-              score += 34;
+              score += leadFuzzy ? 38 : 34;
               matchedTokens++;
             } else {
               const anyFuzzy = e.words.some((w) => Math.abs(w.length - tok.length) <= maxD && levenshteinDist(tok, w) <= maxD);
