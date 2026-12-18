@@ -2339,12 +2339,12 @@
           <span id="dx-count-badge" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full self-start shrink-0">105 Conditions</span>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-2">
-          <div class="relative flex-1">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="dx-search-input" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search diagnosis, symptom, or bug (e.g., dog bite, tick bite, UTI, pink eye, strep, shingles)..." class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
           </div>
-          <button id="dx-clear-btn" type="button" class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl shrink-0">Clear</button>
+          <button id="dx-clear-btn" type="button" class="hidden px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl shrink-0">Clear</button>
         </div>
 
         <div class="bench-seg-bar flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start" id="dx-cat-bar">
@@ -7371,8 +7371,10 @@
         `).join("");
         menu.classList.remove("hidden");
         menu.querySelectorAll(".drug-ac-item").forEach((btn) => {
-          btn.addEventListener("pointerdown", (e) => {
+          btn.addEventListener("mousedown", (e) => e.preventDefault());
+          btn.addEventListener("click", (e) => {
             e.preventDefault();
+            e.stopPropagation();
             pick(Number(btn.dataset.idx));
           });
         });
@@ -7387,7 +7389,7 @@
 
       inputEl.addEventListener("input", render);
       inputEl.addEventListener("focus", () => { if (inputEl.value.trim().length >= 2) render(); });
-      inputEl.addEventListener("blur", () => { setTimeout(close, 140); });
+      inputEl.addEventListener("blur", () => { setTimeout(close, 220); });
       inputEl.addEventListener("keydown", (e) => {
         if (menu.classList.contains("hidden") || !matches.length) return;
         if (e.key === "ArrowDown") {
@@ -8953,6 +8955,7 @@
     ];
 
     let activeDxCat = "ALL";
+    let selectedDxId = null;
     const dxSearchInput = document.getElementById("dx-search-input");
     const dxClearBtn = document.getElementById("dx-clear-btn");
     const dxResultsEl = document.getElementById("dx-results");
@@ -9044,8 +9047,9 @@
     function renderDxResults() {
       if (!dxResultsEl) return;
       const q = (dxSearchInput && dxSearchInput.value.trim()) || "";
-      if (dxClearBtn) dxClearBtn.classList.toggle("hidden", !q);
-      const list = searchDxGuide(q, activeDxCat);
+      const pinned = selectedDxId ? DX_INDEX.find((e) => e.id === selectedDxId) : null;
+      if (dxClearBtn) dxClearBtn.classList.toggle("hidden", !q && !pinned);
+      const list = pinned ? [pinned] : searchDxGuide(q, activeDxCat);
       if (dxCountBadge) dxCountBadge.textContent = `${list.length} ${list.length === 1 ? "Condition" : "Conditions"}`;
 
       if (!list.length) {
@@ -9073,13 +9077,30 @@
         Neuro: "Neuro, Pain & Psych"
       };
 
-      dxResultsEl.innerHTML = list.map((d) => `
+      const focusBar = pinned ? `
+        <div class="flex items-center justify-between gap-2 px-1">
+          <button type="button" id="dx-back-list-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-50 text-xs font-semibold text-orange-700 border border-slate-200 transition">
+            &larr; ${q && normDxText(q) !== pinned.titleNorm ? `Back to results for "${esc(q)}"` : `Show all ${DX_INDEX.length} conditions`}
+          </button>
+          <span class="text-[11px] font-semibold text-slate-500">Focused diagnosis</span>
+        </div>` : "";
+
+      const canFocusCard = !pinned && list.length > 1;
+
+      dxResultsEl.innerHTML = focusBar + list.map((d) => `
         <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${esc(d.title)}</h3>
-              <div class="text-[11px] text-slate-500 mt-0.5">${esc(catLabels[d.cat] || d.cat)}</div>
-            </div>
+            ${canFocusCard ? `
+              <button type="button" class="dx-focus-card text-left group flex-1 min-w-0" data-dx-id="${esc(d.id)}">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-orange-700 leading-snug transition">${esc(d.title)}</h3>
+                <div class="text-[11px] text-slate-500 mt-0.5">${esc(catLabels[d.cat] || d.cat)} &bull; <span class="text-orange-700 font-semibold">Tap to focus</span></div>
+              </button>
+            ` : `
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${esc(d.title)}</h3>
+                <div class="text-[11px] text-slate-500 mt-0.5">${esc(catLabels[d.cat] || d.cat)}</div>
+              </div>
+            `}
             <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 shrink-0">${esc(d.guide)}</span>
           </div>
 
@@ -9111,6 +9132,25 @@
           ` : ""}
         </article>
       `).join("");
+
+      const backBtn = document.getElementById("dx-back-list-btn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          if (pinned && dxSearchInput && normDxText(dxSearchInput.value) === pinned.titleNorm) {
+            dxSearchInput.value = "";
+          }
+          selectedDxId = null;
+          renderDxResults();
+        });
+      }
+
+      dxResultsEl.querySelectorAll(".dx-focus-card").forEach((b) => {
+        b.addEventListener("click", () => {
+          selectedDxId = b.dataset.dxId || null;
+          renderDxResults();
+          dxResultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
 
       dxResultsEl.querySelectorAll(".dx-pi-jump").forEach((b) => {
         b.addEventListener("click", () => {
@@ -9146,8 +9186,10 @@
       const pick = (idx) => {
         const chosen = matches[idx];
         if (!chosen) return;
+        selectedDxId = chosen.id;
         dxSearchInput.value = chosen.title;
         close();
+        dxSearchInput.blur();
         activeDxCat = "ALL";
         document.querySelectorAll(".dx-cat-btn").forEach((b) => {
           b.className = b.dataset.cat === "ALL"
@@ -9155,6 +9197,7 @@
             : "dx-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
         });
         renderDxResults();
+        if (dxResultsEl) dxResultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
       };
 
       const renderMenu = () => {
@@ -9175,8 +9218,10 @@
         }).join("");
         menu.classList.remove("hidden");
         menu.querySelectorAll(".drug-ac-item").forEach((btn) => {
-          btn.addEventListener("pointerdown", (e) => {
+          btn.addEventListener("mousedown", (e) => e.preventDefault());
+          btn.addEventListener("click", (e) => {
             e.preventDefault();
+            e.stopPropagation();
             pick(Number(btn.dataset.idx));
           });
         });
@@ -9190,13 +9235,14 @@
       };
 
       dxSearchInput.addEventListener("input", () => {
+        selectedDxId = null;
         renderDxResults();
         renderMenu();
       });
       dxSearchInput.addEventListener("focus", () => {
-        if (dxSearchInput.value.trim().length >= 2) renderMenu();
+        if (!selectedDxId && dxSearchInput.value.trim().length >= 2) renderMenu();
       });
-      dxSearchInput.addEventListener("blur", () => setTimeout(close, 140));
+      dxSearchInput.addEventListener("blur", () => setTimeout(close, 220));
       dxSearchInput.addEventListener("keydown", (e) => {
         if (menu.classList.contains("hidden") || !matches.length) return;
         if (e.key === "ArrowDown") {
@@ -9218,6 +9264,7 @@
 
     if (dxClearBtn) {
       dxClearBtn.addEventListener("click", () => {
+        selectedDxId = null;
         dxSearchInput.value = "";
         renderDxResults();
         dxSearchInput.focus();
@@ -9225,6 +9272,7 @@
     }
     document.querySelectorAll(".dx-cat-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        selectedDxId = null;
         activeDxCat = btn.dataset.cat || "ALL";
         document.querySelectorAll(".dx-cat-btn").forEach((b) => {
           b.className = b === btn
