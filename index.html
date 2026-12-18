@@ -3199,7 +3199,7 @@
       return stripSplLeadHeading(text)
         .replace(/\[\s*see[^\]]{0,140}\]/gi, "")
         .replace(/\(\s*see\s+(?:data|clinical\s+considerations|warnings(?:\s+and\s+precautions)?|precautions|boxed\s+warning|dosage(?:\s+and\s+administration)?|full\s+prescribing|section\s+\d|use\s+in\s+specific)[^)]{0,100}\)/gi, "")
-        .replace(/\(\s*\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*\s*\)/g, "")
+        .replace(/\(\s*(?:,\s*)?(?:\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*\s*)?\)/g, "")
         .replace(/\s+([.,;:])/g, "$1")
         .replace(/\.{2,}/g, ".")
         .replace(/\s+/g, " ")
@@ -3207,7 +3207,14 @@
     }
 
     function splitSplItems(rawText) {
-      const cleaned = cleanSplText(rawText)
+      // Preserve structure before stripping section citations:
+      // 1) Merge comma-separated bullet fragments (e.g. "risk factors: • cystic fibrosis, • nosocomial..., or • elderly.")
+      // 2) Turn inline "( 1.1 ) Next Indication" section citations into bullet separators
+      const preStructured = String(rawText || "")
+        .replace(/,\s*(?:or\s+)?[•●▪○]\s*/g, (m) => (/or/i.test(m) ? ", or " : ", "))
+        .replace(/:\s*[•●▪○]\s*(?=[a-z][^•●▪○]{2,120},)/g, ": ")
+        .replace(/([^.!?:;\n])\s*\(\s*(?:,\s*)?\d+\.\d+(?:\s*,\s*\d+\.\d+)*\s*\)\s+(?=[A-Z])/g, "$1 • ");
+      const cleaned = cleanSplText(preStructured)
         // Break before numbered FDA subsections (e.g., "2.2 Pediatric Dosage") and flattened table headings
         .replace(/\s+(?=\d+\.\d+\s+[A-Z][A-Za-z])/g, " • ")
         .replace(/\s+(?=Table\s+\d+(?:\s*:|\s+[A-Z]))/gi, " • ");
@@ -3226,9 +3233,10 @@
             .trim();
           if (s.length < 12 || /:$/.test(s)) continue;
           if (/^see\s+(?:warnings|precautions|boxed|dosage|clinical|full|data|section)/i.test(s)) continue;
-          // Skip flattened numeric dosing tables (e.g. "40 kg 20 40 80 50 kg 25 50 100...")
+          // Skip flattened numeric dosing tables (e.g. "40 kg 20 40 80 50 kg 25 50 100..."), not clinical prose with doses/ages
+          const wordsAll = s.split(/\s+/).length || 1;
           const numRuns = (s.match(/\b\d+(?:\.\d+)?\b/g) || []).length;
-          if (numRuns >= 10 && s.length > 180) continue;
+          if (numRuns >= 12 && numRuns / wordsAll >= 0.25) continue;
           out.push(s);
         }
       }
@@ -3240,19 +3248,27 @@
       return new Set(String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !PI_STOPWORDS.has(w)));
     }
 
-    function isNearDupSet(wSet, existingSets, threshold = 0.65) {
+    function isNearDupSet(wSet, existingSets, threshold = 0.65, useJaccard = false) {
       for (const prev of existingSets) {
         let shared = 0;
         for (const w of wSet) { if (prev.has(w)) shared++; }
-        const minSz = Math.min(wSet.size, prev.size);
-        if (minSz > 0 && shared / minSz >= threshold) return true;
+        if (useJaccard) {
+          const union = wSet.size + prev.size - shared;
+          const minSz = Math.min(wSet.size, prev.size);
+          if ((union > 0 && shared / union >= threshold) || (minSz >= 7 && shared / minSz >= 0.9)) return true;
+        } else {
+          const minSz = Math.min(wSet.size, prev.size);
+          if (minSz > 0 && shared / minSz >= threshold) return true;
+        }
       }
       return false;
     }
 
-    function dedupeTrimItems(items, maxItems, maxCharsEach = 560, excludeSets = []) {
+    function dedupeTrimItems(items, maxItems, maxCharsEach = 560, excludeSets = [], dupOpts = {}) {
       const keptSets = [...excludeSets];
       const out = [];
+      const dupThresh = dupOpts.threshold ?? 0.65;
+      const useJaccard = Boolean(dupOpts.useJaccard);
       // Prefer clean complete sentences under maxCharsEach; avoid unpunctuated giant blobs
       const ordered = [...items].sort((a, b) => (a.length > maxCharsEach ? 1 : 0) - (b.length > maxCharsEach ? 1 : 0));
       for (const rawItem of ordered) {
@@ -3275,7 +3291,7 @@
           }
         }
         const wSet = piContentWords(item);
-        if (!wSet.size || isNearDupSet(wSet, keptSets)) continue;
+        if (!wSet.size || isNearDupSet(wSet, keptSets, dupThresh, useJaccard)) continue;
         keptSets.push(wSet);
         out.push(item);
         if (out.length >= maxItems) break;
@@ -3329,31 +3345,74 @@
       // 3. Max Dose / Ceiling
       const dosItems = splitSplItems(dosRaw);
       const maxDoseRe = /\b(do not exceed|not to exceed|should not exceed|maximum(?:\s+recommended)?(?:\s+daily|\s+single|\s+total|\s+weekly)?\s+dos(?:e|age)|max(?:imum)?\s+(?:daily\s+)?(?:dose|of)\b|up to a maximum of|exceed(?:ing)?\s+\d|dos(?:e|age)\s+(?:above|greater than|over)\s+\d)/i;
-      const maxDoseHits = dedupeTrimItems(dosItems.filter((s) => maxDoseRe.test(s)), 2, 520);
+      const maxDoseNoiseRe = /\bsee\s+(?:dosing\s+)?tables?\s+below\s+for\s+maximum\b|\*\s*DUE\s+TO\s+THE\s+INDICATED\s+ORGANISMS/i;
+      const maxDoseHits = dedupeTrimItems(
+        dosItems.filter((s) => !maxDoseNoiseRe.test(s) && maxDoseRe.test(s)),
+        2,
+        520
+      );
       const maxDoseSets = maxDoseHits.map(piContentWords);
 
       // 4. Starting & Maintenance Dosing
       const startDoseRe = /\b(recommended(?:\s+starting|\s+initial|\s+adult|\s+pediatric|\s+maintenance)?\s+dos(?:e|age)|starting\s+dose|initial\s+dose|usual\s+(?:adult\s+|pediatric\s+)?dose|mg\/kg\/day|mg\/kg|once\s+daily|twice\s+daily|every\s+\d+\s*(?:to\s*\d+\s*)?hours|titrat|may\s+be\s+increased|for\s+\d+\s+days|apply\s+and\s+gently|thin\s+layer)\b/i;
-      let dosingHits = dedupeTrimItems(dosItems.filter((s) => startDoseRe.test(s)), 3, 520, maxDoseSets);
-      if (!dosingHits.length) dosingHits = dedupeTrimItems(dosItems, 2, 520, maxDoseSets);
+      let dosingHits = dedupeTrimItems(dosItems.filter((s) => !maxDoseNoiseRe.test(s) && startDoseRe.test(s)), 3, 520, maxDoseSets);
+      if (!dosingHits.length) dosingHits = dedupeTrimItems(dosItems.filter((s) => !maxDoseNoiseRe.test(s)), 2, 520, maxDoseSets);
       const dosingSets = [...maxDoseSets, ...dosingHits.map(piContentWords)];
 
       // 5. Administration / Food / Swallow / Crush (avoid duplicating Dosing bullets unless no other admin cue exists)
       const adminRe = /\b(with or without food|without food|with food|with meals|before breakfast|empty stomach|swallow(?:ed)?\s+whole|do not crush|do not chew|not crush|sprinkle|applesauce|in the morning|at bedtime|shake well|reconstitut|refrigerat|subcutaneous|intramuscular|dissolve|under the tongue|wash hands|avoid contact with|immediately)\b/i;
-      const adminCandidates = dosItems.filter((s) => adminRe.test(s));
+      const adminCandidates = dosItems.filter((s) => !maxDoseNoiseRe.test(s) && adminRe.test(s));
       let adminHits = dedupeTrimItems(adminCandidates, 3, 520, dosingSets);
       if (!adminHits.length && adminCandidates.length) adminHits = dedupeTrimItems(adminCandidates, 2, 520);
 
-      // 6. Indications & Usage
-      const indItems = splitSplItems(indRaw);
-      const indHits = dedupeTrimItems(indItems.filter((s) => !/^limitations of use/i.test(s)), 3, 560);
+      // 6. Indications & Usage (complete list without boilerplate truncation or mid-list Limitation fragments)
+      const indRawStr = stripSplLeadHeading(indRaw);
+      const limMatch = indRawStr.match(/\bLimitations?\s+of\s+Use\s*[:\-]?\s*/i);
+      const usageStewardIdx = indRawStr.search(/(?:\b1\.\d+\s+)?(?:Usage\s+)?To\s+reduce\s+the\s+development\s+of\s+drug-resistant/i);
+      const sub11Idx = indRawStr.search(/\b1\.1\s+[A-Z]/);
+      const cutPoints = [
+        limMatch ? limMatch.index : -1,
+        usageStewardIdx,
+        sub11Idx >= 120 ? sub11Idx : -1
+      ].filter((idx) => idx > 0);
+      const indMainRaw = (cutPoints.length ? indRawStr.slice(0, Math.min(...cutPoints)) : indRawStr)
+        // Split lowercase clause continuations in unbulleted lists (e.g. Eliquis "indicated: to reduce... . (1.1) for the prophylaxis... .")
+        .replace(/([.;:])(?:\s*\(\s*(?:,\s*)?\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*\s*\))?\s+(?=(?:to\s+reduce|to\s+treat|for\s+the\s+(?:treatment|prophylaxis|prevention|reduction)|as\s+an\s+adjunct)\b)/g, "$1 • ");
+      const hasBulletList = /[•●▪○]/.test(indMainRaw) || /\(\s*\d+\.\d+\s*\)\s+[A-Z]/.test(indMainRaw);
+      const rawIndItems = splitSplItems(indMainRaw);
+      const indBoilerplateRe = /specific conditions listed below\.?$|^recommended dosages and durations of therapy\b|^to reduce the development of drug-resistant\b|^when culture and susceptibility information are available\b|^in the absence of such data,\s*local epidemiology\b|^limitations?\s+of\s+use\b/i;
+      const nonBoilerInd = rawIndItems.filter((s) => !indBoilerplateRe.test(s));
+      let indPool = nonBoilerInd.length ? nonBoilerInd : rawIndItems;
+      // For older non-PLR multi-indication labels (e.g., Sertraline), prioritize "indicated for" lines over DSM/trial prose
+      const indicatedLines = indPool.filter((s) => /\b(?:is|are)\s+indicated\b/i.test(s));
+      if (!hasBulletList && indicatedLines.length >= 2 && indPool.length >= 5) {
+        indPool = indicatedLines;
+      } else if (!hasBulletList && indicatedLines.length === 1 && indPool.length >= 4 && /hypertension/i.test(indicatedLines[0])) {
+        // Standard FDA hypertension prose boilerplate (e.g. Lisinopril/JNC guidance): keep lead indication + CV benefit sentence
+        indPool = indPool.slice(0, 2);
+      }
+      const isListStyle = hasBulletList || indicatedLines.length >= 2;
+      const indMaxItems = isListStyle ? 10 : 3;
+      const indMaxChars = indPool.length <= 2 ? 900 : 560;
+      const indHits = dedupeTrimItems(indPool, indMaxItems, indMaxChars, [], { threshold: 0.72, useJaccard: true });
       const indSets = indHits.map(piContentWords);
-      const limIdx = cleanSplText(indRaw).search(/Limitations of Use\s*[:\-]?\s*/i);
+
       let limitationNote = "";
-      if (limIdx >= 0) {
-        const afterLim = cleanSplText(indRaw).slice(limIdx).replace(/^Limitations of Use\s*[:\-]?\s*/i, "");
-        const limSents = dedupeTrimItems(splitSplItems(afterLim), 2, 520, indSets);
-        limitationNote = fitCompleteSentences(limSents, 520);
+      if (limMatch) {
+        let afterLimRaw = indRawStr.slice(limMatch.index + limMatch[0].length);
+        const limEndCandidates = [
+          afterLimRaw.search(/\b(?:1\.\d+|2\.\d+)\s+[A-Z]/),
+          afterLimRaw.search(/(?:\bUsage\s+)?To\s+reduce\s+the\s+development\s+of\s+drug-resistant/i)
+        ].filter((idx) => idx > 0);
+        if (limEndCandidates.length) afterLimRaw = afterLimRaw.slice(0, Math.min(...limEndCandidates));
+        const limSents = dedupeTrimItems(
+          splitSplItems(afterLimRaw).filter((s) => !/,$/.test(s) && !/^when culture and susceptibility|^in the absence of such data/i.test(s)),
+          2,
+          620,
+          [],
+          { threshold: 0.72, useJaccard: true }
+        );
+        limitationNote = fitCompleteSentences(limSents, 620);
       }
 
       // 7. Dosage Forms & Strengths
