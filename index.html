@@ -2336,7 +2336,7 @@
             <h2 class="text-base font-bold text-slate-900">Diagnosis → Preferred &amp; Secondary Rx Guide</h2>
             <p class="text-xs text-slate-500">Smart outpatient guideline lookup (IDSA, CDC, AAP, AHA/ACC, ADA, GINA, AAD) — works 100% offline with lay-term &amp; typo matching.</p>
           </div>
-          <span id="dx-count-badge" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full self-start shrink-0">101 Conditions</span>
+          <span id="dx-count-badge" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full self-start shrink-0">105 Conditions</span>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
@@ -7669,6 +7669,89 @@
         drugs: ["metronidazole", "tinidazole", "clindamycin"]
       },
       {
+        id: "syphilis", cat: "Infectious", guide: "CDC STI",
+        title: "Syphilis (Primary, Secondary & Latent)",
+        syn: "syphilis, chancre, treponema, rpr, vdrl, bicillin, benzathine penicillin, sti, std, genital ulcer",
+        preferred: [
+          "Primary, Secondary, or Early Latent (<1 yr): Benzathine Penicillin G (Bicillin L-A) 2.4 million units IM × 1 single dose.",
+          "Late Latent (>1 yr) or Unknown Duration: Benzathine Penicillin G (Bicillin L-A) 2.4 million units IM once weekly × 3 weeks (7.2M U total)."
+        ],
+        secondary: [
+          "Non-pregnant PCN allergy: Doxycycline 100 mg PO BID × 14 days (early) OR × 28 days (late latent / unknown duration).",
+          "Pregnancy w/ PCN allergy: NO alternative — MUST desensitize and treat with Benzathine Penicillin G (doxycycline contraindicated in pregnancy!)."
+        ],
+        pearls: "HIGH-ALERT: NEVER substitute Bicillin C-R (contains procaine penicillin — subtherapeutic for syphilis!). Counsel on Jarisch-Herxheimer reaction (fever/chills/myalgias within 24 hrs of treatment — not a drug allergy).",
+        drugs: ["penicillin g benzathine", "doxycycline"]
+      },
+      {
+        id: "pid", cat: "Infectious", guide: "CDC STI",
+        title: "Pelvic Inflammatory Disease (PID — Outpatient)",
+        syn: "pid, pelvic inflammatory disease, pelvic pain, cervicitis, endometritis, salpingitis, sti, std",
+        preferred: [
+          "Ceftriaxone 500 mg IM × 1 (1 g IM if ≥150 kg / ~330 lb) PLUS Doxycycline 100 mg PO BID × 14 days PLUS Metronidazole 500 mg PO BID × 14 days."
+        ],
+        secondary: [
+          "Cefoxitin 2 g IM × 1 + Probenecid 1 g PO × 1 (or other parenteral 3rd-gen cephalosporin) PLUS Doxycycline 100 mg BID × 14d PLUS Metronidazole 500 mg BID × 14d."
+        ],
+        pearls: "Metronidazole is now routinely included in ALL outpatient PID regimens for anaerobic/BV coverage. Reassess within 72 hrs; abstain from sex until therapy finishes and sex partners (past 60 days) are treated.",
+        drugs: ["ceftriaxone", "doxycycline", "metronidazole"]
+      },
+      {
+        id: "mycoplasma-genitalium", cat: "Infectious", guide: "CDC STI",
+        title: "Mycoplasma genitalium (Persistent Urethritis / Cervicitis)",
+        syn: "mycoplasma genitalium, mgen, m. genitalium, persistent urethritis, ngU, non-gonococcal urethritis, sti, std",
+        preferred: [
+          "Resistance testing unavailable or macrolide-resistant (2-stage sequential): Doxycycline 100 mg PO BID × 7 days FIRST, immediately followed by Moxifloxacin 400 mg PO daily × 7 days."
+        ],
+        secondary: [
+          "Macrolide-susceptible ONLY: Doxycycline 100 mg PO BID × 7 days FIRST, immediately followed by Azithromycin 1 g PO Day 1, then 500 mg PO daily × 3 days (2.5 g total)."
+        ],
+        pearls: "Doxycycline alone cures only ~30–40% of M. genitalium, but giving it first lowers bacterial load to maximize moxifloxacin/azithromycin cure rates. Counsel moxifloxacin tendon/QTc warnings & cation separation.",
+        drugs: ["doxycycline", "moxifloxacin", "azithromycin"]
+      },
+      {
+        id: "doxypep-hiv-prep-pep", cat: "Infectious", guide: "CDC 2024–2025",
+        title: "DoxyPEP & HIV Prevention (nPEP / PrEP)",
+        syn: "doxypep, doxy pep, hiv pep, npep, hiv prep, prep, biktarvy, truvada, descovy, apretude, yeztugo, lenacapavir, sti prevention",
+        preferred: [
+          "DoxyPEP (MSM & transgender women w/ bacterial STI in past 12 mo): Doxycycline 200 mg PO × 1 within 72 hrs (ideally ≤24h) after condomless sex (max 200 mg per 24 hrs).",
+          "HIV nPEP (start ≤72 hrs × 28 days — CDC 2025): Bictegravir/FTC/TAF (Biktarvy) 1 tab daily OR Dolutegravir 50 mg daily + (FTC/TAF [Descovy] or FTC/TDF [Truvada]).",
+          "HIV PrEP: Daily oral FTC/TDF (Truvada) or FTC/TAF (Descovy — NOT for receptive vaginal sex); IM Cabotegravir (Apretude) q2mo; or SC Lenacapavir (Yeztugo) 927 mg q6mo (after required Day 1–2 oral/SC start)."
+        ],
+        secondary: [
+          "HIV nPEP alternative (renal/intolerance): Darunavir/ritonavir + 2 NRTIs (consult HIV specialist if source has drug-resistant HIV)."
+        ],
+        pearls: "Confirm HIV-negative status BEFORE starting PrEP! Separate Biktarvy/dolutegravir & doxycycline from polyvalent cations (Ca, Fe, Mg, Al). Check CYP3A4 inducers with lenacapavir (Yeztugo). NY allows pharmacist-dispensed starter HIV PEP under non-patient-specific orders.",
+        drugs: ["doxycycline", "biktarvy", "emtricitabine-tenofovir", "lenacapavir"]
+      },
+      {
+        id: "epididymitis", cat: "Infectious", guide: "CDC STI",
+        title: "Acute Epididymitis (STI vs. Enteric)",
+        syn: "epididymitis, scrotal pain, testicular pain, swollen testicle, orchitis, sti, std",
+        preferred: [
+          "Likely STI (chlamydia/gonorrhea; typically <35 yrs): Ceftriaxone 500 mg IM × 1 (1 g if ≥150 kg / ~330 lb) PLUS Doxycycline 100 mg PO BID × 10 days.",
+          "STI + Enteric risk (insertive anal sex): Ceftriaxone 500 mg IM × 1 PLUS Levofloxacin 500 mg PO daily × 10 days."
+        ],
+        secondary: [
+          "Likely enteric organisms only (older men, BPH, recent GU procedure): Levofloxacin 500 mg PO daily × 10 days (or Ofloxacin 300 mg PO BID × 10 days)."
+        ],
+        pearls: "Sudden severe unilateral scrotal pain requires urgent ED evaluation to rule out testicular torsion! Supportive care: scrotal elevation, ice packs, and NSAIDs.",
+        drugs: ["ceftriaxone", "doxycycline", "levofloxacin"]
+      },
+      {
+        id: "genital-warts", cat: "Infectious", guide: "CDC STI",
+        title: "External Genital Warts (HPV)",
+        syn: "genital warts, hpv, condyloma, condylomata, warts, imiquimod, podofilox, sti, std",
+        preferred: [
+          "Patient-applied: Imiquimod 5% cream (3×/wk HS up to 16 wks) or 3.75% cream (daily HS up to 8 wks) • Podofilox 0.5% gel/solution (BID × 3d, then 4d off; up to 4 cycles) • Sinecatechins 15% ointment (TID up to 16 wks)."
+        ],
+        secondary: [
+          "Provider-applied (office): Cryotherapy (liquid nitrogen) q1–2wks OR Trichloroacetic / Bichloroacetic acid (TCA/BCA 80–90%) — PREFERRED in pregnancy!"
+        ],
+        pearls: "AVOID podofilox, imiquimod, and sinecatechins in pregnancy. Imiquimod & sinecatechins weaken latex condoms/diaphragms. Wash off imiquimod after 6–10 hrs; recommend Gardasil 9 vaccination for eligible patients.",
+        drugs: ["imiquimod", "podofilox"]
+      },
+      {
         id: "vaginal-yeast", cat: "Infectious", guide: "CDC STI / IDSA",
         title: "Vulvovaginal Candidiasis (Vaginal Yeast Infection)",
         syn: "yeast infection, vaginal yeast, vulvovaginal candidiasis, candida, vaginal itching, diflucan, monistat",
@@ -8385,33 +8468,6 @@
         ],
         pearls: "Avoid NSAIDs (increase perforation/bleed risk in diverticular disease); arrange follow-up colonoscopy 6–8 weeks after resolution if not done recently.",
         drugs: ["amoxicillin-clavulanate", "ciprofloxacin", "metronidazole"]
-      },
-      {
-        id: "syphilis", cat: "Infectious", guide: "CDC STI",
-        title: "Syphilis (Primary, Secondary & Early Latent)",
-        syn: "syphilis, chancre, rpr, treponema, bicillin, sti, std",
-        preferred: [
-          "Benzathine Penicillin G (Bicillin L-A) 2.4 million units IM × 1 single dose (for early syphilis <1 yr; late latent/unknown duration = 2.4M U IM weekly × 3 doses!)."
-        ],
-        secondary: [
-          "Non-pregnant PCN allergy: Doxycycline 100 mg PO BID × 14 days (28 days for late latent syphilis).",
-          "Pregnancy w/ PCN allergy: Penicillin is the ONLY proven fetal therapy — MUST undergo PCN desensitization and receive Benzathine PCN G!"
-        ],
-        pearls: "VERIFY product is Bicillin L-A (NOT Bicillin C-R — fatal treatment error!). Warn about Jarisch-Herxheimer reaction (transient fever/chills within 24 hrs of treatment).",
-        drugs: ["doxycycline"]
-      },
-      {
-        id: "pid", cat: "Infectious", guide: "CDC STI",
-        title: "Pelvic Inflammatory Disease (PID — Outpatient)",
-        syn: "pid, pelvic inflammatory disease, pelvic infection, tubo-ovarian, cervical motion tenderness",
-        preferred: [
-          "Triple Therapy (CDC 2021+): Ceftriaxone 500 mg IM × 1 (1 g if ≥150 kg) PLUS Doxycycline 100 mg PO BID × 14 days PLUS Metronidazole 500 mg PO BID × 14 days!"
-        ],
-        secondary: [
-          "Cephalosporin allergy (low gonorrhea risk): Levofloxacin 500 mg PO daily × 14d (or Moxifloxacin 400 mg daily × 14d) + Metronidazole 500 mg BID × 14d."
-        ],
-        pearls: "Metronidazole is now ROUTINELY added to all outpatient PID regimens for anaerobic/BV coverage. Re-evaluate within 72 hrs; treat sexual partners from past 60 days; abstain until all finish.",
-        drugs: ["doxycycline", "metronidazole", "ceftriaxone"]
       },
       {
         id: "diabetic-foot", cat: "Infectious", guide: "IDSA / IWGDF",
