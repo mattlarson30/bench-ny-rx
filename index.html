@@ -6291,10 +6291,12 @@
             <div class="flex flex-wrap items-center gap-3 text-[11px]">
               <button type="button" class="copy-npi font-mono font-semibold text-orange-700 hover:underline" data-val="${esc(d.npi)}">NPI: ${esc(d.npi)} (Copy)</button>
               <button type="button" class="copy-md-name font-semibold text-indigo-700 hover:underline" data-val="${esc(d.name)}">Copy Name</button>
+              <button type="button" class="verify-creds-btn font-semibold text-emerald-700 hover:underline" data-npi="${esc(d.npi)}" data-state="${esc(ctx.state || "NY")}">Verify Credentials</button>
               ${d.phone ? `<a href="tel:${esc(d.phone)}" class="font-semibold text-emerald-700 hover:underline">📞 ${esc(fmtPhone(d.phone))}</a>` : ""}
               ${d.fax ? `<span class="text-slate-500">📠 ${esc(fmtPhone(d.fax))}</span>` : ""}
             </div>
             ${d.addr ? `<div class="text-[11px] text-slate-500">📍 ${esc(d.addr)}</div>` : ""}
+            <div class="cred-check-drawer hidden"></div>
           </div>
         `).join("");
       };
@@ -6329,6 +6331,19 @@
       const bindInnerCopy = () => {
         container.querySelectorAll(".copy-npi").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.val, "NPI")));
         container.querySelectorAll(".copy-md-name").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.val, "MD Name")));
+        container.querySelectorAll(".verify-creds-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const card = b.closest(".p-2\\.5");
+            const drawer = card && card.querySelector(".cred-check-drawer");
+            if (!drawer) return;
+            if (!drawer.classList.contains("hidden") && drawer.dataset.loaded === "1") {
+              drawer.classList.add("hidden");
+              return;
+            }
+            drawer.dataset.loaded = "1";
+            verifyProviderCredentials(b.dataset.npi || "", b.dataset.state || "NY", drawer);
+          });
+        });
       };
       bindInnerCopy();
 
@@ -6344,8 +6359,257 @@
       }
     }
 
+    const STATE_BOARD_LINKS = {
+      NY: { label: "NYSED License Check", url: "https://www.op.nysed.gov/verification-search" },
+      IL: { label: "IL IDFPR License Check", url: "https://idfpr.illinois.gov/checklicense.html" },
+      OH: { label: "OH eLicense Check", url: "https://elicense.ohio.gov/OH_verifylicense" },
+      PA: { label: "PA PALS License Check", url: "https://www.pals.pa.gov/#!/page/search" },
+      CO: { label: "CO DORA License Check", url: "https://apps.colorado.gov/dora/licensing/Lookup/LicenseLookup.aspx" },
+      NJ: { label: "NJ Consumer Affairs", url: "https://newjersey.mylicense.com/verification/" },
+      CT: { label: "CT eLicense Check", url: "https://www.elicense.ct.gov/Lookup/LicenseLookup.aspx" },
+      MA: { label: "MA Board Lookup", url: "https://checkahealthlicense.mass.gov/" },
+      FL: { label: "FL MQA License Check", url: "https://mqa-internet.doh.state.fl.us/MQASearchServices/HealthCareProviders" },
+      CA: { label: "CA DCA License Check", url: "https://search.dca.ca.gov/" },
+      TX: { label: "TX TMB Lookup", url: "https://profile.tmb.state.tx.us/Search.aspx" }
+    };
+
+    function getStateBoardLink(st) {
+      const code = String(st || "").trim().toUpperCase();
+      return STATE_BOARD_LINKS[code] || { label: `${code || "State"} License (FSMB DocInfo)`, url: "https://www.docinfo.org/" };
+    }
+
+    async function verifyProviderCredentials(npi, fallbackState, container) {
+      if (!/^\d{10}$/.test(npi)) {
+        container.classList.remove("hidden");
+        container.innerHTML = `<div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">A valid 10-digit NPI is required to run live credential verification.</div>`;
+        return;
+      }
+      container.classList.remove("hidden");
+      container.innerHTML = `<div class="mt-2 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 font-medium">Checking live CMS NPPES status, State License #s, Medicare PECOS (Part B / DME / Opt-Out), and NYRx Medicaid enrollment…</div>`;
+
+      const [credsRes, nyrxRes] = await Promise.allSettled([
+        fetch(`./api/npi?mode=creds&npi=${encodeURIComponent(npi)}`).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        }),
+        fetch(`https://health.data.ny.gov/resource/keti-qx5t.json?$where=${encodeURIComponent(`npi='${escSql(npi)}'`)}&$limit=5`).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+      ]);
+
+      const creds = credsRes.status === "fulfilled" ? credsRes.value : null;
+      const nppes = creds && creds.nppes ? creds.nppes : { ok: false, error: credsRes.reason?.message || "Credential proxy unavailable" };
+      const medOr = creds && creds.medicareOrderRefer ? creds.medicareOrderRefer : { ok: false };
+      const medOpt = creds && creds.medicareOptOut ? creds.medicareOptOut : { ok: false };
+      const nyrxRows = nyrxRes.status === "fulfilled" && Array.isArray(nyrxRes.value) ? nyrxRes.value : null;
+      const nyrxHit = nyrxRows && nyrxRows[0] ? nyrxRows[0] : null;
+
+      // 1. NPI Status Block
+      let npiHtml = "";
+      if (!nppes.ok) {
+        npiHtml = `
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-0.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-amber-800">CMS NPI Status</div>
+            <div class="text-xs font-semibold text-amber-950">Live proxy unavailable (${esc(nppes.error || "offline")})</div>
+          </div>`;
+      } else if (nppes.status === "A") {
+        npiHtml = `
+          <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-800">CMS NPI Status</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ACTIVE</span>
+            </div>
+            <div class="text-[11px] text-emerald-950">
+              ${nppes.enumerationDate ? `Enumerated: <strong>${esc(nppes.enumerationDate)}</strong>` : "Active in CMS NPPES"}
+              ${nppes.lastUpdated ? ` • Updated: <strong>${esc(nppes.lastUpdated)}</strong>` : ""}
+            </div>
+          </div>`;
+      } else if (nppes.status === "D") {
+        npiHtml = `
+          <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-300 space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-rose-800">CMS NPI Status</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">DEACTIVATED</span>
+            </div>
+            <div class="text-[11px] font-semibold text-rose-950">
+              Do NOT bill this NPI! ${nppes.deactivationDate ? `Deactivated: ${esc(nppes.deactivationDate)}` : ""} ${nppes.deactivationReason ? `(${esc(nppes.deactivationReason)})` : ""}
+            </div>
+          </div>`;
+      } else {
+        npiHtml = `
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-0.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-amber-800">CMS NPI Status</div>
+            <div class="text-xs font-semibold text-amber-950">${esc(nppes.statusLabel || "Not Found in NPPES")}</div>
+          </div>`;
+      }
+
+      // 2. Medicare PECOS (Opt-Out + Order & Referring) Block
+      let medHtml = "";
+      if (medOpt.ok && medOpt.optedOut) {
+        medHtml = `
+          <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-300 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-rose-800">Medicare Status (CMS)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">OPTED OUT</span>
+            </div>
+            <div class="text-[11px] text-rose-950">
+              Opt-out active: <strong>${esc(medOpt.effectiveDate || "—")}</strong> to <strong>${esc(medOpt.endDate || "—")}</strong>
+              • Order/Refer Eligible: <strong>${medOpt.eligibleOrderRefer ? "Yes" : "No"}</strong>
+            </div>
+          </div>`;
+      } else if (medOr.ok && medOr.found) {
+        const flagPill = (lbl, yes) => `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${yes ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">${esc(lbl)}: ${yes ? "Yes" : "No"}</span>`;
+        medHtml = `
+          <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-800">Medicare PECOS (CMS O&amp;R)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ACTIVE</span>
+            </div>
+            <div class="flex flex-wrap gap-1 pt-0.5">
+              ${flagPill("Part B", medOr.partB)}
+              ${flagPill("DME", medOr.dme)}
+              ${flagPill("HHA", medOr.hha)}
+              ${flagPill("PMD", medOr.pmd)}
+              ${flagPill("Hospice", medOr.hospice)}
+            </div>
+          </div>`;
+      } else if (medOr.ok && !medOr.found) {
+        medHtml = `
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-amber-800">Medicare PECOS (CMS O&amp;R)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">NOT LISTED</span>
+            </div>
+            <div class="text-[11px] text-amber-950">Not on Medicare Order &amp; Referring list (not opted out). Medicare Part B / DME claims (e.g., strips, nebs) may reject.</div>
+          </div>`;
+      } else {
+        medHtml = `
+          <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200 space-y-0.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-600">Medicare PECOS (CMS)</div>
+            <div class="text-[11px] text-slate-600">CMS Medicare check unavailable right now — retry in a moment.</div>
+          </div>`;
+      }
+
+      // 3. NY Medicaid (NYRx) Enrollment Block
+      let nyrxHtml = "";
+      if (nyrxRows === null) {
+        nyrxHtml = `
+          <div class="p-2.5 rounded-lg bg-slate-100 border border-slate-200 space-y-0.5">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-600">NY Medicaid (NYRx)</div>
+            <div class="text-[11px] text-slate-600">NYSDOH lookup unavailable.</div>
+          </div>`;
+      } else if (nyrxHit) {
+        const beginDate = nyrxHit.enrollment_begin_date ? String(nyrxHit.enrollment_begin_date).slice(0, 10) : "";
+        nyrxHtml = `
+          <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-800">NY Medicaid (NYRx)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ENROLLED</span>
+            </div>
+            <div class="text-[11px] text-emerald-950">
+              ${nyrxHit.mmis_id ? `MMIS: <strong class="font-mono">${esc(nyrxHit.mmis_id)}</strong>` : "Active NYRx provider"}
+              ${beginDate ? ` • Since: <strong>${esc(beginDate)}</strong>` : ""}
+              ${nyrxHit.medicaid_type ? ` • ${esc(nyrxHit.medicaid_type)}` : ""}
+            </div>
+          </div>`;
+      } else {
+        nyrxHtml = `
+          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide text-amber-800">NY Medicaid (NYRx)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">NOT ENROLLED</span>
+            </div>
+            <div class="text-[11px] text-amber-950">Not found in active NYSDOH NYRx directory (NY Medicaid claims will hit Reject 889 unless eligible intern/resident/out-of-state).</div>
+          </div>`;
+      }
+
+      // 4. State Licenses on File (NPPES) + Direct Official Board Verification Links
+      const licenses = (nppes.ok && Array.isArray(nppes.licenses)) ? nppes.licenses : [];
+      const fallbackBoard = getStateBoardLink(fallbackState || "NY");
+      const licHtml = licenses.length ? `
+        <div class="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="text-[10px] font-bold uppercase tracking-wide text-slate-600">State License(s) on File in NPPES</span>
+            <span class="text-[10px] text-slate-500">Self-reported — confirm expiration on state board</span>
+          </div>
+          <div class="space-y-1.5">
+            ${licenses.map((l) => {
+              const board = getStateBoardLink(l.state || fallbackState);
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200 text-[11px]">
+                  <div class="min-w-0">
+                    <span class="font-bold text-slate-900">${esc(l.state || "—")} #</span>
+                    <button type="button" class="copy-lic font-mono font-bold text-orange-700 hover:underline" data-val="${esc(l.number)}">${esc(l.number)} (Copy)</button>
+                    ${l.primary ? `<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">Primary</span>` : ""}
+                    ${l.desc ? `<div class="text-[10px] text-slate-500 truncate">${esc(l.desc)}</div>` : ""}
+                  </div>
+                  <a href="${esc(board.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-semibold transition">${esc(board.label)} ↗</a>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      ` : `
+        <div class="p-2.5 rounded-lg bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span class="text-slate-600">No state license # listed in NPPES taxonomies — verify directly on state board:</span>
+          <a href="${esc(fallbackBoard.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-semibold transition">${esc(fallbackBoard.label)} ↗</a>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-900">Live Credential Check • NPI <span class="font-mono">${esc(npi)}</span></div>
+            <button type="button" class="close-cred-drawer text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100">Hide</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${npiHtml}
+            ${medHtml}
+            ${nyrxHtml}
+          </div>
+          ${licHtml}
+          <div class="pt-1.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+            <div class="flex flex-wrap items-center gap-3 font-semibold">
+              <a href="https://exclusions.oig.hhs.gov/" target="_blank" rel="noopener noreferrer" class="text-rose-700 hover:underline">OIG LEIE Exclusions ↗</a>
+              <a href="https://apps.deadiversion.usdoj.gov/webforms2/spring/validationLogin" target="_blank" rel="noopener noreferrer" class="text-indigo-700 hover:underline">DEA CSA Portal ↗</a>
+              <button type="button" class="jump-dea-calc text-orange-700 hover:underline">DEA # Checksum Tool ↓</button>
+            </div>
+            <span class="text-[10px] text-slate-500">Live federal &amp; NY checks</span>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".copy-lic").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.val, "License #")));
+      const closeBtn = container.querySelector(".close-cred-drawer");
+      if (closeBtn) closeBtn.addEventListener("click", () => container.classList.add("hidden"));
+      const jumpDea = container.querySelector(".jump-dea-calc");
+      if (jumpDea) {
+        jumpDea.addEventListener("click", () => {
+          const deaEl = document.getElementById("dea-input");
+          if (deaEl) {
+            deaEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            deaEl.focus();
+          }
+        });
+      }
+    }
+
     function wireProviderCards(out) {
       out.querySelectorAll(".copy-npi").forEach((b) => b.addEventListener("click", () => copyText(b.dataset.val, "NPI")));
+      out.querySelectorAll(".verify-creds-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const card = b.closest(".prov-card");
+          const drawer = card && card.querySelector(".cred-check-drawer");
+          if (!drawer) return;
+          if (!drawer.classList.contains("hidden") && drawer.dataset.loaded === "1") {
+            drawer.classList.add("hidden");
+            return;
+          }
+          drawer.dataset.loaded = "1";
+          verifyProviderCredentials(b.dataset.npi || "", b.dataset.state || "NY", drawer);
+        });
+      });
       out.querySelectorAll(".find-sup-md-btn").forEach((b) => {
         b.addEventListener("click", () => {
           const card = b.closest(".prov-card");
@@ -6532,12 +6796,14 @@
                 ${pa.fax ? `<span class="text-slate-600">📠 ${esc(fmtPhone(pa.fax))}</span>` : ""}
               </div>
               ${addrStr ? `<div class="text-[11px] text-slate-600">📍 ${esc(addrStr)}</div>` : ""}
-              <div>
+              <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" class="find-sup-md-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition"
                   data-npi="${esc(pa.npi)}" data-name="${esc(pa.name)}" data-addr="${esc(pa.address)}" data-city="${esc(pa.city)}" data-state="${esc(pa.state)}" data-zip="${esc(pa.zip)}" data-phone="${esc(pa.phone)}" data-fax="${esc(pa.fax)}">
                   Find Supervising / Clinic MDs
                 </button>
+                ${pa.npi ? `<button type="button" class="verify-creds-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-semibold transition" data-npi="${esc(pa.npi)}" data-state="${esc(pa.state || "NY")}">Verify Credentials</button>` : ""}
               </div>
+              <div class="cred-check-drawer hidden"></div>
               <div class="clinic-md-drawer hidden"></div>
             </div>
           `;
@@ -6593,14 +6859,16 @@
                   ${ph ? `<a href="tel:${esc(r.telephone_number)}" class="font-semibold text-emerald-700 hover:underline">📞 ${esc(ph)}</a>` : ""}
                 </div>
                 ${addr ? `<div class="text-[11px] text-slate-600">📍 ${esc(addr)}${r.county ? ` (${esc(r.county)} Co.)` : ""}</div>` : ""}
-                ${r.service_address ? `
-                  <div class="pt-0.5">
+                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  ${r.npi ? `<button type="button" class="verify-creds-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-semibold transition" data-npi="${esc(r.npi)}" data-state="${esc(r.state || "NY")}">Verify Credentials</button>` : ""}
+                  ${r.service_address ? `
                     <button type="button" class="find-sup-md-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${midLevel ? "bg-indigo-600 hover:bg-indigo-700 text-white" : "bg-slate-200 hover:bg-indigo-100 text-slate-700 hover:text-indigo-900"}"
                       data-npi="${esc(r.npi || "")}" data-name="${esc(r.mmis_name || "")}" data-addr="${esc(r.service_address || "")}" data-city="${esc(r.city || "")}" data-state="${esc(r.state || "NY")}" data-zip="${esc(r.zip_code || "")}" data-phone="${esc(r.telephone_number || "")}">
                       ${midLevel ? "Find Supervising / Clinic MDs" : "Same-Clinic MDs"}
                     </button>
-                  </div>
-                ` : ""}
+                  ` : ""}
+                </div>
+                <div class="cred-check-drawer hidden"></div>
                 <div class="clinic-md-drawer hidden"></div>
               </div>
             `;
@@ -6640,6 +6908,12 @@
             const tax = (p.taxonomies || []).find((t) => t.primary) || (p.taxonomies || [])[0] || {};
             const addr = [locAddr.address_1, locAddr.city, locAddr.state, locAddr.postal_code].filter(Boolean).join(", ");
             const midLevel = isMidLevelProvider(tax.desc, b.credential);
+            const npiSt = String(b.status || "").toUpperCase();
+            const npiBadge = npiSt === "A"
+              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Active NPI</span>`
+              : npiSt === "D"
+                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">DEACTIVATED NPI</span>`
+                : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">NPPES</span>`;
             return `
               <div class="prov-card p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
@@ -6647,7 +6921,7 @@
                     <div class="text-sm font-bold text-slate-900">${esc(name)}</div>
                     <div class="text-[11px] text-slate-600">${esc(tax.desc || "")}${tax.license ? ` • Lic: ${esc(tax.license)} (${esc(tax.state || "")})` : ""}</div>
                   </div>
-                  <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">NPPES</span>
+                  <div class="flex flex-wrap items-center gap-1 shrink-0">${npiBadge}</div>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 text-[11px]">
                   <button type="button" class="copy-npi font-mono font-semibold text-orange-700 hover:underline" data-val="${esc(p.number)}">NPI: ${esc(p.number)} (Copy)</button>
@@ -6655,14 +6929,16 @@
                   ${locAddr.fax_number ? `<span class="text-slate-600">📠 Fax: ${esc(fmtPhone(locAddr.fax_number))}</span>` : ""}
                 </div>
                 ${addr ? `<div class="text-[11px] text-slate-600">📍 ${esc(addr)}</div>` : ""}
-                ${locAddr.address_1 ? `
-                  <div class="pt-0.5">
+                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <button type="button" class="verify-creds-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-semibold transition" data-npi="${esc(p.number)}" data-state="${esc(locAddr.state || tax.state || st || "NY")}">Verify Credentials</button>
+                  ${locAddr.address_1 ? `
                     <button type="button" class="find-sup-md-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${midLevel ? "bg-indigo-600 hover:bg-indigo-700 text-white" : "bg-slate-200 hover:bg-indigo-100 text-slate-700 hover:text-indigo-900"}"
                       data-npi="${esc(p.number)}" data-name="${esc(name)}" data-addr="${esc(locAddr.address_1 || "")}" data-city="${esc(locAddr.city || "")}" data-state="${esc(locAddr.state || st || "")}" data-zip="${esc(locAddr.postal_code || "")}" data-phone="${esc(locAddr.telephone_number || "")}" data-fax="${esc(locAddr.fax_number || "")}">
                       ${midLevel ? "Find Supervising / Clinic MDs" : "Same-Clinic MDs"}
                     </button>
-                  </div>
-                ` : ""}
+                  ` : ""}
+                </div>
+                <div class="cred-check-drawer hidden"></div>
                 <div class="clinic-md-drawer hidden"></div>
               </div>
             `;
