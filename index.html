@@ -6387,12 +6387,13 @@
       container.classList.remove("hidden");
       container.innerHTML = `<div class="mt-2 p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 font-medium">Checking live CMS NPPES status, State License #s, Medicare PECOS (Part B / DME / Opt-Out), and NYRx Medicaid enrollment…</div>`;
 
+      try {
       const [credsRes, nyrxRes] = await Promise.allSettled([
         fetch(`./api/npi?mode=creds&npi=${encodeURIComponent(npi)}`).then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
         }),
-        fetch(`https://health.data.ny.gov/resource/keti-qx5t.json?$where=${encodeURIComponent(`npi='${escSql(npi)}'`)}&$limit=5`).then((r) => {
+        fetch(`https://health.data.ny.gov/resource/keti-qx5t.json?$where=${encodeURIComponent(`npi='${npi}'`)}&$limit=5`).then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
         })
@@ -6592,6 +6593,9 @@
             deaEl.focus();
           }
         });
+      }
+      } catch (err) {
+        container.innerHTML = `<div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Credential check error: ${esc(err && err.message ? err.message : "Unable to load")}.</div>`;
       }
     }
 

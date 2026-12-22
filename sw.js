@@ -1,4 +1,4 @@
-const APP_VERSION = "v24";
+const APP_VERSION = "v24.1";
 const CACHE_NAME = `bench-ny-rx-${APP_VERSION}`;
 const APP_SHELL = [
   "./",
