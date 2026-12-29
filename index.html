@@ -889,7 +889,7 @@
     <!-- ==================== TAB 2: NYRx / MEDICAID ==================== -->
     <section id="panel-nyrx" class="tab-panel hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <!-- 5-State Medicaid Switcher -->
+        <!-- 5-State Medicaid & Medicare Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div class="flex flex-wrap items-center gap-1.5" id="medicaid-state-bar">
             <button type="button" class="mc-state-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-600 text-white shadow-sm transition" data-state="NY">NY • NYRx</button>
@@ -897,8 +897,9 @@
             <button type="button" class="mc-state-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-state="OH">OH • ODM SPBM</button>
             <button type="button" class="mc-state-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-state="PA">PA • DHS</button>
             <button type="button" class="mc-state-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-state="CO">CO • Health First</button>
+            <button type="button" id="mc-btn-medicare" class="mc-state-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-state="MEDICARE">Medicare Part B &amp; GLP-1 Bridge</button>
           </div>
-          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">5 States • ~12,500 PDL Entries (2026)</span>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">5 States • ~12,500 PDL + Medicare B / GLP-1</span>
         </div>
 
         <!-- NYRx Wrapper -->
@@ -1177,6 +1178,191 @@
 
           <!-- State DUR & POS Rejects Sub-view -->
           <div id="sm-dur-view" class="hidden space-y-4"></div>
+        </div>
+
+        <!-- Medicare Part B & GLP-1 Bridge View -->
+        <div id="mc-view-medicare" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Medicare Part B &amp; GLP-1 Bridge</h2>
+              <p class="text-xs text-slate-500">CMS GLP-1 Bridge Program (Jul 1, 2026 – Dec 31, 2027) &amp; DMEPOS Jurisdiction A (NY — Noridian) Error Resolution</p>
+            </div>
+            <div class="bench-seg-bar flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start" id="med-sec-bar">
+              <button type="button" class="med-sec-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm" data-sec="ALL">All Sections</button>
+              <button type="button" class="med-sec-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-sec="BRIDGE">GLP-1 Bridge</button>
+              <button type="button" class="med-sec-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900" data-sec="PARTB">Part B / DMEPOS</button>
+            </div>
+          </div>
+
+          <!-- ==================== SECTION 1: MEDICARE GLP-1 BRIDGE PROGRAM ==================== -->
+          <div id="med-sec-bridge" class="space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">1. Medicare GLP-1 Bridge Program <span class="text-xs font-semibold text-orange-700">(July 1, 2026 – Dec 31, 2027)</span></h3>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">CMS Demo • Flat $50/mo</span>
+            </div>
+
+            <!-- Quick Billing Banner -->
+            <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-orange-900">Quick Billing Banner (1-Tap Copy)</span>
+                <a href="mailto:glp1demo@cms.hhs.gov" class="text-[11px] font-semibold text-orange-800 hover:underline">Tech Support: glp1demo@cms.hhs.gov</a>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-white border border-orange-200 space-y-1">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">BIN / PCN</div>
+                  <div class="flex flex-wrap items-center gap-2 font-mono font-bold text-slate-900">
+                    <button type="button" class="med-copy-btn text-orange-700 hover:underline" data-val="028918" data-lbl="BIN">BIN: 028918</button>
+                    <span class="text-slate-400">|</span>
+                    <button type="button" class="med-copy-btn text-orange-700 hover:underline" data-val="MEDDGLP1BR" data-lbl="PCN">PCN: MEDDGLP1BR</button>
+                  </div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-orange-200 space-y-0.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">Member ID</div>
+                  <div class="font-semibold text-slate-900">11-char Medicare MBI</div>
+                  <div class="text-[11px] text-slate-600">Or E1 lookup w/ last 4 SSN</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-orange-200 space-y-0.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">Patient Copay</div>
+                  <div class="font-bold text-emerald-800">Flat $50/mo</div>
+                  <div class="text-[11px] text-slate-600">Even w/ Extra Help; no coupons; does NOT count toward Part D OOP/deductible</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-white border border-orange-200 space-y-0.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-500">Days’ Supply Limit</div>
+                  <div class="font-bold text-slate-900">28- or 30-day fills ONLY</div>
+                  <div class="text-[11px] text-slate-600">No 90-day fills under Bridge</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Covered Drugs + Eligibility & Hard Exclusions -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <!-- Covered Drugs Card -->
+              <div class="lg:col-span-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wide text-emerald-900">Covered Drugs (3 Agents)</div>
+                <ul class="space-y-2 text-xs text-emerald-950">
+                  <li class="p-2 rounded-lg bg-white border border-emerald-200">
+                    <div class="font-bold text-slate-900">Wegovy&reg; <span class="font-normal text-slate-600">(semaglutide)</span></div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Injection <strong>or</strong> oral tablet</div>
+                  </li>
+                  <li class="p-2 rounded-lg bg-white border border-amber-300">
+                    <div class="font-bold text-slate-900">Zepbound&reg; <span class="font-normal text-slate-600">(tirzepatide)</span></div>
+                    <div class="text-[11px] font-bold text-rose-700 mt-0.5">KwikPen&reg; ONLY — single-dose pens &amp; vials NOT covered!</div>
+                  </li>
+                  <li class="p-2 rounded-lg bg-white border border-emerald-200">
+                    <div class="font-bold text-slate-900">Foundayo&reg; <span class="font-normal text-slate-600">(orforglipron)</span></div>
+                    <div class="text-[11px] text-slate-600 mt-0.5">Oral tablet</div>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Eligibility & Hard Exclusions Card -->
+              <div class="lg:col-span-8 p-4 rounded-xl bg-white border border-slate-200 space-y-3 text-xs">
+                <div class="text-xs font-bold uppercase tracking-wide text-slate-700">Eligibility, BMI Criteria, Hard Exclusions &amp; PA Workflow</div>
+
+                <div class="p-3 rounded-lg bg-rose-50 border border-rose-200 space-y-1">
+                  <div class="text-[11px] font-bold uppercase text-rose-800">Hard Exclusions — Route to Part D, NOT Bridge</div>
+                  <p class="text-rose-950 leading-relaxed">
+                    <strong>Type 2 diabetes</strong>, <strong>moderate-to-severe OSA</strong>, or <strong>noncirrhotic MASH (NASH) with moderate-to-advanced fibrosis</strong> — bill the patient’s Part D plan, NOT the GLP-1 Bridge.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                    <div class="text-[11px] font-bold text-slate-900">Eligible Part D Plan Required</div>
+                    <p class="text-slate-700 leading-relaxed">
+                      <strong>Eligible:</strong> PDP, MA-PD (HMO/PPO), SNP, EGWP, LI NET (dual-eligibles OK).<br />
+                      <strong>Excluded:</strong> PFFS, Cost, or PACE plans without Part D PDP.
+                    </p>
+                  </div>
+                  <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-200 space-y-1">
+                    <div class="text-[11px] font-bold text-indigo-900">BMI Criteria (Age &ge;18 at Initiation)</div>
+                    <ul class="space-y-0.5 text-indigo-950 leading-relaxed">
+                      <li>&bull; <strong>BMI &ge;35</strong> (alone); <strong>OR</strong></li>
+                      <li>&bull; <strong>BMI &ge;30</strong> + HFpEF, uncontrolled HTN, or CKD stage 3a+; <strong>OR</strong></li>
+                      <li>&bull; <strong>BMI &ge;27</strong> + prediabetes, prior MI, prior stroke, or symptomatic PAD.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 space-y-1">
+                  <div class="text-[11px] font-bold text-amber-900">PA Workflow (72-Hr Turnaround)</div>
+                  <p class="text-amber-950 leading-relaxed">
+                    Transmit claim to <strong class="font-mono">028918 / MEDDGLP1BR</strong> &rarr; eligible claim rejects for PA &rarr; submit ePA or fax (72-hr turnaround). <strong>Refills &amp; dose titrations of the SAME drug do NOT need a new PA</strong> (new PA required only when switching drugs).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== SECTION 2: MEDICARE PART B / DMEPOS (JURISDICTION A — NY) ==================== -->
+          <div id="med-sec-partb" class="space-y-3.5 pt-2 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <h3 class="text-sm font-bold text-slate-900">2. Medicare Part B / DMEPOS Billing &amp; Error Resolution <span class="text-xs font-semibold text-indigo-700">(Jurisdiction A — NY)</span></h3>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Noridian DME MAC • JA</span>
+            </div>
+
+            <!-- Top Contacts & Rules Card -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <a href="tel:18664199458" class="p-3 rounded-xl bg-orange-50 border border-orange-200 hover:bg-orange-100 transition block space-y-1">
+                <div class="text-[10px] font-bold uppercase text-orange-800">NY DME MAC (Jurisdiction A)</div>
+                <div class="text-sm font-extrabold text-slate-900 font-mono">1-866-419-9458</div>
+                <div class="text-[11px] text-slate-700"><strong>Noridian Healthcare Solutions</strong> • M–F 8a–5p ET; <strong>24/7 IVR</strong> for Eligibility, Claims, Same &amp; Similar.</div>
+              </a>
+
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+                <div class="text-[10px] font-bold uppercase text-emerald-800">Modifiers &amp; Strip Caps</div>
+                <div class="text-[11px] text-emerald-950 leading-relaxed">
+                  <strong>KX</strong> (insulin-treated): up to <strong>300 strips &amp; 300 lancets / 90d</strong>.<br />
+                  <strong>KS</strong> (non-insulin): up to <strong>100 strips &amp; 100 lancets / 90d</strong>.<br />
+                  Max 90-day dispense; new SWO/Rx every <strong>12 months</strong>.
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+                <div class="text-[10px] font-bold uppercase text-amber-800">Refill Contact Rule (No Auto-Refills)</div>
+                <div class="text-[11px] text-amber-950 leading-relaxed">
+                  Contact patient/rep within <strong>30 calendar days</strong> before current supply ends, document affirmative need, and deliver/ship <strong>no sooner than 10 calendar days</strong> before supply runs out.
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+                <div class="text-[10px] font-bold uppercase text-indigo-800">Part B vs. Part D Split</div>
+                <div class="text-[11px] text-indigo-950 leading-relaxed">
+                  <strong>Part B:</strong> BGMs/strips/lancets/CGMs, nebulizer meds, pump insulin, covered transplant immunosuppressants, Flu / Pneumococcal / COVID-19 / high-risk Hep B vaccines.<br />
+                  <strong>Part D:</strong> RSV, Shingrix, Tdap.
+                </div>
+              </div>
+            </div>
+
+            <!-- Searchable Reject & Denial Resolution Table -->
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs font-bold uppercase tracking-wide text-slate-800">Part B / DMEPOS Reject &amp; Denial Resolution Guide</h4>
+                  <p class="text-[11px] text-slate-500">Filter instantly by reject code (MA37, 65, 56, 70, 79, CO-16, CO-97) or issue (snowbird, Part C, PECOS, Shingrix, Same &amp; Similar)</p>
+                </div>
+                <span id="medb-reject-count" class="text-[11px] font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full self-start shrink-0">10 Edits</span>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input id="medb-reject-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search reject code or keyword (e.g., MA37, address, 65, Part C, 56, 70, 79, CO-16, CO-97, same & similar)..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
+                </div>
+                <div class="flex flex-wrap items-center gap-1" id="medb-cat-bar">
+                  <button type="button" class="medb-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-orange-600 text-white" data-cat="ALL">All</button>
+                  <button type="button" class="medb-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100" data-cat="POS">POS (56/65/70/79)</button>
+                  <button type="button" class="medb-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100" data-cat="CO">CO / RARC</button>
+                </div>
+              </div>
+
+              <div id="medb-reject-list" class="space-y-2"></div>
+
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950 font-medium">
+                <strong class="text-rose-800">Billing Compliance Note:</strong> <strong>“CO” (Contractual Obligation)</strong> adjustments <strong>cannot be billed to the patient</strong> — they must be corrected, appealed, or written off.
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -4540,13 +4726,22 @@
           ? "mc-state-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-600 text-white shadow-sm transition"
           : "mc-state-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
       });
+      const medView = document.getElementById("mc-view-medicare");
       if (stCode === "NY") {
         document.getElementById("mc-view-ny").classList.remove("hidden");
         document.getElementById("mc-view-other").classList.add("hidden");
+        if (medView) medView.classList.add("hidden");
+        return;
+      }
+      if (stCode === "MEDICARE") {
+        document.getElementById("mc-view-ny").classList.add("hidden");
+        document.getElementById("mc-view-other").classList.add("hidden");
+        if (medView) medView.classList.remove("hidden");
         return;
       }
       document.getElementById("mc-view-ny").classList.add("hidden");
       document.getElementById("mc-view-other").classList.remove("hidden");
+      if (medView) medView.classList.add("hidden");
       const meta = STATE_META[stCode];
       document.getElementById("sm-title").textContent = meta.title;
       document.getElementById("sm-subtitle").innerHTML = meta.subtitle;
@@ -5013,6 +5208,172 @@
     document.getElementById("sm-sub-pdl").addEventListener("click", () => setSmSub("pdl"));
     document.getElementById("sm-sub-info").addEventListener("click", () => setSmSub("info"));
     document.getElementById("sm-sub-dur").addEventListener("click", () => setSmSub("dur"));
+
+    // ---- Medicare Part B / DMEPOS & GLP-1 Bridge Interactions ----
+    const MEDB_REJECTS = [
+      {
+        code: "RARC MA37",
+        title: "Pt Address Incorrect / Check Card",
+        cats: ["CO"],
+        badge: "bg-amber-100 text-amber-900",
+        detail: "Strip punctuation (., , # /), replace PO Box with physical street address, match exact MBI & name on red-white-blue Medicare card (no nicknames/extra suffixes), and check for snowbird/out-of-state/recent move (DMEPOS routes by permanent residence on file w/ Social Security — patient updates via ssa.gov or 1-800-772-1213; verify via Noridian IVR 1-866-419-9458).",
+        links: [
+          { label: "Call SSA 1-800-772-1213", href: "tel:18007721213" },
+          { label: "Noridian IVR 1-866-419-9458", href: "tel:18664199458" },
+          { label: "ssa.gov ↗", href: "https://www.ssa.gov/", external: true }
+        ],
+        keywords: "ma37 address incorrect check card punctuation po box mbi red white blue nickname suffix snowbird out of state move permanent residence social security ssa noridian"
+      },
+      {
+        code: "POS 65 / CO-109",
+        title: "Patient Not Covered / Part C Active",
+        cats: ["POS", "CO"],
+        badge: "bg-rose-100 text-rose-800",
+        detail: "#1 retail trap — Medicare Advantage (Part C) active. Do NOT bill Original Part B; re-verify eligibility and bill Part C medical/DME or MA-PD plan.",
+        keywords: "pos 65 co-109 co109 patient not covered part c medicare advantage ma-pd hmo ppo original part b eligibility"
+      },
+      {
+        code: "POS 56",
+        title: "Non-Matched Prescriber NPI",
+        cats: ["POS"],
+        badge: "bg-orange-100 text-orange-800",
+        detail: "Confirm individual Type 1 NPI (not group NPI) and active PECOS ordering/referring enrollment (not on CMS Preclusion List).",
+        keywords: "pos 56 non-matched prescriber npi type 1 group pecos ordering referring preclusion list"
+      },
+      {
+        code: "POS 70",
+        title: "Product Not Covered / Part B vs. D",
+        cats: ["POS"],
+        badge: "bg-indigo-100 text-indigo-800",
+        detail: "Verify Part B vs. Part D routing (e.g., Shingrix/RSV -> Part D; nebulizer meds/immunosuppressants -> confirm B vs. D) and NDC-to-HCPCS crosswalk.",
+        keywords: "pos 70 product not covered part b part d shingrix rsv tdap nebulizer immunosuppressant transplant vaccine ndc hcpcs crosswalk"
+      },
+      {
+        code: "POS 79",
+        title: "Refill Too Soon",
+        cats: ["POS"],
+        badge: "bg-amber-100 text-amber-900",
+        detail: "Enforce 10-calendar-day early delivery rule and 90-day strip/lancet caps (300 KX insulin / 100 KS non-insulin).",
+        keywords: "pos 79 refill too soon 10 calendar day delivery 30 day contact 90 day strip lancet cap 300 kx 100 ks"
+      },
+      {
+        code: "CO-16 / CO-252",
+        title: "Missing Info or Documentation",
+        cats: ["CO"],
+        badge: "bg-amber-100 text-amber-900",
+        detail: "Check remark codes for missing KX/KS modifier, missing/invalid ICD-10-CM diagnosis, or missing SWO/chart notes; correct and resubmit.",
+        keywords: "co-16 co16 co-252 co252 missing info documentation remark kx ks modifier icd-10 icd10 diagnosis swo standard written order chart notes"
+      },
+      {
+        code: "CO-22",
+        title: "Coordination of Benefits",
+        cats: ["CO"],
+        badge: "bg-indigo-100 text-indigo-800",
+        detail: "Another payer is primary (employer/commercial, auto, workers' comp); bill primary first, then secondary w/ primary EOB.",
+        keywords: "co-22 co22 cob coordination of benefits primary payer employer commercial auto workers comp secondary eob"
+      },
+      {
+        code: "CO-50 / CO-11",
+        title: "Medical Necessity / Diagnosis Mismatch",
+        cats: ["CO"],
+        badge: "bg-rose-100 text-rose-800",
+        detail: "Confirm covered ICD-10 supported by prescriber order/LCD (never guess ICD-10); verify high-utilization or CGM LCD criteria.",
+        keywords: "co-50 co50 co-11 co11 medical necessity diagnosis mismatch icd-10 icd10 lcd high utilization cgm continuous glucose monitor"
+      },
+      {
+        code: "CO-97",
+        title: "Bundled / Same & Similar Equipment",
+        cats: ["CO"],
+        badge: "bg-orange-100 text-orange-800",
+        detail: "Run Same & Similar check via Noridian IVR/portal (1-866-419-9458) for overlapping meter/CGM or supplies from another supplier.",
+        links: [{ label: "Noridian Same & Similar IVR 1-866-419-9458", href: "tel:18664199458" }],
+        keywords: "co-97 co97 bundled same and similar equipment meter bgm cgm overlapping supplier noridian ivr"
+      },
+      {
+        code: "CO-197",
+        title: "Missing Prior Authorization",
+        cats: ["CO"],
+        badge: "bg-rose-100 text-rose-800",
+        detail: "Confirm whether DMEPOS PA or Part B-vs-D coverage determination is required before rebilling.",
+        keywords: "co-197 co197 missing prior authorization pa dmepos part b vs d coverage determination"
+      }
+    ];
+
+    let activeMedBCat = "ALL";
+    function renderMedBRejects() {
+      const listEl = document.getElementById("medb-reject-list");
+      const countEl = document.getElementById("medb-reject-count");
+      const qRaw = (document.getElementById("medb-reject-search")?.value || "").trim().toLowerCase();
+      if (!listEl) return;
+
+      const tokens = qRaw ? qRaw.split(/\s+/).filter(Boolean) : [];
+      const matches = MEDB_REJECTS.filter((item) => {
+        if (activeMedBCat !== "ALL" && !item.cats.includes(activeMedBCat)) return false;
+        if (!tokens.length) return true;
+        const hay = `${item.code} ${item.title} ${item.detail} ${item.keywords}`.toLowerCase();
+        return tokens.every((t) => hay.includes(t));
+      });
+
+      if (countEl) {
+        countEl.textContent = matches.length === MEDB_REJECTS.length
+          ? `${MEDB_REJECTS.length} Edits`
+          : `${matches.length} of ${MEDB_REJECTS.length} Edits`;
+      }
+
+      if (!matches.length) {
+        listEl.innerHTML = `<div class="p-5 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-500">No Part B / DMEPOS reject matched <strong>"${esc(qRaw)}"</strong>. Try <em>MA37</em>, <em>65</em>, <em>56</em>, <em>70</em>, <em>79</em>, <em>CO-16</em>, or <em>CO-97</em>.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map((item) => `
+        <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${item.badge}">${esc(item.code)}</span>
+              <span class="font-bold text-slate-900">${esc(item.title)}</span>
+            </div>
+          </div>
+          <p class="text-slate-700 leading-relaxed">${esc(item.detail)}</p>
+          ${item.links && item.links.length ? `
+            <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
+              ${item.links.map((lk) => `<a href="${esc(lk.href)}"${lk.external ? ' target="_blank" rel="noopener noreferrer"' : ""} class="inline-flex items-center px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 font-semibold transition">${esc(lk.label)}</a>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    const medbSearchEl = document.getElementById("medb-reject-search");
+    if (medbSearchEl) medbSearchEl.addEventListener("input", renderMedBRejects);
+    document.querySelectorAll(".medb-cat-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeMedBCat = b.dataset.cat || "ALL";
+        document.querySelectorAll(".medb-cat-btn").forEach((x) => {
+          x.className = x === b
+            ? "medb-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-orange-600 text-white"
+            : "medb-cat-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100";
+        });
+        renderMedBRejects();
+      });
+    });
+    document.querySelectorAll(".med-sec-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const sec = b.dataset.sec || "ALL";
+        document.querySelectorAll(".med-sec-btn").forEach((x) => {
+          x.className = x === b
+            ? "med-sec-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm"
+            : "med-sec-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+        });
+        const br = document.getElementById("med-sec-bridge");
+        const pb = document.getElementById("med-sec-partb");
+        if (br) br.classList.toggle("hidden", sec === "PARTB");
+        if (pb) pb.classList.toggle("hidden", sec === "BRIDGE");
+      });
+    });
+    document.querySelectorAll(".med-copy-btn").forEach((b) => {
+      b.addEventListener("click", () => copyText(b.dataset.val, b.dataset.lbl || "Value"));
+    });
+    renderMedBRejects();
 
     // ==================== TAB 3: OPIOID MME CALCULATOR ====================
     let mmeEntries = [{ id: 1, drug: "oxycodone", strength: 10, perDay: 3 }];
