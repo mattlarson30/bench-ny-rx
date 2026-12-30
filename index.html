@@ -4729,14 +4729,21 @@
       }
       let moaExtractRaw = moaSrc;
       if (!moaExtractRaw && clinPharmSrc) {
-        const subMoa = clinPharmSrc.match(/(?:12\.1\s+)?Mechanism\s+of\s+Action\b([\s\S]*?)(?=\b12\.2\b|\bPharmacodynamics\b|\bPharmacokinetics\b|\bMicrobiology\b|$)/i);
-        moaExtractRaw = subMoa ? subMoa[1] : clinPharmSrc.slice(0, 1400);
+        // Match only true section headings ("12.1 Mechanism of Action" or Title/ALL-CAPS heading not followed by prose like "of"/"is")
+        const subMoa = clinPharmSrc.match(/(?:^|[\s.])(?:12\.1\s+)?(?:Mechanism\s+of\s+Action|MECHANISM\s+OF\s+ACTION)(?!\s+(?:of|is|are|has|have|in|by|for|was|were|remains|appears|involves)\b)\s*[:\-]?\s*([\s\S]*?)(?=\b12\.[2-9]\b|\b(?:Pharmacodynamics|PHARMACODYNAMICS|Pharmacokinetics|PHARMACOKINETICS|Microbiology|MICROBIOLOGY)\b|$)/);
+        if (subMoa && subMoa[1].trim().length >= 25) {
+          moaExtractRaw = subMoa[1];
+        } else {
+          const pkCut = clinPharmSrc.search(/\b(?:12\.[2-9]|Pharmacodynamics|PHARMACODYNAMICS|Pharmacokinetics|PHARMACOKINETICS|Microbiology|MICROBIOLOGY)\b/);
+          moaExtractRaw = pkCut >= 60 ? clinPharmSrc.slice(0, pkCut) : clinPharmSrc.slice(0, 1400);
+        }
       }
       const moaClean = moaExtractRaw
-        .replace(/^\s*(?:12\s+CLINICAL\s+PHARMACOLOGY\s*)?(?:12\.1\s+)?(?:Mechanism\s+of\s+Action|Clinical\s+Pharmacology)\s*[:\-]?\s*/i, "")
+        .replace(/^\s*(?:12\s+)?(?:CLINICAL\s+PHARMACOLOGY|Clinical\s+Pharmacology)\s*[:\-]?\s*/, "")
+        .replace(/^\s*(?:12\.1\s+)?(?:Mechanism\s+of\s+Action|MECHANISM\s+OF\s+ACTION)(?!\s+(?:of|is|are|has|have|in|by|for|was|were|remains|appears|involves)\b)\s*[:\-]?\s*/, "")
         .trim();
       const moaSents = splitSplItems(moaClean).filter((s) => s.length >= 20 && !repackNoiseRe.test(s) && !isBareHeading(s));
-      const moaHits = dedupeTrimItems(moaSents, 2, 520);
+      const moaHits = dedupeTrimItems(moaSents, 2, 560);
       let moaFullText = "";
       if (moaSrc && clinPharmSrc && !clinPharmSrc.toLowerCase().includes(moaSrc.slice(0, 80).toLowerCase())) {
         moaFullText = `${moaSrc}\n\n${clinPharmSrc}`;
