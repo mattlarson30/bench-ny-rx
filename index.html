@@ -4603,6 +4603,583 @@
       return null;
     }
 
+    // Scientific Drug Class & Alternatives Catalog (58 high-yield classes + live openFDA EPC fallback)
+    const DRUG_CLASS_CATALOG = [
+      // --- Cardiovascular ---
+      {
+        id: "acei",
+        scientificName: "Angiotensin-Converting Enzyme (ACE) Inhibitor",
+        epc: ["angiotensin converting enzyme inhibitor"],
+        drugs: ["Lisinopril|Prinivil, Zestril", "Enalapril|Vasotec", "Ramipril|Altace", "Benazepril|Lotensin", "Quinapril|Accupril", "Fosinopril|Monopril", "Perindopril|Aceon", "Trandolapril|Mavik", "Captopril|Capoten"],
+        related: [{ label: "Related: Angiotensin II Receptor Blockers (ARBs — if ACEi cough)", drugs: ["Losartan|Cozaar", "Valsartan|Diovan", "Olmesartan|Benicar", "Irbesartan|Avapro", "Telmisartan|Micardis", "Candesartan|Atacand"] }]
+      },
+      {
+        id: "arb",
+        scientificName: "Angiotensin II Receptor Blocker (ARB / ARNI)",
+        epc: ["angiotensin 2 receptor blocker"],
+        drugs: ["Losartan|Cozaar", "Valsartan|Diovan", "Olmesartan|Benicar", "Irbesartan|Avapro", "Telmisartan|Micardis", "Candesartan|Atacand", "Azilsartan|Edarbi", "Sacubitril-Valsartan|Entresto"],
+        related: [{ label: "Related: ACE Inhibitors", drugs: ["Lisinopril", "Ramipril", "Enalapril", "Benazepril"] }]
+      },
+      {
+        id: "dhp-ccb",
+        scientificName: "Dihydropyridine Calcium Channel Blocker",
+        epc: ["dihydropyridine calcium channel blocker"],
+        drugs: ["Amlodipine|Norvasc", "Nifedipine|Procardia XL", "Felodipine|Plendil", "Nicardipine|Cardene", "Nisoldipine|Sular", "Isradipine"],
+        related: [{ label: "Related: Non-DHP CCBs (Rate-Lowering)", drugs: ["Diltiazem|Cardizem", "Verapamil|Calan"] }]
+      },
+      {
+        id: "nondhp-ccb",
+        scientificName: "Non-Dihydropyridine Calcium Channel Blocker",
+        epc: ["calcium channel blocker"],
+        drugs: ["Diltiazem|Cardizem, Tiazac", "Verapamil|Calan, Verelan"],
+        related: [{ label: "Related: Beta-Blockers & DHP CCBs", drugs: ["Metoprolol|Toprol XL", "Atenolol", "Amlodipine|Norvasc"] }]
+      },
+      {
+        id: "beta-blocker",
+        scientificName: "Beta-Adrenergic Receptor Antagonist (Beta-Blocker)",
+        epc: ["beta-adrenergic blocker"],
+        drugs: ["Metoprolol|Lopressor, Toprol XL", "Carvedilol|Coreg", "Atenolol|Tenormin", "Propranolol|Inderal", "Bisoprolol|Zebeta", "Nebivolol|Bystolic", "Labetalol|Trandate", "Nadolol|Corgard", "Sotalol|Betapace"],
+        related: [{ label: "Related: Rate-Control Alternatives", drugs: ["Diltiazem|Cardizem", "Verapamil", "Ivabradine|Corlanor"] }]
+      },
+      {
+        id: "loop-diuretic",
+        scientificName: "Loop Diuretic (Na-K-2Cl Cotransporter Inhibitor)",
+        epc: ["loop diuretic"],
+        drugs: ["Furosemide|Lasix", "Torsemide|Soaanz", "Bumetanide|Bumex", "Ethacrynic Acid|Edecrin"],
+        related: [{ label: "Related: Thiazide / K-Sparing Adjuncts", drugs: ["Metolazone|Zaroxolyn", "Hydrochlorothiazide", "Spironolactone|Aldactone"] }]
+      },
+      {
+        id: "thiazide",
+        scientificName: "Thiazide / Thiazide-Like Diuretic",
+        epc: ["thiazide"],
+        drugs: ["Hydrochlorothiazide|Microzide", "Chlorthalidone|Thalitone", "Indapamide|Lozol", "Metolazone|Zaroxolyn"],
+        related: [{ label: "Related: Loop & K-Sparing Diuretics", drugs: ["Furosemide|Lasix", "Spironolactone|Aldactone", "Triamterene"] }]
+      },
+      {
+        id: "k-sparing",
+        scientificName: "Mineralocorticoid Receptor Antagonist (K-Sparing Diuretic)",
+        epc: ["aldosterone antagonist", "potassium-sparing diuretic"],
+        drugs: ["Spironolactone|Aldactone", "Eplerenone|Inspra", "Finerenone|Kerendia", "Amiloride", "Triamterene"],
+        related: [{ label: "Related: Thiazide & Loop Diuretics", drugs: ["Hydrochlorothiazide", "Chlorthalidone", "Furosemide"] }]
+      },
+      {
+        id: "statin",
+        scientificName: "HMG-CoA Reductase Inhibitor (Statin)",
+        epc: ["hmg-coa reductase inhibitor"],
+        drugs: ["Atorvastatin|Lipitor", "Rosuvastatin|Crestor", "Simvastatin|Zocor", "Pravastatin|Pravachol", "Lovastatin|Altoprev", "Pitavastatin|Livalo", "Fluvastatin|Lescol"],
+        related: [{ label: "Related: Non-Statin Lipid-Lowering Agents", drugs: ["Ezetimibe|Zetia", "Bempedoic Acid|Nexletol", "Evolocumab|Repatha", "Alirocumab|Praluent", "Inclisiran|Leqvio", "Icosapent Ethyl|Vascepa", "Fenofibrate|Tricor"] }]
+      },
+      {
+        id: "non-statin-lipid",
+        scientificName: "Non-Statin Lipid-Lowering Agent",
+        drugs: ["Ezetimibe|Zetia", "Fenofibrate|Tricor", "Gemfibrozil|Lopid", "Icosapent Ethyl|Vascepa", "Omega-3-Acid Ethyl Esters|Lovaza", "Bempedoic Acid|Nexletol", "Evolocumab|Repatha", "Alirocumab|Praluent", "Inclisiran|Leqvio", "Cholestyramine|Questran", "Colesevelam|Welchol"],
+        related: [{ label: "Related: Statins", drugs: ["Atorvastatin|Lipitor", "Rosuvastatin|Crestor", "Pitavastatin|Livalo"] }]
+      },
+      {
+        id: "fxa-doac",
+        scientificName: "Direct Factor Xa Inhibitor (DOAC)",
+        epc: ["factor xa inhibitor"],
+        drugs: ["Apixaban|Eliquis", "Rivaroxaban|Xarelto", "Edoxaban|Savaysa"],
+        related: [{ label: "Related: Other Oral Anticoagulants", drugs: ["Dabigatran|Pradaxa", "Warfarin|Coumadin, Jantoven"] }]
+      },
+      {
+        id: "other-anticoag",
+        scientificName: "Oral Anticoagulant (Direct Thrombin Inhibitor / VKA)",
+        epc: ["vitamin k antagonist", "direct thrombin inhibitor"],
+        drugs: ["Dabigatran|Pradaxa", "Warfarin|Coumadin, Jantoven"],
+        related: [{ label: "Related: Direct Factor Xa Inhibitors (DOACs)", drugs: ["Apixaban|Eliquis", "Rivaroxaban|Xarelto", "Edoxaban|Savaysa"] }]
+      },
+      {
+        id: "p2y12",
+        scientificName: "P2Y12 Platelet Receptor Inhibitor (Antiplatelet)",
+        epc: ["p2y12 platelet inhibitor"],
+        drugs: ["Clopidogrel|Plavix", "Prasugrel|Effient", "Ticagrelor|Brilinta"],
+        related: [{ label: "Related: Other Antiplatelets", drugs: ["Aspirin", "Cilostazol|Pletal", "Dipyridamole"] }]
+      },
+      {
+        id: "nitrate",
+        scientificName: "Organic Nitrate (Vasodilator / Antianginal)",
+        epc: ["nitrate vasodilator"],
+        drugs: ["Nitroglycerin|Nitrostat, Nitro-Dur", "Isosorbide Mononitrate|Imdur", "Isosorbide Dinitrate|Isordil"],
+        related: [{ label: "Related: Antianginals", drugs: ["Ranolazine|Ranexa", "Amlodipine", "Metoprolol", "Diltiazem"] }]
+      },
+      {
+        id: "antiarrhythmic",
+        scientificName: "Antiarrhythmic Agent",
+        epc: ["antiarrhythmic"],
+        drugs: ["Amiodarone|Pacerone", "Flecainide|Tambocor", "Propafenone|Rythmol", "Dronedarone|Multaq", "Dofetilide|Tikosyn", "Sotalol|Betapace", "Digoxin|Lanoxin"],
+        related: [{ label: "Related: Rate-Control Agents", drugs: ["Metoprolol", "Diltiazem", "Verapamil"] }]
+      },
+      // --- Endocrine & Diabetes ---
+      {
+        id: "oral-steroid",
+        scientificName: "Systemic Glucocorticoid (Oral Corticosteroid)",
+        route: "oral",
+        epc: ["corticosteroid"],
+        drugs: ["Prednisone|Deltasone, Rayos", "Prednisolone|Orapred, Millipred", "Methylprednisolone|Medrol", "Dexamethasone|Decadron", "Hydrocortisone|Cortef", "Budesonide|Entocort, Uceris", "Fludrocortisone"],
+        related: [{ label: "Related: Non-Steroidal Anti-Inflammatories", drugs: ["Naproxen|Aleve", "Ibuprofen|Motrin", "Meloxicam|Mobic", "Celecoxib|Celebrex"] }]
+      },
+      {
+        id: "glp1",
+        scientificName: "GLP-1 / GIP Receptor Agonist (Incretin Mimetic)",
+        epc: ["glp-1 receptor agonist"],
+        drugs: ["Semaglutide|Ozempic, Wegovy, Rybelsus", "Tirzepatide|Mounjaro, Zepbound", "Dulaglutide|Trulicity", "Liraglutide|Victoza, Saxenda", "Exenatide|Bydureon BCise"],
+        related: [{ label: "Related: Oral T2D Classes (SGLT2i / DPP-4i / Biguanide)", drugs: ["Empagliflozin|Jardiance", "Dapagliflozin|Farxiga", "Sitagliptin|Januvia", "Metformin"] }]
+      },
+      {
+        id: "sglt2",
+        scientificName: "Sodium-Glucose Cotransporter-2 (SGLT2) Inhibitor",
+        epc: ["sodium-glucose cotransporter 2 inhibitor"],
+        drugs: ["Empagliflozin|Jardiance", "Dapagliflozin|Farxiga", "Canagliflozin|Invokana", "Ertugliflozin|Steglatro", "Bexagliflozin|Brenzavvy", "Sotagliflozin|Inpefa"],
+        related: [{ label: "Related: GLP-1 Agonists & DPP-4 Inhibitors", drugs: ["Semaglutide|Ozempic", "Tirzepatide|Mounjaro", "Sitagliptin|Januvia", "Linagliptin|Tradjenta"] }]
+      },
+      {
+        id: "dpp4",
+        scientificName: "Dipeptidyl Peptidase-4 (DPP-4) Inhibitor",
+        epc: ["dipeptidyl peptidase 4 inhibitor"],
+        drugs: ["Sitagliptin|Januvia", "Linagliptin|Tradjenta", "Saxagliptin|Onglyza", "Alogliptin|Nesina"],
+        related: [{ label: "Related: SGLT2 Inhibitors & GLP-1 Agonists", drugs: ["Empagliflozin|Jardiance", "Dapagliflozin|Farxiga", "Semaglutide|Rybelsus"] }]
+      },
+      {
+        id: "sulfonylurea",
+        scientificName: "Sulfonylurea (Insulin Secretagogue)",
+        epc: ["sulfonylurea"],
+        drugs: ["Glipizide|Glucotrol XL", "Glimepiride|Amaryl", "Glyburide|DiaBeta"],
+        related: [{ label: "Related: Lower-Hypoglycemia T2D Options", drugs: ["Metformin", "Empagliflozin|Jardiance", "Sitagliptin|Januvia", "Pioglitazone|Actos"] }]
+      },
+      {
+        id: "biguanide",
+        scientificName: "Biguanide Antihyperglycemic",
+        epc: ["biguanide"],
+        drugs: ["Metformin|Glucophage, Glumetza"],
+        related: [{ label: "Related: First-Line / Add-On T2D Classes", drugs: ["Empagliflozin|Jardiance", "Dapagliflozin|Farxiga", "Semaglutide|Ozempic", "Tirzepatide|Mounjaro", "Sitagliptin|Januvia"] }]
+      },
+      {
+        id: "insulin",
+        scientificName: "Insulin Analogue / Human Insulin",
+        epc: ["insulin"],
+        drugs: ["Insulin Glargine|Lantus, Basaglar, Semglee, Toujeo", "Insulin Degludec|Tresiba", "Insulin Icodec|Awiqli", "Insulin Efsitora|Onswik", "Insulin Lispro|Humalog, Lyumjev, Admelog", "Insulin Aspart|NovoLog, Fiasp", "Insulin Glulisine|Apidra", "Insulin Regular|Humulin R, Novolin R", "Insulin NPH|Humulin N, Novolin N"],
+        related: [{ label: "Related: Injectable GLP-1 Agonists", drugs: ["Semaglutide|Ozempic", "Tirzepatide|Mounjaro", "Dulaglutide|Trulicity"] }]
+      },
+      {
+        id: "thyroid",
+        scientificName: "Thyroid Hormone Replacement",
+        epc: ["thyroid hormone"],
+        drugs: ["Levothyroxine|Synthroid, Unithroid, Tirosint, Levoxyl", "Liothyronine|Cytomel", "Armour Thyroid|Desiccated Thyroid"],
+        related: []
+      },
+      {
+        id: "bisphosphonate",
+        scientificName: "Nitrogen-Containing Bisphosphonate (Antiresorptive)",
+        epc: ["bisphosphonate"],
+        drugs: ["Alendronate|Fosamax", "Risedronate|Actonel, Atelvia", "Ibandronate|Boniva", "Zoledronic Acid|Reclast"],
+        related: [{ label: "Related: Non-Bisphosphonate Osteoporosis Therapy", drugs: ["Denosumab|Prolia", "Raloxifene|Evista", "Teriparatide|Forteo"] }]
+      },
+      // --- Respiratory & Allergy ---
+      {
+        id: "saba",
+        scientificName: "Short-Acting Beta-2 Adrenergic Agonist (SABA)",
+        route: "inhaled",
+        epc: ["beta2-adrenergic agonist"],
+        drugs: ["Albuterol|ProAir, Ventolin, Proventil", "Levalbuterol|Xopenex"],
+        related: [{ label: "Related: AIR / SMART & Anticholinergic Inhalers", drugs: ["Budesonide-Formoterol|Symbicort", "Albuterol-Budesonide|Airsupra", "Ipratropium|Atrovent"] }]
+      },
+      {
+        id: "ics-inhaler",
+        scientificName: "Inhaled Corticosteroid (ICS / ICS-LABA / Triple)",
+        route: "inhaled",
+        drugs: ["Fluticasone|Flovent, Arnuity Ellipta", "Budesonide|Pulmicort", "Beclomethasone|QVAR RediHaler", "Mometasone|Asmanex", "Ciclesonide|Alvesco", "Fluticasone-Salmeterol|Advair, Wixela", "Budesonide-Formoterol|Symbicort", "Fluticasone-Vilanterol|Breo Ellipta", "Mometasone-Formoterol|Dulera", "Trelegy Ellipta", "Breztri Aerosphere"],
+        related: [{ label: "Related: Rescue & LAMA Controllers", drugs: ["Albuterol", "Tiotropium|Spiriva", "Montelukast|Singulair"] }]
+      },
+      {
+        id: "lama",
+        scientificName: "Long-Acting Muscarinic Antagonist (LAMA / LAMA-LABA)",
+        route: "inhaled",
+        epc: ["anticholinergic"],
+        drugs: ["Tiotropium|Spiriva", "Umeclidinium|Incruse Ellipta", "Aclidinium|Tudorza", "Revefenacin|Yupelri", "Anoro Ellipta", "Stiolto Respimat", "Bevespi Aerosphere"],
+        related: [{ label: "Related: Triple COPD Therapy", drugs: ["Trelegy Ellipta", "Breztri Aerosphere", "Albuterol"] }]
+      },
+      {
+        id: "nasal-steroid",
+        scientificName: "Intranasal Corticosteroid",
+        route: "nasal",
+        drugs: ["Fluticasone Propionate|Flonase", "Fluticasone Furoate|Flonase Sensimist", "Triamcinolone|Nasacort", "Mometasone|Nasonex", "Budesonide|Rhinocort", "Ciclesonide|Omnaris"],
+        related: [{ label: "Related: Nasal Antihistamines & Oral Antihistamines", drugs: ["Azelastine|Astepro", "Cetirizine|Zyrtec", "Fexofenadine|Allegra", "Loratadine|Claritin"] }]
+      },
+      {
+        id: "antihistamine",
+        scientificName: "Histamine H1-Receptor Antagonist (Antihistamine)",
+        epc: ["histamine-1 receptor antagonist"],
+        drugs: ["Cetirizine|Zyrtec", "Levocetirizine|Xyzal", "Loratadine|Claritin", "Desloratadine|Clarinex", "Fexofenadine|Allegra", "Diphenhydramine|Benadryl", "Hydroxyzine|Vistaril, Atarax", "Meclizine|Antivert", "Azelastine|Astepro"],
+        related: [{ label: "Related: Intranasal Steroids & Leukotriene Modifiers", drugs: ["Fluticasone|Flonase", "Triamcinolone|Nasacort", "Montelukast|Singulair"] }]
+      },
+      // --- GI ---
+      {
+        id: "ppi",
+        scientificName: "Proton Pump Inhibitor (PPI)",
+        epc: ["proton pump inhibitor"],
+        drugs: ["Omeprazole|Prilosec", "Pantoprazole|Protonix", "Esomeprazole|Nexium", "Lansoprazole|Prevacid", "Rabeprazole|AcipHex", "Dexlansoprazole|Dexilant"],
+        related: [{ label: "Related: H2 Blockers & PCABs", drugs: ["Famotidine|Pepcid", "Vonoprazan|Voquezna", "Sucralfate|Carafate"] }]
+      },
+      {
+        id: "h2ra",
+        scientificName: "Histamine H2-Receptor Antagonist (H2RA)",
+        epc: ["histamine-2 receptor antagonist"],
+        drugs: ["Famotidine|Pepcid", "Cimetidine|Tagamet", "Nizatidine"],
+        related: [{ label: "Related: Proton Pump Inhibitors (PPIs)", drugs: ["Omeprazole|Prilosec", "Pantoprazole|Protonix", "Esomeprazole|Nexium"] }]
+      },
+      {
+        id: "antiemetic",
+        scientificName: "Antiemetic (5-HT3 / Dopamine Antagonist)",
+        epc: ["serotonin-3 receptor antagonist"],
+        drugs: ["Ondansetron|Zofran", "Granisetron", "Promethazine|Phenergan", "Prochlorperazine|Compazine", "Metoclopramide|Reglan", "Scopolamine|Transderm Scop", "Meclizine"],
+        related: []
+      },
+      // --- Antibiotics & Anti-Infectives ---
+      {
+        id: "penicillin",
+        scientificName: "Penicillin (Beta-Lactam Antibiotic)",
+        epc: ["penicillin-class antibacterial"],
+        drugs: ["Amoxicillin|Amoxil", "Amoxicillin-Clavulanate|Augmentin", "Penicillin V Potassium", "Dicloxacillin", "Ampicillin"],
+        related: [{ label: "Related: Cephalosporins & PCN-Allergy Alternatives", drugs: ["Cephalexin|Keflex", "Cefdinir|Omnicef", "Cefuroxime", "Azithromycin|Zithromax", "Doxycycline", "Clindamycin"] }]
+      },
+      {
+        id: "cephalosporin",
+        scientificName: "Cephalosporin (Beta-Lactam Antibiotic)",
+        epc: ["cephalosporin antibacterial"],
+        drugs: ["Cephalexin|Keflex", "Cefadroxil", "Cefuroxime|Ceftin", "Cefprozil", "Cefdinir|Omnicef", "Cefpodoxime|Vantin", "Cefixime|Suprax", "Ceftriaxone|Rocephin"],
+        related: [{ label: "Related: Penicillins & Non-Beta-Lactams", drugs: ["Amoxicillin", "Amoxicillin-Clavulanate|Augmentin", "Doxycycline", "Azithromycin"] }]
+      },
+      {
+        id: "macrolide",
+        scientificName: "Macrolide Antibiotic",
+        epc: ["macrolide antimicrobial"],
+        drugs: ["Azithromycin|Zithromax", "Clarithromycin|Biaxin", "Erythromycin|Ery-Tab"],
+        related: [{ label: "Related: Respiratory / Atypical Alternatives", drugs: ["Doxycycline", "Amoxicillin", "Levofloxacin|Levaquin"] }]
+      },
+      {
+        id: "tetracycline",
+        scientificName: "Tetracycline-Class Antibiotic",
+        route: "oral",
+        epc: ["tetracycline-class antibacterial"],
+        drugs: ["Doxycycline|Vibramycin, Doryx", "Minocycline|Minocin, Solodyn", "Tetracycline", "Sarecycline|Seysara"],
+        related: [{ label: "Related: Non-Tetracycline Alternatives", drugs: ["Azithromycin", "Amoxicillin", "Sulfamethoxazole-Trimethoprim|Bactrim"] }]
+      },
+      {
+        id: "fluoroquinolone",
+        scientificName: "Fluoroquinolone Antibiotic",
+        route: "oral",
+        epc: ["quinolone antimicrobial"],
+        drugs: ["Ciprofloxacin|Cipro", "Levofloxacin|Levaquin", "Moxifloxacin|Avelox", "Ofloxacin"],
+        related: [{ label: "Related: Non-Quinolone UTI / CAP Alternatives", drugs: ["Nitrofurantoin|Macrobid", "Sulfamethoxazole-Trimethoprim|Bactrim", "Amoxicillin-Clavulanate|Augmentin", "Cefpodoxime", "Doxycycline"] }]
+      },
+      {
+        id: "uti-abx",
+        scientificName: "Urinary Tract Antimicrobial",
+        drugs: ["Nitrofurantoin|Macrobid", "Sulfamethoxazole-Trimethoprim|Bactrim", "Fosfomycin|Monurol", "Pivmecillinam|Pivya", "Gepotidacin|Blujepa"],
+        related: [{ label: "Related: Beta-Lactam & Quinolone Options", drugs: ["Cephalexin|Keflex", "Cefpodoxime", "Ciprofloxacin"] }]
+      },
+      {
+        id: "nitroimidazole",
+        scientificName: "Nitroimidazole Antimicrobial",
+        route: "oral",
+        epc: ["nitroimidazole antimicrobial"],
+        drugs: ["Metronidazole|Flagyl", "Tinidazole|Tindamax", "Secnidazole|Solosec"],
+        related: [{ label: "Related: Anaerobic / C. diff Alternatives", drugs: ["Clindamycin|Cleocin", "Vancomycin", "Fidaxomicin|Dificid"] }]
+      },
+      {
+        id: "azole-antifungal",
+        scientificName: "Triazole / Azole Antifungal",
+        epc: ["azole antifungal"],
+        drugs: ["Fluconazole|Diflucan", "Itraconazole|Sporanox", "Voriconazole|Vfend", "Posaconazole|Noxafil", "Ketoconazole", "Oteseconazole|Vivjoa"],
+        related: [{ label: "Related: Non-Azole Antifungals", drugs: ["Terbinafine|Lamisil", "Nystatin", "Ibrexafungerp|Brexafemme"] }]
+      },
+      {
+        id: "herpes-antiviral",
+        scientificName: "Nucleoside Analogue Antiviral (Herpesvirus)",
+        epc: ["herpesvirus nucleoside analog dna polymerase inhibitor"],
+        drugs: ["Valacyclovir|Valtrex", "Acyclovir|Zovirax", "Famciclovir|Famvir"],
+        related: []
+      },
+      // --- CNS, Psych & Neuro ---
+      {
+        id: "ssri",
+        scientificName: "Selective Serotonin Reuptake Inhibitor (SSRI)",
+        epc: ["selective serotonin reuptake inhibitor", "serotonin reuptake inhibitor"],
+        drugs: ["Sertraline|Zoloft", "Escitalopram|Lexapro", "Citalopram|Celexa", "Fluoxetine|Prozac", "Paroxetine|Paxil", "Fluvoxamine|Luvox"],
+        related: [{ label: "Related: SNRIs & Atypical Antidepressants", drugs: ["Duloxetine|Cymbalta", "Venlafaxine|Effexor", "Desvenlafaxine|Pristiq", "Bupropion|Wellbutrin", "Mirtazapine|Remeron", "Vilazodone|Viibryd", "Vortioxetine|Trintellix"] }]
+      },
+      {
+        id: "snri",
+        scientificName: "Serotonin-Norepinephrine Reuptake Inhibitor (SNRI)",
+        epc: ["serotonin and norepinephrine reuptake inhibitor"],
+        drugs: ["Duloxetine|Cymbalta", "Venlafaxine|Effexor XR", "Desvenlafaxine|Pristiq", "Levomilnacipran|Fetzima", "Milnacipran|Savella"],
+        related: [{ label: "Related: SSRIs & Atypical Antidepressants", drugs: ["Sertraline|Zoloft", "Escitalopram|Lexapro", "Bupropion|Wellbutrin", "Mirtazapine|Remeron"] }]
+      },
+      {
+        id: "atypical-antidep",
+        scientificName: "Atypical Antidepressant",
+        drugs: ["Bupropion|Wellbutrin", "Mirtazapine|Remeron", "Trazodone|Desyrel", "Vilazodone|Viibryd", "Vortioxetine|Trintellix", "Buspirone|BuSpar"],
+        related: [{ label: "Related: SSRIs & SNRIs", drugs: ["Sertraline|Zoloft", "Escitalopram|Lexapro", "Duloxetine|Cymbalta", "Venlafaxine|Effexor"] }]
+      },
+      {
+        id: "benzo",
+        scientificName: "Benzodiazepine (GABA-A Receptor Modulator)",
+        epc: ["benzodiazepine"],
+        drugs: ["Alprazolam|Xanax", "Lorazepam|Ativan", "Clonazepam|Klonopin", "Diazepam|Valium", "Temazepam|Restoril", "Chlordiazepoxide|Librium", "Oxazepam", "Triazolam|Halcion"],
+        related: [{ label: "Related: Non-Benzo Anxiety / Sleep Options", drugs: ["Buspirone|BuSpar", "Hydroxyzine|Vistaril", "Sertraline|Zoloft", "Escitalopram|Lexapro", "Trazodone"] }]
+      },
+      {
+        id: "zdrug",
+        scientificName: "Non-Benzodiazepine Sedative-Hypnotic (Z-Drug)",
+        drugs: ["Zolpidem|Ambien", "Eszopiclone|Lunesta", "Zaleplon|Sonata"],
+        related: [{ label: "Related: Orexin Antagonists (DORAs) & Non-Controlled Sleep Aids", drugs: ["Lemborexant|Dayvigo", "Daridorexant|Quviviq", "Suvorexant|Belsomra", "Ramelteon|Rozerem", "Doxepin|Silenor", "Trazodone"] }]
+      },
+      {
+        id: "gabapentinoid",
+        scientificName: "Gabapentinoid (Alpha-2-Delta Calcium Channel Ligand)",
+        drugs: ["Gabapentin|Neurontin, Gralise", "Pregabalin|Lyrica"],
+        related: [{ label: "Related: Neuropathic Pain Alternatives", drugs: ["Duloxetine|Cymbalta", "Venlafaxine", "Amitriptyline", "Nortriptyline", "Lidocaine Patch"] }]
+      },
+      {
+        id: "aed",
+        scientificName: "Anticonvulsant / Antiepileptic Agent (AED)",
+        epc: ["antiepileptic"],
+        drugs: ["Levetiracetam|Keppra", "Lamotrigine|Lamictal", "Topiramate|Topamax", "Divalproex|Depakote", "Carbamazepine|Tegretol", "Oxcarbazepine|Trileptal", "Lacosamide|Vimpat", "Zonisamide|Zonegran", "Phenytoin|Dilantin", "Brivaracetam|Briviact", "Cenobamate|Xcopri"],
+        related: [{ label: "Related: Mood Stabilizers", drugs: ["Lithium|Lithobid", "Quetiapine|Seroquel"] }]
+      },
+      {
+        id: "sga",
+        scientificName: "Second-Generation (Atypical) Antipsychotic",
+        epc: ["atypical antipsychotic"],
+        drugs: ["Quetiapine|Seroquel", "Aripiprazole|Abilify", "Risperidone|Risperdal", "Olanzapine|Zyprexa", "Ziprasidone|Geodon", "Lurasidone|Latuda", "Paliperidone|Invega", "Brexpiprazole|Rexulti", "Cariprazine|Vraylar", "Lumateperone|Caplyta", "Clozapine|Clozaril"],
+        related: [{ label: "Related: Mood Stabilizers", drugs: ["Lithium", "Lamotrigine|Lamictal", "Divalproex|Depakote"] }]
+      },
+      {
+        id: "adhd-stimulant",
+        scientificName: "Central Nervous System Stimulant (ADHD)",
+        epc: ["central nervous system stimulant"],
+        drugs: ["Amphetamine-Dextroamphetamine|Adderall", "Lisdexamfetamine|Vyvanse", "Methylphenidate|Ritalin, Concerta", "Dexmethylphenidate|Focalin", "Dextroamphetamine|Dexedrine"],
+        related: [{ label: "Related: Non-Stimulant ADHD Medications", drugs: ["Atomoxetine|Strattera", "Viloxazine|Qelbree", "Guanfacine|Intuniv", "Clonidine|Kapvay"] }]
+      },
+      {
+        id: "triptan",
+        scientificName: "Serotonin 5-HT1B/1D Receptor Agonist (Triptan)",
+        epc: ["serotonin-1b and serotonin-1d receptor agonist"],
+        drugs: ["Sumatriptan|Imitrex", "Rizatriptan|Maxalt", "Eletriptan|Relpax", "Zolmitriptan|Zomig", "Naratriptan|Amerge", "Almotriptan|Axert", "Frovatriptan|Frova"],
+        related: [{ label: "Related: CGRP Antagonists (Gepants — Safe in CAD/HTN)", drugs: ["Rimegepant|Nurtec ODT", "Ubrogepant|Ubrelvy", "Zavegepant|Zavzpret", "Atogepant|Qulipta"] }]
+      },
+      {
+        id: "gepant",
+        scientificName: "Calcitonin Gene-Related Peptide (CGRP) Antagonist",
+        epc: ["calcitonin gene-related peptide receptor antagonist"],
+        drugs: ["Rimegepant|Nurtec ODT", "Ubrogepant|Ubrelvy", "Atogepant|Qulipta", "Zavegepant|Zavzpret", "Erenumab|Aimovig", "Fremanezumab|Ajovy", "Galcanezumab|Emgality"],
+        related: [{ label: "Related: Triptans & Preventive Options", drugs: ["Sumatriptan|Imitrex", "Rizatriptan|Maxalt", "Topiramate", "Propranolol"] }]
+      },
+      // --- Pain, MSK, Gout & Derm ---
+      {
+        id: "muscle-relaxant",
+        scientificName: "Skeletal Muscle Relaxant",
+        epc: ["muscle relaxant"],
+        drugs: ["Methocarbamol|Robaxin", "Cyclobenzaprine|Flexeril", "Tizanidine|Zanaflex", "Baclofen|Lioresal", "Metaxalone|Skelaxin", "Chlorzoxazone|Lorzone", "Orphenadrine|Norflex", "Carisoprodol|Soma"],
+        related: [{ label: "Related: Oral / Topical NSAIDs", drugs: ["Meloxicam|Mobic", "Naproxen|Aleve", "Ibuprofen|Motrin", "Diclofenac|Voltaren"] }]
+      },
+      {
+        id: "nsaid",
+        scientificName: "Nonsteroidal Anti-Inflammatory Drug (NSAID)",
+        route: "oral",
+        epc: ["nonsteroidal anti-inflammatory drug"],
+        drugs: ["Ibuprofen|Motrin, Advil", "Naproxen|Naprosyn, Aleve", "Meloxicam|Mobic", "Celecoxib|Celebrex", "Diclofenac|Cataflam, Voltaren", "Indomethacin|Indocin", "Ketorolac|Toradol", "Etodolac", "Nabumetone", "Piroxicam|Feldene"],
+        related: [{ label: "Related: Non-NSAID Analgesics & Topical", drugs: ["Acetaminophen|Tylenol", "Diclofenac Gel|Voltaren", "Lidocaine Patch"] }]
+      },
+      {
+        id: "opioid",
+        scientificName: "Opioid Receptor Agonist (Analgesic)",
+        epc: ["opioid agonist"],
+        drugs: ["Oxycodone|Roxicodone, OxyContin, Percocet", "Hydrocodone|Norco, Vicodin, Hysingla", "Morphine|MS Contin", "Hydromorphone|Dilaudid", "Tramadol|Ultram", "Codeine", "Fentanyl|Duragesic", "Tapentadol|Nucynta", "Buprenorphine|Belbuca, Butrans", "Methadone"],
+        related: [{ label: "Related: Overdose Reversal & Non-Opioid Options", drugs: ["Naloxone|Narcan", "Acetaminophen", "Ibuprofen", "Gabapentin", "Duloxetine"] }]
+      },
+      {
+        id: "gout-ult",
+        scientificName: "Urate-Lowering Therapy (Xanthine Oxidase Inhibitor)",
+        epc: ["xanthine oxidase inhibitor"],
+        drugs: ["Allopurinol|Zyloprim", "Febuxostat|Uloric", "Probenecid"],
+        related: [{ label: "Related: Acute Gout Flare Treatments", drugs: ["Colchicine|Colcrys", "Prednisone", "Naproxen", "Indomethacin"] }]
+      },
+      {
+        id: "topical-steroid",
+        scientificName: "Topical Corticosteroid",
+        route: "topical",
+        drugs: ["Clobetasol|Temovate (Class 1)", "Halobetasol|Ultravate (Class 1)", "Betamethasone Dipropionate|Diprolene (Class 1–2)", "Fluocinonide|Vanos, Lidex (Class 1–2)", "Desoximetasone|Topicort (Class 2)", "Mometasone|Elocon (Class 2–4)", "Triamcinolone|Kenalog (Class 3–5)", "Fluticasone|Cutivate (Class 5)", "Desonide|DesOwen (Class 6)", "Alclometasone|Aclovate (Class 6)", "Hydrocortisone|Cortizone-10 (Class 7)"],
+        related: [{ label: "Related: Non-Steroidal Topicals", drugs: ["Tacrolimus|Protopic", "Pimecrolimus|Elidel", "Roflumilast|Zoryve", "Ruxolitinib|Opzelura"] }]
+      },
+      {
+        id: "topical-retinoid",
+        scientificName: "Topical Retinoid",
+        route: "topical",
+        epc: ["retinoid"],
+        drugs: ["Tretinoin|Retin-A", "Adapalene|Differin", "Tazarotene|Tazorac, Arazlo", "Trifarotene|Aklief"],
+        related: [{ label: "Related: Acne Adjuncts", drugs: ["Clindamycin", "Benzoyl Peroxide", "Azelaic Acid|Finacea", "Spironolactone", "Doxycycline"] }]
+      },
+      // --- Urology & Women's Health ---
+      {
+        id: "bph-alpha",
+        scientificName: "Alpha-1 Adrenergic Receptor Antagonist (BPH)",
+        epc: ["alpha-adrenergic blocker"],
+        drugs: ["Tamsulosin|Flomax", "Alfuzosin|Uroxatral", "Silodosin|Rapaflo", "Terazosin|Hytrin", "Doxazosin|Cardura"],
+        related: [{ label: "Related: 5-Alpha Reductase Inhibitors & PDE5i", drugs: ["Finasteride|Proscar", "Dutasteride|Avodart", "Tadalafil|Cialis"] }]
+      },
+      {
+        id: "5ari",
+        scientificName: "5-Alpha Reductase Inhibitor",
+        epc: ["5-alpha reductase inhibitor"],
+        drugs: ["Finasteride|Proscar, Propecia", "Dutasteride|Avodart"],
+        related: [{ label: "Related: Alpha-1 Blockers (Fast BPH Relief)", drugs: ["Tamsulosin|Flomax", "Alfuzosin|Uroxatral", "Tadalafil|Cialis"] }]
+      },
+      {
+        id: "pde5",
+        scientificName: "Phosphodiesterase-5 (PDE5) Inhibitor",
+        epc: ["phosphodiesterase 5 inhibitor"],
+        drugs: ["Sildenafil|Viagra", "Tadalafil|Cialis", "Vardenafil|Levitra", "Avanafil|Stendra"],
+        related: []
+      },
+      {
+        id: "oab",
+        scientificName: "Overactive Bladder Agent (Antimuscarinic / Beta-3 Agonist)",
+        drugs: ["Mirabegron|Myrbetriq", "Vibegron|Gemtesa", "Solifenacin|Vesicare", "Oxybutynin|Ditropan", "Tolterodine|Detrol", "Trospium|Sanctura", "Darifenacin|Enablex", "Fesoterodine|Toviaz"],
+        related: []
+      }
+    ];
+
+    const PI_EPC_CACHE = new Map();
+
+    function parseClassDrugItem(raw) {
+      const [name, brands = ""] = String(raw || "").split("|");
+      return { name: name.trim(), brands: brands.trim() };
+    }
+
+    function resolveDrugClassInfo(r, siblingLabels = []) {
+      const of = r.openfda || {};
+      const nameBlob = [
+        ...(of.generic_name || []),
+        ...(of.substance_name || []),
+        ...(of.brand_name || [])
+      ].join(" | ").toLowerCase();
+      const route = detectLabelRoute(r);
+
+      const matchesTerm = (blob, term) => {
+        const escaped = term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, "i").test(blob);
+      };
+
+      // Collect FDA EPC tag from active label or same-drug sibling
+      let fdaEpcRaw = (of.pharm_class_epc && of.pharm_class_epc[0]) || "";
+      if (!fdaEpcRaw && Array.isArray(siblingLabels)) {
+        const curKey = ((of.generic_name && of.generic_name[0]) || (of.substance_name && of.substance_name[0]) || (of.brand_name && of.brand_name[0]) || "").toLowerCase().trim();
+        for (const sib of siblingLabels) {
+          const sof = sib.openfda || {};
+          const sibNames = [...(sof.generic_name || []), ...(sof.substance_name || []), ...(sof.brand_name || [])].map((x) => x.toLowerCase().trim());
+          if ((!curKey || sibNames.some((n) => n === curKey || n.startsWith(`${curKey} `) || curKey.startsWith(`${n} `))) && sof.pharm_class_epc && sof.pharm_class_epc.length) {
+            fdaEpcRaw = sof.pharm_class_epc[0];
+            break;
+          }
+        }
+      }
+      const fdaEpcClean = fdaEpcRaw.replace(/\s*\[EPC\]\s*$/i, "").trim();
+
+      const buildMatch = (cls) => {
+        const items = cls.drugs.map(parseClassDrugItem);
+        const related = (cls.related || []).map((grp) => ({
+          label: grp.label,
+          items: grp.drugs.map(parseClassDrugItem)
+        }));
+        return {
+          scientificName: cls.scientificName,
+          fdaEpcRaw,
+          source: "curated",
+          items,
+          related,
+          isCurrent: (drugName) => matchesTerm(nameBlob, drugName)
+        };
+      };
+
+      // 1. Match curated catalog by drug / brand name (respecting route when specified)
+      for (const cls of DRUG_CLASS_CATALOG) {
+        if (cls.route && route && cls.route !== route) continue;
+        const terms = cls.drugs.flatMap((d) => {
+          const p = parseClassDrugItem(d);
+          return [p.name, ...p.brands.replace(/\([^)]*\)/g, "").split(",").map((b) => b.trim()).filter(Boolean)];
+        });
+        if (terms.some((t) => t.length >= 3 && matchesTerm(nameBlob, t))) {
+          return buildMatch(cls);
+        }
+      }
+      // 2. Retry curated match if route was unknown
+      if (!route) {
+        for (const cls of DRUG_CLASS_CATALOG) {
+          const terms = cls.drugs.flatMap((d) => {
+            const p = parseClassDrugItem(d);
+            return [p.name, ...p.brands.replace(/\([^)]*\)/g, "").split(",").map((b) => b.trim()).filter(Boolean)];
+          });
+          if (terms.some((t) => t.length >= 3 && matchesTerm(nameBlob, t))) {
+            return buildMatch(cls);
+          }
+        }
+      }
+      // 3. Match curated catalog via FDA EPC string
+      if (fdaEpcClean) {
+        const epcLow = fdaEpcClean.toLowerCase();
+        for (const cls of DRUG_CLASS_CATALOG) {
+          if (!cls.epc || !cls.epc.length) continue;
+          if (cls.route && route && cls.route !== route) continue;
+          if (cls.epc.some((c) => epcLow.includes(c.toLowerCase()))) {
+            return buildMatch(cls);
+          }
+        }
+      }
+      // 4. Live openFDA EPC fallback for specialty/uncommon drugs not in curated catalog
+      if (fdaEpcClean) {
+        return {
+          scientificName: fdaEpcClean,
+          fdaEpcRaw,
+          source: "live-epc",
+          items: [],
+          related: [],
+          isCurrent: (drugName) => matchesTerm(nameBlob, drugName)
+        };
+      }
+      return null;
+    }
+
+    async function fetchLiveEpcAlternatives(epcRaw) {
+      if (!epcRaw) return [];
+      if (PI_EPC_CACHE.has(epcRaw)) return PI_EPC_CACHE.get(epcRaw);
+      try {
+        const q = encodeURIComponent(`openfda.pharm_class_epc.exact:"${epcRaw}"`);
+        const res = await fetch(`https://api.fda.gov/drug/label.json?search=${q}&count=openfda.generic_name.exact&limit=40`);
+        if (!res.ok) return [];
+        const json = await res.json();
+        const saltFormRe = /\b(?:HYDROCHLORIDE|SODIUM|POTASSIUM|CALCIUM|MAGNESIUM|SULFATE|MESYLATE|BESYLATE|MALEATE|TARTRATE|SUCCINATE|FUMARATE|ACETATE|PHOSPHATE|CITRATE|DIHYDRATE|MONOHYDRATE|TABLETS?|CAPSULES?|INJECTION|SOLUTION|SUSPENSION|CREAM|OINTMENT|GEL|ORAL|EXTENDED-RELEASE|DELAYED-RELEASE|DR|ER|XR|SR|HCL|\d+\s*(?:MG|MCG|G|ML|%))\b/gi;
+        const seen = new Map();
+        for (const row of (json.results || [])) {
+          const rawTerm = String(row.term || "").trim();
+          if (!rawTerm || /\bAND\b|,|\//i.test(rawTerm)) continue; // skip combo products in single-class list
+          const cleaned = rawTerm.replace(saltFormRe, " ").replace(/\s+/g, " ").trim();
+          if (cleaned.length < 3) continue;
+          const key = cleaned.toLowerCase();
+          if (!seen.has(key)) {
+            const titled = cleaned.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+            seen.set(key, { name: titled, brands: "" });
+          }
+        }
+        const list = [...seen.values()].slice(0, 20);
+        PI_EPC_CACHE.set(epcRaw, list);
+        return list;
+      } catch {
+        return [];
+      }
+    }
+
     function extractPiHighlights(r, siblingLabels = []) {
       const of = r.openfda || {};
       const boxRaw = (r.boxed_warning || []).join(" ");
@@ -4943,8 +5520,58 @@
         ? `<ul class="space-y-1 text-xs text-slate-700 leading-relaxed">${arr.map((t) => `<li class="pl-3 relative"><span class="absolute left-0 text-orange-600 font-bold">&bull;</span>${esc(t)}</li>`).join("")}</ul>`
         : `<p class="text-xs text-slate-400 italic">${esc(emptyMsg)}</p>`;
 
+      const drugClassInfo = resolveDrugClassInfo(r, piResults);
+      const renderClassChip = (item, isCur) => isCur
+        ? `<span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg bg-orange-600 text-white shadow-sm">${esc(item.name)}${item.brands ? ` <span class="text-[10px] font-normal opacity-90">(${esc(item.brands)})</span>` : ""} <span class="text-[9px] uppercase tracking-wider px-1 py-0.2 rounded bg-white/20">Current</span></span>`
+        : `<button type="button" data-alt-drug="${esc(item.name)}" class="pi-class-alt-btn inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-slate-800 hover:bg-sky-100 hover:border-sky-300 transition-colors cursor-pointer">${esc(item.name)}${item.brands ? ` <span class="text-[10px] font-normal text-slate-500">(${esc(item.brands)})</span>` : ""}</button>`;
+
+      const buildClassDrawerBody = (info) => {
+        if (!info) return "";
+        if (info.source === "live-epc" && !info.items.length) {
+          return `<div id="pi-class-live-slot" class="text-xs text-slate-500 italic">Loading medications in this FDA class...</div>`;
+        }
+        return `
+          <div class="space-y-2.5">
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-bold uppercase tracking-wide text-sky-900">Same Scientific Class — Tap Any Med to Switch</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${info.items.map((it) => renderClassChip(it, info.isCurrent(it.name))).join("")}
+              </div>
+            </div>
+            ${(info.related || []).map((grp) => `
+              <div class="pt-2 border-t border-sky-200/70 space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wide text-slate-600">${esc(grp.label)}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${grp.items.map((it) => renderClassChip(it, false)).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      };
+
       card.innerHTML = `
         <div class="space-y-4">
+          ${drugClassInfo ? `
+            <!-- Clickable Scientific Drug Class Bar (First Item Listed) -->
+            <div class="space-y-2">
+              <button id="pi-class-toggle-btn" type="button" aria-expanded="false" class="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-2 text-xs font-bold px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 hover:bg-sky-100 transition-colors cursor-pointer text-left">
+                <span class="inline-flex items-center gap-1.5 min-w-0">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span class="text-[10px] uppercase tracking-wider opacity-75 shrink-0">Class:</span>
+                  <span class="truncate">${esc(drugClassInfo.scientificName)}</span>
+                </span>
+                <span class="inline-flex items-center gap-1 shrink-0">
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-900">${drugClassInfo.source === "curated" ? `${drugClassInfo.items.length} meds` : "View Class"}</span>
+                  <i data-lucide="chevron-down" id="pi-class-chevron" class="w-3.5 h-3.5 transition-transform"></i>
+                </span>
+              </button>
+              <div id="pi-class-drawer" class="hidden p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                ${buildClassDrawerBody(drugClassInfo)}
+              </div>
+            </div>
+          ` : ""}
+
           <!-- Header & Action Buttons -->
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-slate-200">
             <div class="min-w-0">
@@ -4953,7 +5580,7 @@
                 ${h.sched ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">${esc(h.sched)}</span>` : ""}
                 ${h.boxedHeadline ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">BOXED WARNING</span>` : ""}
               </div>
-              <p class="text-xs text-slate-600 mt-0.5">${esc(m.generic || "")}${m.route ? ` • ${esc(m.route)}` : ""}${h.pharmClass ? ` • ${esc(h.pharmClass)}` : ""}</p>
+              <p class="text-xs text-slate-600 mt-0.5">${esc(m.generic || "")}${m.route ? ` • ${esc(m.route)}` : ""}${!drugClassInfo && h.pharmClass ? ` • ${esc(h.pharmClass)}` : ""}</p>
               <p class="text-xs text-slate-500 mt-0.5">${esc(m.mfr)}${m.eff ? ` • Rev. ${esc(m.eff.slice(0,4))}-${esc(m.eff.slice(4,6))}-${esc(m.eff.slice(6,8))}` : ""}</p>
               ${m.ndcs ? `<p class="text-[11px] font-mono text-slate-500 mt-1">NDC(s): ${esc(m.ndcs)}</p>` : ""}
             </div>
@@ -5100,6 +5727,44 @@
         </div>
       `;
       lucide.createIcons();
+
+      const classToggleBtn = document.getElementById("pi-class-toggle-btn");
+      const classDrawer = document.getElementById("pi-class-drawer");
+      const classChevron = document.getElementById("pi-class-chevron");
+      const wireAltButtons = () => {
+        if (!classDrawer) return;
+        classDrawer.querySelectorAll(".pi-class-alt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const altDrug = btn.getAttribute("data-alt-drug");
+            if (!altDrug) return;
+            const piInput = document.getElementById("pi-query");
+            if (piInput) piInput.value = altDrug;
+            searchOpenFDA(altDrug);
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+      };
+      wireAltButtons();
+      if (classToggleBtn && classDrawer && drugClassInfo) {
+        let liveLoaded = false;
+        classToggleBtn.addEventListener("click", async () => {
+          const opening = classDrawer.classList.contains("hidden");
+          classDrawer.classList.toggle("hidden", !opening);
+          classToggleBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+          if (classChevron) classChevron.style.transform = opening ? "rotate(180deg)" : "";
+          if (opening && drugClassInfo.source === "live-epc" && !liveLoaded) {
+            liveLoaded = true;
+            const items = await fetchLiveEpcAlternatives(drugClassInfo.fdaEpcRaw);
+            if (items.length) {
+              drugClassInfo.items = items;
+              classDrawer.innerHTML = buildClassDrawerBody(drugClassInfo);
+              wireAltButtons();
+            } else {
+              classDrawer.innerHTML = `<p class="text-xs text-slate-500 italic">No other single-ingredient FDA labels matched "${esc(drugClassInfo.scientificName)}".</p>`;
+            }
+          }
+        });
+      }
 
       const jumpBtn = document.getElementById("jump-pi-list-btn");
       if (jumpBtn) {
