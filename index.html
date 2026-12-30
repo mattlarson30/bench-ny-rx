@@ -10294,6 +10294,16 @@
     // ==================== WHAT'S NEW / CHANGELOG MODAL ====================
     const BENCH_CHANGELOG = [
       {
+        version: "v29",
+        date: "Dec 2026",
+        title: "Fixed Brand Medication Search & Cleaner Smart Autocomplete",
+        items: [
+          "Medications Search Fix: Fixed openFDA query encoding so brand-name lookups (e.g., Xarelto, Eliquis, Ozempic, Wegovy, Lipitor) always return exact FDA package inserts instead of falling back to unrelated interaction mentions (like Kaletra).",
+          "Relevance Ranking: Exact brand, generic, and single-agent FDA labels now sort #1 automatically, with smart stripping of strength/dosage-form suffixes and trademark symbols.",
+          "Smart Autocomplete Cleanup: Removed duplicate trademark (®/™) and dosage-form rows (such as 'Xarelto® tablet' or 'Ozempic® pen') from drug autocomplete suggestions."
+        ]
+      },
+      {
         version: "v28",
         date: "Dec 2026",
         title: "Medications Tab Rename & Color-Balanced Clinical Snapshot",
