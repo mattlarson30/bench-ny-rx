@@ -454,8 +454,13 @@
     html[data-theme="dark"] main .text-indigo-900,
     html[data-theme="dark"] main .text-indigo-950 { color: #c7d2fe; }
 
+    html[data-theme="dark"] main .bg-sky-50 { background-color: rgba(14, 165, 233, 0.13); }
+    html[data-theme="dark"] main .bg-sky-100,
     html[data-theme="dark"] main .bg-sky-100\/80,
-    html[data-theme="dark"] main .bg-sky-200 { background-color: rgba(14, 165, 233, 0.18); }
+    html[data-theme="dark"] main .bg-sky-200 { background-color: rgba(14, 165, 233, 0.20); }
+    html[data-theme="dark"] main .border-sky-200 { border-color: rgba(14, 165, 233, 0.35); }
+    html[data-theme="dark"] main .text-sky-800,
+    html[data-theme="dark"] main .text-sky-900,
     html[data-theme="dark"] main .text-sky-950 { color: #bae6fd; }
 
     html[data-theme="dark"] main .bg-purple-100\/70,
@@ -4704,7 +4709,42 @@
       const lactAvoidRe = /\b(breastfeeding is not recommended|not recommended during|should not breastfeed|should not receive|avoid breastfeeding|discontinue nursing|do not breastfeed)\b/i;
       const lactAvoid = lactAvoidRe.test(lactClean.slice(0, 900));
 
-      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, rphCounsel, borrowedSec17, adminHits, storagePearl, indHits, limitationNote, formsSummary, contraHits, organHits, pregHits, pregWarnDetected, lactHits, lactAvoid };
+      // 10. Mechanism of Action (FDA Section 12.1 / Clinical Pharmacology + openfda.pharm_class_moa, with sibling fallback)
+      const normMoaTags = (arr) => [...new Set((arr || []).map((t) => String(t).replace(/\s*\[MoA\]\s*$/i, "").trim()).filter(Boolean))];
+      let moaTags = normMoaTags(of.pharm_class_moa);
+      let moaSrc = (r.mechanism_of_action || []).join("\n\n").trim();
+      const clinPharmSrc = (r.clinical_pharmacology || []).join("\n\n").trim();
+      if ((!moaSrc || !moaTags.length) && Array.isArray(siblingLabels) && siblingLabels.length > 1) {
+        const curKey = ((of.generic_name && of.generic_name[0]) || (of.substance_name && of.substance_name[0]) || (of.brand_name && of.brand_name[0]) || "").toLowerCase().trim();
+        for (const sib of siblingLabels) {
+          if (sib === r) continue;
+          const sof = sib.openfda || {};
+          const sibNames = [...(sof.generic_name || []), ...(sof.substance_name || []), ...(sof.brand_name || [])].map((x) => x.toLowerCase().trim());
+          const sameDrug = !curKey || sibNames.some((n) => n === curKey || n.startsWith(`${curKey} `) || curKey.startsWith(`${n} `));
+          if (!sameDrug) continue;
+          if (!moaTags.length && sof.pharm_class_moa && sof.pharm_class_moa.length) moaTags = normMoaTags(sof.pharm_class_moa);
+          if (!moaSrc && sib.mechanism_of_action && sib.mechanism_of_action.length) moaSrc = sib.mechanism_of_action.join("\n\n").trim();
+          if (moaSrc && moaTags.length) break;
+        }
+      }
+      let moaExtractRaw = moaSrc;
+      if (!moaExtractRaw && clinPharmSrc) {
+        const subMoa = clinPharmSrc.match(/(?:12\.1\s+)?Mechanism\s+of\s+Action\b([\s\S]*?)(?=\b12\.2\b|\bPharmacodynamics\b|\bPharmacokinetics\b|\bMicrobiology\b|$)/i);
+        moaExtractRaw = subMoa ? subMoa[1] : clinPharmSrc.slice(0, 1400);
+      }
+      const moaClean = moaExtractRaw
+        .replace(/^\s*(?:12\s+CLINICAL\s+PHARMACOLOGY\s*)?(?:12\.1\s+)?(?:Mechanism\s+of\s+Action|Clinical\s+Pharmacology)\s*[:\-]?\s*/i, "")
+        .trim();
+      const moaSents = splitSplItems(moaClean).filter((s) => s.length >= 20 && !repackNoiseRe.test(s) && !isBareHeading(s));
+      const moaHits = dedupeTrimItems(moaSents, 2, 520);
+      let moaFullText = "";
+      if (moaSrc && clinPharmSrc && !clinPharmSrc.toLowerCase().includes(moaSrc.slice(0, 80).toLowerCase())) {
+        moaFullText = `${moaSrc}\n\n${clinPharmSrc}`;
+      } else {
+        moaFullText = clinPharmSrc || moaSrc;
+      }
+
+      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, rphCounsel, borrowedSec17, adminHits, storagePearl, indHits, limitationNote, formsSummary, contraHits, organHits, pregHits, pregWarnDetected, lactHits, lactAvoid, moaTags, moaHits, moaFullText };
     }
 
     function formatSplHtml(rawText) {
@@ -4765,6 +4805,7 @@
         { id: "warnings", title: "Warnings & Precautions", text: (r.warnings_and_cautions || r.warnings || []).join("\n\n") },
         { id: "interactions", title: "Drug Interactions", text: (r.drug_interactions || []).join("\n\n") },
         { id: "pops", title: "Use in Specific Populations (Renal / Hepatic / Peds / Pregnancy)", text: (r.use_in_specific_populations || []).join("\n\n") },
+        { id: "moa", title: "Mechanism of Action & Clinical Pharmacology (Section 12)", text: h.moaFullText },
         { id: "counseling", title: "Patient Counseling Information (Section 17)", text: (r.information_for_patients || []).join("\n\n") }
       ].filter((s) => s.text && s.text.trim().length > 0);
 
@@ -4859,6 +4900,15 @@
                 <div class="text-[11px] font-bold uppercase tracking-wide ${h.contraHits.length ? "text-amber-900" : "text-slate-700"}">Contraindications &amp; Organ Notes</div>
                 ${renderBullets(h.contraHits, "See Contraindications below.")}
                 ${h.organHits.length ? `<div class="pt-1.5 mt-1.5 border-t border-amber-200/70 space-y-1"><div class="text-[10px] font-bold uppercase text-amber-900">Renal / Hepatic</div>${renderBullets(h.organHits, "")}</div>` : ""}
+              </div>
+
+              <!-- Mechanism of Action Box (Sec 12.1 / Clinical Pharmacology) -->
+              <div class="md:col-span-2 p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wide text-sky-900">Mechanism of Action (Sec 12.1)</div>
+                  ${h.moaTags.length ? `<div class="flex flex-wrap gap-1">${h.moaTags.map((t) => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">${esc(t)}</span>`).join("")}</div>` : ""}
+                </div>
+                ${renderBullets(h.moaHits, "Not listed in openFDA SPL extract — check Section 12 Clinical Pharmacology on DailyMed.")}
               </div>
 
               <!-- Forms & Strengths Box -->
@@ -4963,6 +5013,9 @@
               lactation: (r.lactation || []).map(x => x.slice(0, 2500)),
               nursing_mothers: (r.nursing_mothers || []).map(x => x.slice(0, 2500)),
               labor_and_delivery: (r.labor_and_delivery || []).map(x => x.slice(0, 2500)),
+              mechanism_of_action: (r.mechanism_of_action || []).map(x => x.slice(0, 3000)),
+              clinical_pharmacology: (r.clinical_pharmacology || []).map(x => x.slice(0, 3000)),
+              information_for_patients: (r.information_for_patients || []).map(x => x.slice(0, 4000)),
               controlled_substance: r.controlled_substance,
               inactive_ingredient: r.inactive_ingredient
             };
