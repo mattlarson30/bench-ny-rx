@@ -374,6 +374,24 @@
     html[data-theme="dark"] main .text-orange-950,
     html[data-theme="dark"] .bench-modal .text-orange-900 { color: #fdba74; }
 
+    /* Bright Orange Hero Card for PI Administration & Counseling */
+    .pi-admin-highlight {
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border: 2px solid #f97316;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.14);
+    }
+    .pi-admin-highlight .pi-admin-title { color: #c2410c; }
+    .pi-admin-highlight ul { color: #431407; }
+    html[data-theme="dark"] main .pi-admin-highlight {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.30) 0%, rgba(234, 88, 12, 0.18) 100%);
+      border: 2px solid #f97316;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.22);
+    }
+    html[data-theme="dark"] main .pi-admin-highlight .pi-admin-title { color: #ffedd5; }
+    html[data-theme="dark"] main .pi-admin-highlight ul { color: #fff7ed; }
+    html[data-theme="dark"] main .pi-admin-highlight p { color: #fed7aa; }
+    html[data-theme="dark"] main .pi-admin-highlight li > span { color: #fb923c; }
+
     html[data-theme="dark"] main .bg-emerald-50,
     html[data-theme="dark"] main .bg-emerald-50\/70,
     html[data-theme="dark"] .bench-modal .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.13); }
@@ -3391,7 +3409,7 @@
     // ---- PI At-a-Glance Extractor & Readable SPL Formatter ----
     function stripSplLeadHeading(text) {
       return String(text || "")
-        .replace(/^\s*(?:BOXED WARNING|HIGHLIGHTS OF PRESCRIBING INFORMATION)?\s*(?:\d+\s+)?(?:INDICATIONS\s+(?:AND|&)\s+USAGE|DOSAGE\s+(?:AND|&)\s+ADMINISTRATION|DOSAGE\s+FORMS\s+(?:AND|&)\s+STRENGTHS|CONTRAINDICATIONS|WARNINGS\s+(?:AND|&)\s+PRECAUTIONS|DRUG\s+INTERACTIONS|USE\s+IN\s+SPECIFIC\s+POPULATIONS)\s*[:\-]?\s*/i, "")
+        .replace(/^\s*(?:BOXED WARNING|HIGHLIGHTS OF PRESCRIBING INFORMATION)?\s*(?:\d+\s+)?(?:INDICATIONS\s+(?:AND|&)\s+USAGE|DOSAGE\s+(?:AND|&)\s+ADMINISTRATION|DOSAGE\s+FORMS\s+(?:AND|&)\s+STRENGTHS|CONTRAINDICATIONS|WARNINGS\s+(?:AND|&)\s+PRECAUTIONS|DRUG\s+INTERACTIONS|USE\s+IN\s+SPECIFIC\s+POPULATIONS|PATIENT\s+COUNSELING\s+INFORMATION|INFORMATION\s+FOR\s+PATIENTS|HOW\s+SUPPLIED(?:\s*\/\s*STORAGE\s+AND\s+HANDLING)?|STORAGE\s+AND\s+HANDLING)\s*[:\-]?\s*/i, "")
         .trim();
     }
 
@@ -3559,11 +3577,37 @@
       if (!dosingHits.length) dosingHits = dedupeTrimItems(dosItems.filter((s) => !maxDoseNoiseRe.test(s)), 2, 520, maxDoseSets);
       const dosingSets = [...maxDoseSets, ...dosingHits.map(piContentWords)];
 
-      // 5. Administration / Food / Swallow / Crush (avoid duplicating Dosing bullets unless no other admin cue exists)
-      const adminRe = /\b(with or without food|without food|with food|with meals|before breakfast|empty stomach|swallow(?:ed)?\s+whole|do not crush|do not chew|not crush|sprinkle|applesauce|in the morning|at bedtime|shake well|reconstitut|refrigerat|subcutaneous|intramuscular|dissolve|under the tongue|wash hands|avoid contact with|immediately)\b/i;
+      // 5. Administration & Counseling Pearls (Dosage & Administration + FDA Section 17 Patient Counseling + Special Storage/BUD)
+      const adminRe = /\b(with or without food|without food|with food|with meals|before breakfast|empty stomach|full glass of water|plain water|stay upright|do not lie down|lying down|swallow(?:ed)?\s+whole|do not (?:crush|chew|split|cut|break|open)|not crush|sprinkle|applesauce|in the morning|at bedtime|same time (?:each|every) day|missed dose|if a dose is missed|skip the missed|do not double|shake well|reconstitut|rinse.*mouth|spit out|prime|rotate.*(?:site|injection)|injection site|subcutaneous|intramuscular|abdomen|thigh|upper arm|dissolve|under the tongue|sublingual|thin layer|wash hands|avoid contact with|antacid|aluminum|magnesium|calcium|iron|dairy|grapefruit|hours before|hours after|simultaneously)\b/i;
       const adminCandidates = dosItems.filter((s) => !maxDoseNoiseRe.test(s) && adminRe.test(s));
-      let adminHits = dedupeTrimItems(adminCandidates, 3, 520, dosingSets);
-      if (!adminHits.length && adminCandidates.length) adminHits = dedupeTrimItems(adminCandidates, 2, 520);
+      let adminFromDos = dedupeTrimItems(adminCandidates, 3, 520, dosingSets);
+      if (!adminFromDos.length && adminCandidates.length) adminFromDos = dedupeTrimItems(adminCandidates, 2, 520);
+
+      // Pull practical patient counseling pearls from FDA Section 17 (information_for_patients) & precautions fallback
+      const infoPtRaw = (r.information_for_patients || []).join(" ");
+      const infoPtBoilerRe = /^(?:advise|instruct|inform|encourage)\s+(?:the\s+)?patients?\s+to\s+read\s+the\s+fda-approved|^see\s+fda-approved\s+patient\s+labeling|medication\s+guide\s+before\s+starting|pregnancy\s+exposure\s+registry|encouraged\s+to\s+register|calling\s+1-?8/i;
+      const counselPearlRe = /\b(with or without food|without food|with food|with meals|empty stomach|full glass of water|upright|do not lie down|swallow(?:ed)?\s+whole|do not (?:crush|chew|split|break)|missed dose|if a dose is missed|complete the (?:full|entire) course|skipping doses|antacid|aluminum|magnesium|calcium|iron|dairy|grapefruit|simultaneously|avoid alcohol|excessive alcohol|driving|operating machinery|drowsiness|dizziness|sedation|somnolence|sunlight|sunscreen|photosensitiv|ultraviolet|hypoglycemia|low blood sugar|rinse.*mouth|rotate.*site|never share|do not share|watery or bloody|diarrhea|discontinue.*immediately|allergic reaction|lactic acidosis|pancreatitis|rash|swelling|shortness of breath|jaundice|bleeding|bruising)\b/i;
+      const infoPtSents = splitSplItems(infoPtRaw).filter((s) => !infoPtBoilerRe.test(s) && !maxDoseNoiseRe.test(s));
+      const infoPtMatched = infoPtSents.filter((s) => counselPearlRe.test(s));
+      const usedAdminSets = [...adminFromDos.map(piContentWords)];
+      const counselMax = Math.max(2, 5 - adminFromDos.length);
+      let counselHits = dedupeTrimItems(infoPtMatched.length ? infoPtMatched : infoPtSents, counselMax, 460, usedAdminSets);
+      // Fallback for older generic labels without Section 17 (e.g., older Doxycycline): scan precautions for practical counseling cues
+      if (!counselHits.length && !infoPtRaw.trim()) {
+        const precRaw = (r.precautions || r.warnings_and_cautions || []).join(" ");
+        const precCounselRe = /\b(sunlight|sunscreen|photosensitiv|full glass|adequate amounts of fluid|esophageal irritation|antacid|dairy|calcium|iron|alcohol|driving|drowsiness|watery or bloody|diarrhea)\b/i;
+        const precHits = splitSplItems(precRaw).filter((s) => precCounselRe.test(s));
+        counselHits = dedupeTrimItems(precHits, Math.max(2, 4 - adminFromDos.length), 460, usedAdminSets);
+      }
+
+      // Special Storage / Handling / BUD pearl (only when non-routine handling applies)
+      const storRaw = [...(r.storage_and_handling || []), ...(r.how_supplied || [])].join(" ");
+      const specialStorRe = /\b(refrigerat|do not freeze|freeze|discard\s+(?:after|unused|within|any)|days?\s+(?:at\s+room\s+temperature|after\s+(?:first\s+use|opening|reconstitution|mixing))|protect\s+from\s+(?:light|moisture)|original\s+(?:blister|container|package|carton)|keep\s+(?:tightly\s+closed|in\s+the\s+refrigerator|out\s+of\s+the\s+reach)|reconstituted|room\s+temperature\s+for\s+up\s+to)\b/i;
+      const storCandidates = splitSplItems(storRaw).filter((s) => specialStorRe.test(s) && !/^NDC\b|bottles?\s+of\s+\d+|carton\s+of\s+\d+/i.test(s));
+      const storageHits = dedupeTrimItems(storCandidates, 1, 320, [...usedAdminSets, ...counselHits.map(piContentWords)]);
+
+      const adminHits = [...adminFromDos, ...counselHits].slice(0, 6);
+      const storagePearl = storageHits[0] || "";
 
       // 6. Indications & Usage (complete list without boilerplate truncation or mid-list Limitation fragments)
       const indRawStr = stripSplLeadHeading(indRaw);
@@ -3691,7 +3735,7 @@
       const lactAvoidRe = /\b(breastfeeding is not recommended|not recommended during|should not breastfeed|should not receive|avoid breastfeeding|discontinue nursing|do not breastfeed)\b/i;
       const lactAvoid = lactAvoidRe.test(lactClean.slice(0, 900));
 
-      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, adminHits, indHits, limitationNote, formsSummary, contraHits, organHits, pregHits, pregWarnDetected, lactHits, lactAvoid };
+      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, adminHits, storagePearl, indHits, limitationNote, formsSummary, contraHits, organHits, pregHits, pregWarnDetected, lactHits, lactAvoid };
     }
 
     function formatSplHtml(rawText) {
@@ -3751,7 +3795,8 @@
         { id: "contra", title: "Contraindications", text: (r.contraindications || []).join("\n\n") },
         { id: "warnings", title: "Warnings & Precautions", text: (r.warnings_and_cautions || r.warnings || []).join("\n\n") },
         { id: "interactions", title: "Drug Interactions", text: (r.drug_interactions || []).join("\n\n") },
-        { id: "pops", title: "Use in Specific Populations (Renal / Hepatic / Peds / Pregnancy)", text: (r.use_in_specific_populations || []).join("\n\n") }
+        { id: "pops", title: "Use in Specific Populations (Renal / Hepatic / Peds / Pregnancy)", text: (r.use_in_specific_populations || []).join("\n\n") },
+        { id: "counseling", title: "Patient Counseling Information (Section 17)", text: (r.information_for_patients || []).join("\n\n") }
       ].filter((s) => s.text && s.text.trim().length > 0);
 
       const renderBullets = (arr, emptyMsg) => arr.length
@@ -3801,6 +3846,16 @@
             ` : ""}
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <!-- Administration & Counseling Box (Top Hero Bright Orange) -->
+              <div class="md:col-span-2 p-3.5 rounded-xl pi-admin-highlight space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="pi-admin-title text-[11px] font-extrabold uppercase tracking-wide">Administration &amp; Counseling</div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-600 text-white">Key Counseling • Sec 2 &amp; 17</span>
+                </div>
+                ${renderBullets(h.adminHits, "No food/crush/counseling instructions flagged — check Dosage & Administration and Section 17 below.")}
+                ${h.storagePearl ? `<div class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-orange-100 border border-orange-300 text-orange-950"><strong>Storage / Handling:</strong> ${esc(h.storagePearl)}</div>` : ""}
+              </div>
+
               <!-- Max Dose Box -->
               <div class="p-3.5 rounded-xl ${h.maxDoseHits.length ? "bg-orange-50 border-orange-200" : "bg-slate-50 border-slate-200"} border space-y-1.5">
                 <div class="text-[11px] font-bold uppercase tracking-wide ${h.maxDoseHits.length ? "text-orange-800" : "text-slate-600"}">Max Dose / Ceiling</div>
@@ -3820,23 +3875,17 @@
                 ${renderBullets(h.dosingHits, "See full Dosage & Administration below.")}
               </div>
 
-              <!-- Administration / Handling Box -->
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Administration &amp; Counseling</div>
-                ${renderBullets(h.adminHits, "No food/crush/timing instructions flagged — check Dosage & Administration below.")}
-              </div>
-
-              <!-- Forms & Strengths Box -->
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Dosage Forms &amp; Strengths</div>
-                <p class="text-xs text-slate-700 leading-relaxed">${esc(h.formsSummary || "Verify exact form & strength on DailyMed.")}</p>
-              </div>
-
               <!-- Contraindications & Renal/Hepatic Box -->
               <div class="p-3.5 rounded-xl ${h.contraHits.length ? "bg-amber-50 border-amber-200" : "bg-slate-50 border-slate-200"} border space-y-1.5">
                 <div class="text-[11px] font-bold uppercase tracking-wide ${h.contraHits.length ? "text-amber-900" : "text-slate-700"}">Contraindications &amp; Organ Notes</div>
                 ${renderBullets(h.contraHits, "See Contraindications below.")}
                 ${h.organHits.length ? `<div class="pt-1.5 mt-1.5 border-t border-amber-200/70 space-y-1"><div class="text-[10px] font-bold uppercase text-amber-900">Renal / Hepatic</div>${renderBullets(h.organHits, "")}</div>` : ""}
+              </div>
+
+              <!-- Forms & Strengths Box -->
+              <div class="md:col-span-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-700">Dosage Forms &amp; Strengths</div>
+                <p class="text-xs text-slate-700 leading-relaxed">${esc(h.formsSummary || "Verify exact form & strength on DailyMed.")}</p>
               </div>
 
               <!-- Pregnancy & Breastfeeding (PLLR) Box -->
