@@ -3611,9 +3611,12 @@
         match: ["fluticasone", "budesonide", "beclomethasone", "mometasone", "ciclesonide", "advair", "wixela", "symbicort", "breo", "trelegy", "breztri", "dulera", "qvar", "pulmicort", "flovent", "arnuity", "asmanex"],
         pearls: [
           "Rinse mouth with water and SPIT OUT after every use to prevent oral thrush and hoarseness.",
-          "Use daily for maintenance control — NOT for acute rescue (unless prescribed as SMART/AIR budesonide-formoterol therapy).",
           "Check dose counter regularly and wipe mouthpiece dry; do not wash dry-powder inhalers with water."
-        ]
+        ],
+        byDrug: {
+          "budesonide|symbicort|breztri": ["Use daily for maintenance control (may also be used for quick relief ONLY if specifically prescribed as SMART/AIR budesonide-formoterol therapy)."],
+          "fluticasone|beclomethasone|mometasone|ciclesonide|advair|wixela|breo|trelegy|dulera|qvar|flovent|arnuity|asmanex": ["Use daily for maintenance control — NOT for acute asthma attacks or sudden shortness of breath (keep rescue inhaler handy)."]
+        }
       },
       {
         title: "Nasal Corticosteroid Spray",
@@ -3631,9 +3634,11 @@
         match: ["clobetasol", "halobetasol", "betamethasone", "fluocinonide", "desoximetasone", "mometasone", "triamcinolone", "fluticasone", "hydrocortisone", "desonide", "alclometasone", "fluocinolone"],
         pearls: [
           "Apply a thin film only to affected skin (1 fingertip unit ≈ 0.5 g covers two adult palms) and wash hands afterward unless treating hands.",
-          "Avoid face, groin, axillae, and occlusive dressings unless specifically directed — high-potency steroids risk skin thinning.",
-          "Limit super-potent Class 1 steroids (e.g., clobetasol) to ≤50 g/week and short courses (typically ≤2 weeks)."
-        ]
+          "Avoid face, groin, axillae, and occlusive dressings unless specifically directed to minimize skin thinning."
+        ],
+        byDrug: {
+          "clobetasol|halobetasol|betamethasone|fluocinonide": ["Super-potent / high-potency steroid: limit to short courses (typically ≤2 weeks; ≤50 g/week for Class 1 agents) and avoid thin-skin areas."]
+        }
       },
       // --- Respiratory Inhalers & Asthma/COPD ---
       {
@@ -3652,9 +3657,11 @@
         match: ["tiotropium", "umeclidinium", "aclidinium", "glycopyrrolate", "revefenacin", "spiriva", "incruse", "anoro", "stiolto", "bevespi"],
         pearls: [
           "Daily maintenance bronchodilator for COPD/asthma — NOT for sudden shortness of breath (keep rescue inhaler handy).",
-          "Spiriva HandiHaler capsules are for inhalation ONLY — never swallow capsules; avoid getting powder/mist in eyes.",
-          "Common side effects include dry mouth; report urinary retention, blurred vision, or eye pain promptly."
-        ]
+          "Common side effects include dry mouth; avoid getting mist/powder in eyes and report urinary retention, blurred vision, or eye pain promptly."
+        ],
+        byDrug: {
+          "tiotropium|spiriva": ["HandiHaler capsules are for inhalation ONLY — never swallow capsules; pierce once and inhale twice to empty."]
+        }
       },
       {
         title: "Leukotriene Modifier",
@@ -3678,10 +3685,13 @@
         title: "Penicillin / Amoxicillin",
         match: ["amoxicillin", "penicillin v", "dicloxacillin", "ampicillin"],
         pearls: [
-          "Amoxicillin may be taken with or without food (Penicillin V & dicloxacillin absorb best on an empty stomach, 1 hr before or 2 hrs after meals).",
-          "Finish the entire prescribed course even after symptoms improve; shake liquid suspensions well and discard after 14 days.",
+          "Finish the entire prescribed course even after symptoms improve; shake oral suspensions well and discard unused liquid after 14 days.",
           "Seek prompt care for hives, facial swelling, or severe watery/bloody diarrhea."
-        ]
+        ],
+        byDrug: {
+          "amoxicillin": ["May be taken with or without food (taking with a light meal helps if stomach upset occurs)."],
+          "penicillin v|dicloxacillin|ampicillin": ["Absorbs best on an empty stomach (1 hour before or 2 hours after meals) with a full glass of water."]
+        }
       },
       {
         title: "Cefdinir",
@@ -3695,29 +3705,38 @@
         title: "Cephalosporin Antibiotic",
         match: ["cephalexin", "cefadroxil", "cefuroxime", "cefpodoxime", "cefixime", "cefprozil", "keflex"],
         pearls: [
-          "May be taken with food if stomach upset occurs (cefuroxime & cefpodoxime absorb best WITH food).",
           "Complete the full prescribed course even if symptoms resolve early; refrigerate most reconstituted oral suspensions and shake well before each dose.",
           "Report severe/watery diarrhea or allergic rash/hives promptly."
-        ]
+        ],
+        byDrug: {
+          "cefuroxime|cefpodoxime": ["Take WITH food to maximize absorption and reduce stomach upset."],
+          "cephalexin|keflex|cefadroxil|cefixime|cefprozil": ["May be taken with or without food (take with food if stomach upset occurs)."]
+        }
       },
       {
         title: "Macrolide Antibiotic",
         match: ["azithromycin", "clarithromycin", "erythromycin", "zithromax"],
         pearls: [
-          "May be taken with or without food (taking with food helps minimize GI cramping/nausea); finish the full course.",
-          "Azithromycin suspension can be stored at room temperature and discarded after 10 days; separate from Al/Mg antacids if GI upset occurs.",
+          "Complete the full prescribed course even if feeling better; taking with food helps minimize GI cramping or nausea.",
           "Report dizziness, palpitations (QT prolongation risk), severe diarrhea, or yellowing of skin/eyes."
-        ]
+        ],
+        byDrug: {
+          "azithromycin|zithromax": ["Oral suspension can be stored at room temperature and discarded after 10 days; separate from Al/Mg antacids if GI upset occurs."],
+          "clarithromycin|erythromycin": ["Strong CYP3A4 inhibitor — check interactions with statins (simvastatin/lovastatin), colchicine, warfarin, and CCBs."]
+        }
       },
       {
-        title: "Tetracycline (Doxycycline / Minocycline)",
+        title: "Tetracycline Antibiotic",
         route: "oral",
         match: ["doxycycline", "minocycline", "tetracycline"],
         pearls: [
           "Take with a full glass of water and stay upright for at least 30 minutes (never right before lying down) to prevent esophageal ulcers.",
-          "Separate from dairy, calcium, iron, magnesium, bismuth, and antacids by 2–3 hours (doxycycline may be taken with a light non-dairy snack if nauseated).",
-          "Use broad-spectrum sunscreen and protective clothing — causes pronounced sunburn/photosensitivity; finish full course."
-        ]
+          "Use broad-spectrum sunscreen and protective clothing (sunburn/photosensitivity risk) and finish the full prescribed course."
+        ],
+        byDrug: {
+          "doxycycline|minocycline": ["Separate from dairy, calcium, iron, magnesium, bismuth, and antacids by 2–3 hours (may take with a light non-dairy snack if nauseated)."],
+          "tetracycline": ["Take on an EMPTY stomach (1 hour before or 2 hours after meals) and avoid all dairy, calcium, iron, and antacids within 2–3 hours."]
+        }
       },
       {
         title: "Fluoroquinolone Antibiotic",
@@ -3795,9 +3814,13 @@
         title: "Oral Antifungal (Azole)",
         match: ["fluconazole", "itraconazole", "voriconazole", "ketoconazole", "diflucan"],
         pearls: [
-          "Fluconazole may be taken with or without food (single 150 mg dose for yeast infection takes 1–3 days for full symptom relief).",
           "Check for drug interactions (warfarin, statins, QT-prolonging meds); report yellowing of eyes/skin, dark urine, or severe rash."
-        ]
+        ],
+        byDrug: {
+          "fluconazole|diflucan": ["May be taken with or without food; a single 150 mg dose for vaginal yeast infection takes 1–3 days for full symptom relief."],
+          "itraconazole": ["Take capsules WITH a full meal (and avoid PPIs/H2 blockers which block absorption); oral solution is taken on an empty stomach."],
+          "voriconazole": ["Take on an EMPTY stomach (1 hour before or after meals) and use strong sun protection (high phototoxicity risk)."]
+        }
       },
       {
         title: "Oral Nystatin",
@@ -3859,9 +3882,13 @@
         match: ["clopidogrel", "prasugrel", "ticagrelor", "plavix", "effient", "brilinta"],
         pearls: [
           "Do NOT stop without cardiologist approval — stopping early after a stent risks life-threatening stent thrombosis.",
-          "Clopidogrel: avoid omeprazole/esomeprazole (use pantoprazole if a PPI is needed). Ticagrelor: keep daily aspirin ≤100 mg (81 mg); mild shortness of breath may occur.",
           "Expect easier bruising; report black stools, red urine, or prolonged bleeding."
-        ]
+        ],
+        byDrug: {
+          "clopidogrel|plavix": ["Avoid omeprazole and esomeprazole (they blunt clopidogrel activation — use pantoprazole if a PPI is needed)."],
+          "ticagrelor|brilinta": ["Keep daily aspirin ≤100 mg (typically 81 mg — higher doses reduce efficacy); mild, harmless shortness of breath may occur early in therapy."],
+          "prasugrel|effient": ["Higher bleeding risk (contraindicated with prior stroke/TIA); report any sudden severe headache or neurologic symptoms."]
+        }
       },
       // --- Diabetes & Weight Management ---
       {
@@ -3888,10 +3915,14 @@
         route: "subcutaneous",
         match: ["semaglutide", "tirzepatide", "dulaglutide", "liraglutide", "ozempic", "wegovy", "mounjaro", "zepbound", "trulicity", "victoza", "saxenda"],
         pearls: [
-          "Inject subcutaneously in abdomen, thigh, or upper arm once weekly (daily for liraglutide), rotating sites each dose; with or without meals.",
-          "Eat smaller, lower-fat meals and stay well hydrated to minimize nausea/reflux; store unopened pens refrigerated (never freeze).",
-          "Tirzepatide: use backup non-oral contraception for 4 weeks after starting and after each dose increase. Report severe persistent abdominal pain."
-        ]
+          "Inject subcutaneously in abdomen, thigh, or upper arm, rotating sites each dose; with or without meals.",
+          "Eat smaller, lower-fat meals and stay well hydrated to minimize nausea/reflux; store unopened pens refrigerated (never freeze) and report severe persistent abdominal pain."
+        ],
+        byDrug: {
+          "semaglutide|ozempic|wegovy|dulaglutide|trulicity": ["Administer ONCE WEEKLY on the same day each week (check Conversions & TE → GLP-1/GIP tab for exact missed-dose windows)."],
+          "tirzepatide|mounjaro|zepbound": ["Administer ONCE WEEKLY (within 4 days if missed). Use backup non-oral contraception for 4 weeks after starting and after each dose increase."],
+          "liraglutide|victoza|saxenda": ["Administer ONCE DAILY at any time; if >3 consecutive days are missed, restart at 0.6 mg daily to prevent severe GI upset."]
+        }
       },
       {
         title: "SGLT2 Inhibitor",
@@ -3906,19 +3937,27 @@
         title: "Sulfonylurea",
         match: ["glipizide", "glimepiride", "glyburide"],
         pearls: [
-          "Take with breakfast (glipizide IR 30 min before breakfast) and do NOT skip meals — carries high hypoglycemia risk.",
-          "Keep fast-acting carbs (glucose tabs, 4 oz juice) handy for shakiness, sweating, or confusion (Rule of 15); limit alcohol."
-        ]
+          "Do NOT skip meals — carries high hypoglycemia risk; keep fast-acting carbs (glucose tabs, 4 oz juice) handy for shakiness, sweating, or confusion (Rule of 15) and limit alcohol."
+        ],
+        byDrug: {
+          "glipizide": ["Take immediate-release tablets 30 minutes BEFORE breakfast (extended-release tablets with breakfast; swallow ER whole)."],
+          "glimepiride|glyburide": ["Take WITH breakfast or your first main meal of the day."]
+        }
       },
       {
         title: "Insulin",
         match: ["insulin glargine", "insulin degludec", "insulin lispro", "insulin aspart", "insulin detemir", "insulin regular", "insulin isophane", "insulin icodec", "insulin efsitora", "lantus", "basaglar", "semglee", "toujeo", "tresiba", "humalog", "novolog", "fiasp", "lyumjev", "humulin", "novolin", "awiqli", "onswik"],
         epc: ["insulin"],
         pearls: [
-          "Rotate subcutaneous injection sites (abdomen, thigh, upper arm) to prevent lipodystrophy; use a fresh pen needle each injection.",
-          "Never freeze insulin and never share pens; mark the in-use room-temperature discard date (typically 28 days; Toujeo/Tresiba 56 days; Awiqli 84 days).",
-          "Know low blood sugar signs (shakiness, sweating, confusion) and keep 15 g fast-acting carbs on hand; NEVER withdraw concentrated pens (U-200/U-300/U-500/U-700/U-1000) with a syringe."
-        ]
+          "Rotate subcutaneous injection sites (abdomen, thigh, upper arm) to prevent lipodystrophy; use a fresh pen needle each injection and never share pens or freeze insulin.",
+          "Know low blood sugar signs (shakiness, sweating, confusion) and keep 15 g fast-acting carbs on hand."
+        ],
+        byDrug: {
+          "toujeo|tresiba|insulin degludec": ["In-use pen room-temperature beyond-use date is 56 days; NEVER withdraw concentrated U-200/U-300 pens with a syringe."],
+          "awiqli|insulin icodec": ["Once-weekly U-700 pen (T2D only): in-use BUD is 12 weeks (84 days); NEVER repeat the Week 1 loading dose or withdraw with a syringe."],
+          "onswik|insulin efsitora": ["Once-weekly U-500/U-1,000 pen (T2D only): refrigerate in use (≤14 days cumulative RT, 16 wks total); NEVER repeat the Week 1 loading dose or withdraw with a syringe."],
+          "lantus|basaglar|semglee|humalog|novolog|fiasp|lyumjev|insulin glargine|insulin lispro|insulin aspart": ["Mark the in-use room-temperature discard date when opening (typically 28 days for most vials/pens; check Insulin Reference tab for exact product BUD)."]
+        }
       },
       // --- Cardiovascular & Lipids ---
       {
@@ -3937,27 +3976,34 @@
         epc: ["angiotensin 2 receptor blocker"],
         pearls: [
           "Take consistently each day with or without food; get up slowly if dizzy when starting or increasing doses.",
-          "Avoid potassium salt substitutes and excessive OTC NSAIDs; STOP immediately if pregnant (fetal toxicity).",
-          "Entresto (sacubitril/valsartan): MUST wait 36 hours when switching to/from any ACE inhibitor."
-        ]
+          "Avoid potassium salt substitutes and excessive OTC NSAIDs; STOP immediately if pregnant (fetal toxicity)."
+        ],
+        byDrug: {
+          "sacubitril|entresto": ["MUST wait a full 36-hour washout when switching to or from any ACE inhibitor (severe angioedema risk)."]
+        }
       },
       {
         title: "Dihydropyridine CCB",
         match: ["amlodipine", "nifedipine", "felodipine", "nicardipine", "nisoldipine", "norvasc", "procardia"],
         pearls: [
-          "Take once daily at the same time (swallow extended-release nifedipine/felodipine tablets WHOLE — never crush or chew).",
-          "Common side effects include mild ankle/foot swelling (elevating legs helps), flushing, or headache; rise slowly if lightheaded.",
-          "Avoid grapefruit juice with nifedipine/felodipine; do not stop abruptly if used for angina."
-        ]
+          "Take consistently at the same time each day; do not stop abruptly if used for angina.",
+          "Common side effects include mild ankle/foot swelling (elevating legs helps), flushing, or headache; rise slowly if lightheaded."
+        ],
+        byDrug: {
+          "amlodipine|norvasc": ["May be taken once daily with or without food; full blood-pressure lowering effect builds over 1–2 weeks."],
+          "nifedipine|procardia|felodipine|nisoldipine": ["Swallow extended-release (ER/XL) tablets WHOLE — never crush or chew (harmless empty shell may appear in stool) — and avoid grapefruit juice."]
+        }
       },
       {
         title: "Non-DHP CCB (Diltiazem / Verapamil)",
         match: ["diltiazem", "verapamil", "cardizem", "cartia", "tiazac"],
         pearls: [
           "Swallow ER/CD/XR capsules and tablets WHOLE (never crush or chew); take consistently with respect to meals.",
-          "Monitor heart rate and BP; rise slowly if dizzy; verapamil commonly causes constipation (increase fluids/fiber).",
-          "Avoid grapefruit juice and do not stop abruptly without prescriber guidance."
-        ]
+          "Monitor heart rate and BP, rise slowly if dizzy, avoid grapefruit juice, and do not stop abruptly without prescriber guidance."
+        ],
+        byDrug: {
+          "verapamil": ["Constipation is very common — increase daily fluids and dietary fiber proactively."]
+        }
       },
       {
         title: "Beta-Blocker",
@@ -3965,9 +4011,11 @@
         epc: ["beta-adrenergic blocker"],
         pearls: [
           "Do NOT stop abruptly — tapering is required to prevent rebound fast heart rate, high BP, or chest pain.",
-          "Take metoprolol and carvedilol WITH food to improve tolerability and reduce dizziness; rise slowly from sitting/standing.",
-          "May cause fatigue, cold hands/feet, or mask rapid-heartbeat signs of low blood sugar in diabetes (sweating still occurs)."
-        ]
+          "Rise slowly from sitting/standing; may cause fatigue, cold hands/feet, or mask rapid-heartbeat signs of low blood sugar in diabetes (sweating still occurs)."
+        ],
+        byDrug: {
+          "metoprolol|toprol|carvedilol|coreg": ["Take WITH or immediately after a meal to slow absorption and cut dizziness/orthostatic drops."]
+        }
       },
       {
         title: "Loop Diuretic",
@@ -4002,10 +4050,15 @@
         match: ["atorvastatin", "rosuvastatin", "simvastatin", "pravastatin", "lovastatin", "pitavastatin", "fluvastatin", "lipitor", "crestor", "zocor"],
         epc: ["hmg-coa reductase inhibitor"],
         pearls: [
-          "Atorvastatin & rosuvastatin can be taken any time of day; take simvastatin, pravastatin, and lovastatin (with dinner) in the EVENING for best effect.",
-          "Report unexplained muscle pain, tenderness, or weakness (especially with fever or dark tea-colored urine).",
-          "Avoid large amounts of grapefruit juice with simvastatin, lovastatin, or atorvastatin; avoid during pregnancy."
-        ]
+          "Report unexplained muscle pain, tenderness, or weakness (especially with fever or dark tea-colored urine); avoid during pregnancy."
+        ],
+        byDrug: {
+          "atorvastatin|lipitor": ["May be taken at ANY time of day, with or without food; avoid large amounts of grapefruit juice (>1 quart/day)."],
+          "rosuvastatin|crestor|pitavastatin": ["May be taken at ANY time of day, with or without food (separate rosuvastatin from Al/Mg antacids by 2 hours)."],
+          "simvastatin|zocor": ["Take in the EVENING for best cholesterol lowering; avoid grapefruit juice and check CYP3A4 interactions (e.g., amiodarone, diltiazem, amlodipine limits)."],
+          "lovastatin": ["Take WITH the evening meal (food significantly boosts absorption); avoid grapefruit juice."],
+          "pravastatin|fluvastatin": ["Take in the EVENING for best cholesterol lowering (with or without food)."]
+        }
       },
       {
         title: "Sublingual Nitroglycerin",
@@ -4056,9 +4109,12 @@
         match: ["alendronate", "risedronate", "ibandronate", "fosamax", "actonel", "boniva"],
         pearls: [
           "Take FIRST THING in the morning on an empty stomach with 6–8 oz of PLAIN TAP WATER ONLY (never coffee, juice, or mineral water).",
-          "Stay completely UPRIGHT (sitting or standing) and do not eat, drink, or take other meds for at least 30 min (60 min for ibandronate) to prevent severe esophageal burns.",
-          "Report new jaw pain, dental procedures, heartburn/difficulty swallowing, or unusual thigh/groin ache."
-        ]
+          "Report new jaw pain, upcoming dental procedures, heartburn/difficulty swallowing, or unusual thigh/groin ache."
+        ],
+        byDrug: {
+          "alendronate|fosamax|risedronate|actonel": ["Stay completely UPRIGHT (sitting or standing) and do not eat, drink, or take other meds for at least 30 minutes to prevent esophageal irritation."],
+          "ibandronate|boniva": ["Stay completely UPRIGHT (sitting or standing) and do not eat, drink, or take other meds for at least 60 minutes to prevent esophageal irritation."]
+        }
       },
       {
         title: "Combined Hormonal Contraceptive",
@@ -4074,10 +4130,14 @@
         match: ["omeprazole", "pantoprazole", "esomeprazole", "lansoprazole", "rabeprazole", "dexlansoprazole", "prilosec", "protonix", "nexium", "prevacid"],
         epc: ["proton pump inhibitor"],
         pearls: [
-          "Take 30–60 minutes BEFORE your first meal of the day for maximal acid suppression (dexlansoprazole can be taken regardless of meals).",
-          "Swallow delayed-release tablets/capsules WHOLE — never crush or chew (omeprazole/lansoprazole capsules may be opened onto a spoonful of applesauce and swallowed without chewing).",
-          "May take 1–4 days for full symptom relief; long-term use merits periodic review (B12, Mg, bone health)."
-        ]
+          "Swallow delayed-release tablets/capsules WHOLE — never crush or chew; full heartburn/ulcer relief may take 1–4 days.",
+          "Long-term daily use merits periodic review with prescriber (Vitamin B12, magnesium, bone health)."
+        ],
+        byDrug: {
+          "omeprazole|prilosec|lansoprazole|prevacid|esomeprazole|nexium": ["Take 30–60 minutes BEFORE your first meal of the day; delayed-release capsules may be opened onto a spoonful of applesauce and swallowed immediately without chewing."],
+          "pantoprazole|protonix|rabeprazole": ["Take 30–60 minutes BEFORE your first meal of the day for maximal acid suppression; swallow tablets whole."],
+          "dexlansoprazole": ["May be taken with or without food (timing around meals is flexible); capsules may be opened onto applesauce and swallowed without chewing."]
+        }
       },
       {
         title: "Sucralfate",
@@ -4111,10 +4171,14 @@
         match: ["duloxetine", "venlafaxine", "desvenlafaxine", "levomilnacipran", "cymbalta", "effexor", "pristiq"],
         epc: ["serotonin and norepinephrine reuptake inhibitor"],
         pearls: [
-          "Swallow ER tablets/capsules WHOLE — do not crush or chew; take venlafaxine with food to reduce nausea.",
-          "NEVER stop abruptly (strong withdrawal dizziness/paresthesias, especially venlafaxine & duloxetine) — taper gradually with prescriber.",
+          "Swallow ER tablets/capsules WHOLE — never crush or chew; NEVER stop abruptly (strong withdrawal dizziness/paresthesias — always taper with prescriber).",
           "Full therapeutic effect takes 4–6 weeks; monitor blood pressure periodically and watch for serotonin-syndrome symptoms."
-        ]
+        ],
+        byDrug: {
+          "venlafaxine|effexor": ["Take WITH food to minimize nausea; take at the same time daily (short half-life means even 1 missed dose can cause dizziness)."],
+          "duloxetine|cymbalta": ["May be taken with or without food; avoid heavy alcohol and report yellowing of skin/eyes or dark urine (liver precaution)."],
+          "desvenlafaxine|pristiq": ["Harmless empty tablet matrix (" + '"ghost tablet"' + ") may appear in stool — the medication has already been absorbed."]
+        }
       },
       {
         title: "Bupropion",
@@ -4144,10 +4208,12 @@
         title: "Gabapentin / Pregabalin",
         match: ["gabapentin", "pregabalin", "neurontin", "lyrica"],
         pearls: [
-          "May cause drowsiness, dizziness, or mild ankle swelling — avoid driving until you know how it affects you and avoid alcohol/opioids.",
-          "Do NOT stop abruptly (taper over ≥1 week to avoid withdrawal or rebound seizures).",
-          "Gabapentin: separate from aluminum/magnesium antacids (Maalox/Mylanta) by at least 2 hours."
-        ]
+          "May cause drowsiness, dizziness, or mild ankle swelling — avoid driving until you know how it affects you and avoid alcohol or opioids.",
+          "Do NOT stop abruptly — taper over at least 1 week with prescriber to avoid withdrawal or rebound seizures."
+        ],
+        byDrug: {
+          "gabapentin|neurontin": ["Separate from aluminum/magnesium antacids (Maalox, Mylanta) by at least 2 hours."]
+        }
       },
       {
         title: "Benzodiazepine",
@@ -4179,9 +4245,15 @@
         title: "Antiepileptic (AED)",
         match: ["levetiracetam", "topiramate", "valproate", "divalproex", "carbamazepine", "oxcarbazepine", "phenytoin", "keppra", "topamax", "depakote", "tegretol", "trileptal", "dilantin"],
         pearls: [
-          "Take consistently every day and NEVER stop abruptly (risk of rebound seizures); watch for drowsiness or mood/irritability changes.",
-          "Topiramate: drink plenty of water (kidney stone risk) and note tingling in fingers/toes. Carbamazepine/Phenytoin/Valproate: check drug interactions and pregnancy safety."
-        ]
+          "Take consistently every day and NEVER stop abruptly (risk of rebound seizures); watch for drowsiness, dizziness, or mood changes."
+        ],
+        byDrug: {
+          "levetiracetam|keppra": ["May be taken with or without food; monitor for irritability, agitation, or mood swings (Vitamin B6 is sometimes used per prescriber)."],
+          "topiramate|topamax": ["Drink plenty of water daily (kidney stone risk); tingling in fingers/toes, word-finding difficulty, or decreased sweating can occur; use reliable contraception."],
+          "valproate|divalproex|depakote": ["Take with food to reduce GI upset (swallow DR/ER tablets whole); HIGH pregnancy risk (avoid in pregnancy if possible) and monitor liver/platelets."],
+          "carbamazepine|tegretol|oxcarbazepine|trileptal": ["Take with food and avoid grapefruit juice; check major drug interactions (can reduce birth-control pill efficacy) and report any new rash or low-sodium symptoms."],
+          "phenytoin|dilantin": ["Take consistently relative to meals/tube feeds, maintain good dental hygiene (gum overgrowth), and keep scheduled phenytoin level labs."]
+        }
       },
       {
         title: "Lithium",
@@ -4196,19 +4268,29 @@
         title: "Atypical Antipsychotic",
         match: ["quetiapine", "aripiprazole", "risperidone", "olanzapine", "ziprasidone", "lurasidone", "brexpiprazole", "cariprazine", "seroquel", "abilify", "risperdal", "zyprexa", "latuda", "geodon"],
         pearls: [
-          "Take consistently daily; ziprasidone (≥500 kcal) and lurasidone (≥350 kcal) MUST be taken WITH food for proper absorption.",
-          "Rise slowly to avoid dizziness, avoid overheating/dehydration, and report involuntary muscle stiffness or facial movements.",
-          "Monitor weight, blood sugar, and lipids periodically; do not stop abruptly."
-        ]
+          "Take consistently daily and do not stop abruptly; rise slowly to avoid dizziness and avoid overheating/dehydration.",
+          "Monitor weight, blood sugar, and lipids periodically; report involuntary muscle stiffness, restlessness, or facial movements."
+        ],
+        byDrug: {
+          "ziprasidone|geodon": ["MUST be taken WITH a meal of at least 500 calories for proper absorption."],
+          "lurasidone|latuda": ["MUST be taken WITH a meal of at least 350 calories for proper absorption; avoid grapefruit juice."],
+          "quetiapine|seroquel": ["Causes notable drowsiness (often taken at bedtime); swallow XR tablets whole on an empty stomach or with a light meal (≤300 kcal)."],
+          "aripiprazole|abilify": ["May cause restlessness/akathisia or mild activation (often taken in the morning); may be taken with or without food."],
+          "olanzapine|zyprexa": ["High risk of increased appetite, weight gain, and elevated blood sugar/lipids; smoking alters drug levels (tell prescriber if quitting smoking)."]
+        }
       },
       {
         title: "ADHD Stimulant",
         match: ["amphetamine", "dextroamphetamine", "lisdexamfetamine", "methylphenidate", "dexmethylphenidate", "adderall", "vyvanse", "ritalin", "concerta", "focalin"],
         pearls: [
           "Take in the MORNING (avoid late-afternoon doses to prevent insomnia); eat a solid breakfast before appetite suppression kicks in.",
-          "Swallow Concerta/ER tablets whole (Vyvanse & Adderall XR capsules may be opened and mixed with yogurt/water/applesauce if needed).",
           "Avoid excess caffeine; report chest pain, racing heart, high BP, or mood/irritability changes; store securely."
-        ]
+        ],
+        byDrug: {
+          "lisdexamfetamine|vyvanse": ["Capsules may be swallowed whole OR opened and mixed completely in yogurt, water, or orange juice (consume immediately)."],
+          "amphetamine|dextroamphetamine|adderall": ["Avoid large Vitamin C / acidic juices right around dosing (can blunt absorption); ER capsules may be opened onto applesauce and swallowed without chewing."],
+          "concerta|methylphenidate": ["Swallow extended-release tablets WHOLE — never crush or chew; harmless empty tablet shell may appear in stool."]
+        }
       },
       {
         title: "Triptan (Migraine Acute)",
@@ -4252,9 +4334,14 @@
         epc: ["opioid agonist"],
         pearls: [
           "HIGH-ALERT sedation: NEVER combine with alcohol, benzodiazepines, or sleep aids — keep OTC Naloxone (Narcan) on hand for emergencies.",
-          "Swallow ER tablets whole (never crush/chew); fentanyl patches: apply to clean dry skin q72h, avoid heating pads/hot tubs, and fold sticky sides together to dispose.",
-          "Prevent constipation early (increase fluids/fiber + stimulant laxative like senna if needed); watch total acetaminophen in combo tablets; store locked."
-        ]
+          "Prevent constipation early (increase fluids/fiber + stimulant laxative like senna if needed); store securely out of reach of others."
+        ],
+        byDrug: {
+          "fentanyl": ["Patch: apply to clean, dry, hairless skin q72h, NEVER apply heating pads/hot tubs/electric blankets (risk of fatal overdose), and fold sticky sides together to dispose."],
+          "oxycodone|hydrocodone|morphine|hydromorphone|oxymorphone|tapentadol": ["Swallow extended-release (ER) tablets/capsules WHOLE — never crush, split, or chew; watch total daily acetaminophen if using a combo tablet."],
+          "tramadol|ultram": ["Lowers seizure threshold and carries serotonin-syndrome risk when combined with SSRIs/SNRIs; avoid exceeding daily max."],
+          "methadone": ["Long, variable half-life (accumulation risk over days 3–5) and QT prolongation risk — take strictly as prescribed and never take extra doses."]
+        }
       },
       {
         title: "Buprenorphine / Naloxone",
@@ -4270,9 +4357,16 @@
         title: "Muscle Relaxant",
         match: ["cyclobenzaprine", "methocarbamol", "tizanidine", "baclofen", "metaxalone", "carisoprodol", "flexeril", "robaxin", "zanaflex"],
         pearls: [
-          "Causes significant drowsiness/dizziness — take first dose in the evening, avoid driving until alert, and avoid alcohol/opioids.",
-          "Tizanidine: take consistently with or without food (switching alters blood levels) and avoid ciprofloxacin/fluvoxamine. Baclofen: NEVER stop abruptly (withdrawal/seizure risk)."
-        ]
+          "Causes drowsiness and dizziness — take first dose in the evening, avoid driving until alert, and avoid alcohol or opioids."
+        ],
+        byDrug: {
+          "methocarbamol|robaxin": ["May be taken with food if stomach upset occurs; harmless dark brown, black, or green urine discoloration can happen."],
+          "cyclobenzaprine|flexeril": ["Strong anticholinergic effects (dry mouth, drowsiness, blurred vision) — avoid in older adults ≥65 and avoid combining with MAOIs or multiple serotonergic drugs."],
+          "tizanidine|zanaflex": ["Take consistently with OR without food (switching alters blood levels) and NEVER combine with ciprofloxacin or fluvoxamine; rise slowly (low blood pressure risk)."],
+          "baclofen": ["NEVER stop abruptly — requires gradual prescriber taper to avoid severe withdrawal, hallucinations, or seizures."],
+          "metaxalone": ["High-fat meals increase absorption and drowsiness — take consistently with respect to meals."],
+          "carisoprodol": ["Schedule IV controlled substance with high abuse/sedation risk — short-term use only (≤2–3 weeks) and do not stop abruptly after prolonged use."]
+        }
       },
       {
         title: "Allopurinol",
@@ -4312,34 +4406,51 @@
         title: "Alpha-Blocker (BPH)",
         match: ["tamsulosin", "alfuzosin", "silodosin", "terazosin", "doxazosin", "flomax", "uroxatral", "rapaflo"],
         pearls: [
-          "Take tamsulosin 30 minutes after the same meal each day (alfuzosin/silodosin WITH food); swallow capsules/tablets WHOLE — never crush or open.",
-          "Rise slowly to avoid dizziness (especially first few doses of terazosin/doxazosin — take at bedtime); tell your eye surgeon before cataract surgery (floppy iris risk)."
-        ]
+          "Rise slowly from sitting or lying to avoid dizziness, and tell your eye surgeon before cataract surgery (intraoperative floppy iris risk)."
+        ],
+        byDrug: {
+          "tamsulosin|flomax": ["Take 30 minutes after the same meal each day; swallow capsules WHOLE — never crush, chew, or open."],
+          "alfuzosin|uroxatral": ["Take immediately after the same meal each day; swallow extended-release tablets WHOLE."],
+          "silodosin|rapaflo": ["Take WITH a meal; capsules may be opened onto a spoonful of applesauce and swallowed right away without chewing."],
+          "terazosin|doxazosin": ["Take at BEDTIME (especially the first few doses and after dose increases) to prevent first-dose fainting/hypotension."]
+        }
       },
       {
         title: "5-Alpha Reductase Inhibitor",
         match: ["finasteride", "dutasteride", "proscar", "propecia", "avodart"],
         pearls: [
-          "May take 3–6 months of consistent daily use for full prostate/hair benefit; may be taken with or without food.",
-          "Women who are or may become pregnant must NEVER handle crushed/broken tablets or leaking capsules; do not donate blood until 6 months after stopping dutasteride."
-        ]
+          "May take 3–6 months of consistent daily use for full prostate or hair benefit; may be taken with or without food.",
+          "Women who are or may become pregnant must NEVER handle crushed/broken tablets or leaking capsules."
+        ],
+        byDrug: {
+          "dutasteride|avodart": ["Swallow capsules whole and do not donate blood until at least 6 months after your last dose."]
+        }
       },
       {
         title: "PDE5 Inhibitor",
         match: ["sildenafil", "tadalafil", "vardenafil", "avanafil", "viagra", "cialis"],
         pearls: [
-          "Take ~30–60 minutes before sexual activity (high-fat meals delay sildenafil/vardenafil; tadalafil lasts up to 36 hrs or may be taken low-dose daily).",
-          "NEVER combine with ANY nitrate (nitroglycerin, isosorbide) or riociguat — causes life-threatening drop in blood pressure.",
-          "Seek emergency care for an erection lasting >4 hours or sudden vision/hearing loss."
-        ]
+          "NEVER combine with ANY nitrate (nitroglycerin, isosorbide) or riociguat — causes a life-threatening drop in blood pressure.",
+          "Seek emergency care for an erection lasting >4 hours or sudden vision or hearing loss."
+        ],
+        byDrug: {
+          "sildenafil|viagra|vardenafil": ["Take ~30–60 minutes before sexual activity; heavy high-fat meals can delay onset."],
+          "tadalafil|cialis": ["May be taken as needed (~30 min prior; effects last up to 36 hrs) or as a low daily dose at the same time each day, with or without food."],
+          "avanafil": ["Fast-acting (~15–30 minutes before sexual activity); may be taken with or without food."]
+        }
       },
       {
         title: "Antihistamine",
         match: ["cetirizine", "levocetirizine", "loratadine", "fexofenadine", "diphenhydramine", "hydroxyzine", "meclizine", "zyrtec", "xyzal", "claritin", "allegra", "benadryl", "vistaril", "atarax"],
         pearls: [
-          "Hydroxyzine, diphenhydramine, and meclizine cause marked drowsiness/dry mouth — avoid driving & alcohol (avoid 1st-gen antihistamines in older adults ≥65).",
-          "Fexofenadine: take with WATER ONLY (apple, orange, and grapefruit juices block absorption!). Cetirizine/levocetirizine may cause mild drowsiness in some patients."
-        ]
+          "Take consistently as directed; avoid stacking multiple OTC allergy, cold, or sleep products containing antihistamines."
+        ],
+        byDrug: {
+          "diphenhydramine|benadryl|hydroxyzine|vistaril|atarax|meclizine": ["Causes marked drowsiness, dizziness, and dry mouth — avoid driving and alcohol, and avoid routine use in older adults ≥65."],
+          "fexofenadine|allegra": ["Take with WATER ONLY — apple, orange, and grapefruit juices and Al/Mg antacids block absorption; minimally sedating."],
+          "cetirizine|zyrtec|levocetirizine|xyzal": ["Less sedating than older antihistamines, though mild drowsiness can still occur — consider evening dosing if sleepy."],
+          "loratadine|claritin": ["Non-drowsy for most patients; may be taken once daily with or without food."]
+        }
       },
       {
         title: "Topical Retinoid",
@@ -4354,8 +4465,8 @@
         title: "Oral Potassium Chloride",
         match: ["potassium chloride", "klor-con", "k-tab"],
         pearls: [
-          "ALWAYS take WITH a meal and a full 8 oz glass of water to prevent stomach/esophageal irritation.",
-          "Swallow ER tablets whole (Klor-Con/microencapsulated tablets may be split or dispersed in 4 oz water — swallow right away without chewing); avoid salt substitutes."
+          "ALWAYS take WITH a meal and a full 8 oz glass of water to prevent stomach or esophageal irritation.",
+          "Swallow ER tablets whole unless using microencapsulated tablets that may be split or dispersed in 4 oz water (swallow right away without chewing); avoid potassium salt substitutes."
         ]
       },
       {
@@ -4445,12 +4556,24 @@
         return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, "i").test(blob);
       };
 
+      const resolveEntry = (entry) => {
+        const pearls = [...entry.pearls];
+        if (entry.byDrug) {
+          for (const [keys, extra] of Object.entries(entry.byDrug)) {
+            if (keys.split("|").some((k) => matchesTerm(nameBlob, k.trim()))) {
+              pearls.push(...extra);
+            }
+          }
+        }
+        return { title: entry.title, pearls };
+      };
+
       // 1. Specific ingredient / brand matches (route-compatible first)
       for (const entry of RPH_COUNSEL_DB) {
         if (entry.routeFallback) continue;
         if (entry.route && route && entry.route !== route) continue;
         if (entry.match.some((t) => matchesTerm(nameBlob, t))) {
-          return { title: entry.title, pearls: entry.pearls };
+          return resolveEntry(entry);
         }
       }
       // 2. Retry ingredient match ignoring route only if entry has no route constraint or route was unknown
@@ -4458,7 +4581,7 @@
         for (const entry of RPH_COUNSEL_DB) {
           if (entry.routeFallback) continue;
           if (entry.match.some((t) => matchesTerm(nameBlob, t))) {
-            return { title: entry.title, pearls: entry.pearls };
+            return resolveEntry(entry);
           }
         }
       }
@@ -4468,14 +4591,14 @@
           if (!entry.epc || !entry.epc.length) continue;
           if (entry.route && route && entry.route !== route) continue;
           if (entry.epc.some((c) => epcBlob.includes(c.toLowerCase()))) {
-            return { title: entry.title, pearls: entry.pearls };
+            return resolveEntry(entry);
           }
         }
       }
       // 4. Route-only fallback (e.g., uncommon ophthalmic or otic drops)
       if (route) {
         const rf = RPH_COUNSEL_DB.find((e) => e.routeFallback && e.route === route);
-        if (rf) return { title: rf.title, pearls: rf.pearls };
+        if (rf) return resolveEntry(rf);
       }
       return null;
     }
