@@ -3856,17 +3856,17 @@
                 ${h.storagePearl ? `<div class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-orange-100 border border-orange-300 text-orange-950"><strong>Storage / Handling:</strong> ${esc(h.storagePearl)}</div>` : ""}
               </div>
 
-              <!-- Max Dose Box -->
-              <div class="p-3.5 rounded-xl ${h.maxDoseHits.length ? "bg-orange-50 border-orange-200" : "bg-slate-50 border-slate-200"} border space-y-1.5">
-                <div class="text-[11px] font-bold uppercase tracking-wide ${h.maxDoseHits.length ? "text-orange-800" : "text-slate-600"}">Max Dose / Ceiling</div>
-                ${renderBullets(h.maxDoseHits, "No explicit max-dose ceiling found in extract — check Dosage & Administration below.")}
-              </div>
-
               <!-- Indications Box -->
               <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
                 <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-900">Indications</div>
                 ${renderBullets(h.indHits, "See Indications & Usage below.")}
                 ${h.limitationNote ? `<div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1"><strong>Limitation:</strong> ${esc(h.limitationNote)}</div>` : ""}
+              </div>
+
+              <!-- Max Dose Box -->
+              <div class="p-3.5 rounded-xl ${h.maxDoseHits.length ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-200"} border space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wide ${h.maxDoseHits.length ? "text-rose-800" : "text-slate-600"}">Max Dose / Ceiling</div>
+                ${renderBullets(h.maxDoseHits, "No explicit max-dose ceiling found in extract — check Dosage & Administration below.")}
               </div>
 
               <!-- Starting & Maintenance Dosing Box -->
