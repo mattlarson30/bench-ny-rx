@@ -3316,7 +3316,7 @@
     });
 
     async function searchOpenFDA(rawQuery) {
-      const q = rawQuery.trim();
+      const q = String(rawQuery || "").replace(/[®™℠*†‡]/g, "").replace(/\s+/g, " ").trim();
       if (!q) return;
       const status = document.getElementById("pi-status");
       status.className = "text-xs p-3.5 rounded-xl border bg-slate-100 border-slate-200 text-slate-700";
@@ -3324,15 +3324,32 @@
       status.classList.remove("hidden");
 
       const isNdc = /^[0-9-]{5,}$/.test(q);
-      const cleanQ = q.replace(/"/g, "");
-      const searchParam = isNdc
-        ? `openfda.product_ndc:"${cleanQ}"+openfda.package_ndc:"${cleanQ}"`
-        : `(openfda.brand_name:"${cleanQ}"+openfda.generic_name:"${cleanQ}")`;
-
-      const urls = [
-        `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(searchParam)}&limit=12`,
-        `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(cleanQ)}&limit=12`
-      ];
+      const cleanQ = q.replace(/["“”]/g, "").trim();
+      const urls = [];
+      if (isNdc) {
+        const ndcExpr = `openfda.product_ndc:"${cleanQ}" OR openfda.package_ndc:"${cleanQ}"`;
+        urls.push(`https://api.fda.gov/drug/label.json?search=${encodeURIComponent(ndcExpr)}&limit=12`);
+      } else {
+        const exactExpr = `openfda.brand_name:"${cleanQ}" OR openfda.generic_name:"${cleanQ}" OR openfda.substance_name:"${cleanQ}"`;
+        urls.push(`https://api.fda.gov/drug/label.json?search=${encodeURIComponent(exactExpr)}&limit=15`);
+        const toks = cleanQ.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((t) => t.length >= 2);
+        if (toks.length) {
+          const fldMatch = (fld) => toks.length === 1 ? `${fld}:${toks[0]}*` : `(${toks.map((t) => `${fld}:${t}*`).join(" AND ")})`;
+          const prefixExpr = `${fldMatch("openfda.brand_name")} OR ${fldMatch("openfda.generic_name")} OR ${fldMatch("openfda.substance_name")}`;
+          urls.push(`https://api.fda.gov/drug/label.json?search=${encodeURIComponent(prefixExpr)}&limit=15`);
+        }
+        const baseQ = cleanQ
+          .replace(/\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|%|units?|iu)\b/gi, " ")
+          .replace(/\b(?:tablets?|capsules?|caps?|tabs?|solutions?|suspensions?|pens?|paks?|packs?|ovules?|creams?|ointments?|gels?|lotions?|patch(?:es)?|inhalers?|sprays?|drops?|syrups?|elixirs?|powders?|injections?|vials?|syringes?|suppositor(?:y|ies)|foams?|shampoos?|kits?|rx|otc)\b/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (baseQ.length >= 3 && baseQ.toLowerCase() !== cleanQ.toLowerCase()) {
+          const baseExpr = `openfda.brand_name:"${baseQ}" OR openfda.generic_name:"${baseQ}" OR openfda.substance_name:"${baseQ}"`;
+          urls.push(`https://api.fda.gov/drug/label.json?search=${encodeURIComponent(baseExpr)}&limit=15`);
+        }
+        // Scoped SPL product-title fallback only — never unscoped full-text (avoids Kaletra drug_interactions false hits)
+        urls.push(`https://api.fda.gov/drug/label.json?search=${encodeURIComponent(`spl_product_data_elements:"${cleanQ}"`)}&limit=12`);
+      }
 
       let data = null;
       let lastErr = "";
@@ -3357,8 +3374,36 @@
         return;
       }
 
+      // Rank exact brand/generic/single-agent labels with complete metadata ahead of combos or unindexed labels
+      const qLow = cleanQ.toLowerCase();
+      const scorePiLabel = (r) => {
+        const of = r.openfda || {};
+        const brands = (of.brand_name || []).map((s) => s.toLowerCase().trim());
+        const generics = (of.generic_name || []).map((s) => s.toLowerCase().trim());
+        const subs = (of.substance_name || []).map((s) => s.toLowerCase().trim());
+        let sc = 0;
+        if (brands.length || generics.length) sc += 50;
+        if (brands.some((b) => b === qLow)) sc += 140;
+        else if (generics.some((g) => g === qLow || g.startsWith(`${qLow} `))) sc += 120;
+        else if (subs.length === 1 && (subs[0] === qLow || subs[0].startsWith(`${qLow} `))) sc += 110;
+        else if (brands.some((b) => b.startsWith(qLow))) sc += 95;
+        else if (generics.some((g) => g.includes(qLow))) sc += 75;
+        else if (brands.some((b) => b.includes(qLow))) sc += 65;
+        if (subs.length > 1 && !qLow.includes(" ") && !qLow.includes("-") && !qLow.includes("/")) sc -= 25;
+        if (r.indications_and_usage && r.indications_and_usage.length) sc += 15;
+        if (r.dosage_and_administration && r.dosage_and_administration.length) sc += 15;
+        if (r.information_for_patients && r.information_for_patients.length) sc += 8;
+        if (of.manufacturer_name && of.manufacturer_name.length) sc += 5;
+        return sc;
+      };
+      const sorted = [...data.results].sort((a, b) => {
+        const diff = scorePiLabel(b) - scorePiLabel(a);
+        if (diff !== 0) return diff;
+        return String(b.effective_time || "").localeCompare(String(a.effective_time || ""));
+      });
+
       status.classList.add("hidden");
-      piResults = data.results;
+      piResults = sorted.slice(0, 12);
       activePiIdx = 0;
       renderPiList();
       renderPiDetail(piResults[0]);
@@ -7750,7 +7795,7 @@
       piBox.innerHTML = `<div class="text-xs text-slate-500">Scanning live FDA drug_interactions sections...</div>`;
 
       const fetched = await Promise.all(ixDrugs.map(async (drug) => {
-        const clean = drug.replace(/"/g, "").trim();
+        const clean = drug.replace(/[®™℠"“”*†‡]/g, "").trim();
         const q = encodeURIComponent(`openfda.brand_name:"${clean}" OR openfda.generic_name:"${clean}"`);
         const u = `https://api.fda.gov/drug/label.json?search=${q}&limit=5`;
         try {
@@ -8032,16 +8077,18 @@
 
     function buildDrugAutocompleteIndex() {
       const seen = new Map();
+      const stripTm = (s) => String(s || "").replace(/[®™℠*†‡]/g, "").replace(/\s+/g, " ").trim();
       const addEntry = (name, alias = "") => {
-        const cleanName = String(name || "").trim();
+        const cleanName = stripTm(name);
+        const cleanAlias = stripTm(alias);
         if (cleanName.length < 3) return;
         const key = cleanName.toLowerCase();
         if (!seen.has(key)) {
-          seen.set(key, { name: cleanName, alias: alias.trim(), lower: key, aliasLower: alias.trim().toLowerCase() });
-        } else if (alias && !seen.get(key).alias) {
+          seen.set(key, { name: cleanName, alias: cleanAlias, lower: key, aliasLower: cleanAlias.toLowerCase() });
+        } else if (cleanAlias && !seen.get(key).alias) {
           const cur = seen.get(key);
-          cur.alias = alias.trim();
-          cur.aliasLower = alias.trim().toLowerCase();
+          cur.alias = cleanAlias;
+          cur.aliasLower = cleanAlias.toLowerCase();
         }
       };
 
@@ -8058,8 +8105,14 @@
 
       // 2. Merge clean base drug names already bundled in NYRX_DATA & IX_GROUPS (zero extra bundle weight)
       if (typeof NYRX_DATA !== "undefined" && Array.isArray(NYRX_DATA)) {
+        const nyrxFormRe = /\b(?:tablets?|capsules?|caps?|tabs?|solutions?|suspensions?|pens?|paks?|packs?|ovules?|creams?|ointments?|gels?|lotions?|patch(?:es)?|inhalers?|sprays?|drops?|syrups?|elixirs?|powders?|granules?|injections?|vials?|syringes?|cartridges?|suppositor(?:y|ies)|enemas?|foams?|shampoos?|kits?|films?|strips?|lozenges?|chewables?|titration|starter|combo|ophthalmic|otic|nasal|topical|vaginal|rectal|oral|sublingual|rx|otc|hbv|hiv|auto-?injector|prefilled|diskus|respimat|ellipta|flextouch|kwikpen|solostar|redihaler|pressair|neohaler|twisthaler|handihaler)\b.*$/i;
         for (const row of NYRX_DATA) {
-          const n = String(row.drug || "").replace(/\s*\([^)]*\)/g, "").trim();
+          const n = stripTm(
+            String(row.drug || "")
+              .replace(/\s*\([^)]*\)/g, "")
+              .replace(/,.*$/, "")
+              .replace(nyrxFormRe, "")
+          );
           if (n.length >= 3 && n.length <= 36 && /^[A-Za-z]/.test(n) && !/\d/.test(n)) addEntry(n, "");
         }
       }
