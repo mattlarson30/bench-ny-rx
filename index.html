@@ -381,6 +381,8 @@
       box-shadow: 0 2px 10px rgba(249, 115, 22, 0.14);
     }
     .pi-admin-highlight .pi-admin-title { color: #c2410c; }
+    .pi-admin-highlight .pi-admin-subhead { color: #9a3412; }
+    .pi-admin-highlight .pi-admin-divider { border-color: rgba(234, 88, 12, 0.28); }
     .pi-admin-highlight ul { color: #431407; }
     html[data-theme="dark"] main .pi-admin-highlight {
       background: linear-gradient(135deg, rgba(249, 115, 22, 0.30) 0%, rgba(234, 88, 12, 0.18) 100%);
@@ -388,6 +390,8 @@
       box-shadow: 0 4px 16px rgba(249, 115, 22, 0.22);
     }
     html[data-theme="dark"] main .pi-admin-highlight .pi-admin-title { color: #ffedd5; }
+    html[data-theme="dark"] main .pi-admin-highlight .pi-admin-subhead { color: #fdba74; }
+    html[data-theme="dark"] main .pi-admin-highlight .pi-admin-divider { border-color: rgba(251, 146, 60, 0.35); }
     html[data-theme="dark"] main .pi-admin-highlight ul { color: #fff7ed; }
     html[data-theme="dark"] main .pi-admin-highlight p { color: #fed7aa; }
     html[data-theme="dark"] main .pi-admin-highlight li > span { color: #fb923c; }
@@ -3376,11 +3380,13 @@
 
       // Rank exact brand/generic/single-agent labels with complete metadata ahead of combos or unindexed labels
       const qLow = cleanQ.toLowerCase();
+      const repackRe = /\b(remedyrepack|pd-?rx|bryant ranch|proficient rx|preferred pharm|a-?s medication|aphena pharma|direct_?rx|lake erie medical|stat rx|northwind pharm|cardinal health|nu-?care|quality care products|redpharm|american health packaging)\b/i;
       const scorePiLabel = (r) => {
         const of = r.openfda || {};
         const brands = (of.brand_name || []).map((s) => s.toLowerCase().trim());
         const generics = (of.generic_name || []).map((s) => s.toLowerCase().trim());
         const subs = (of.substance_name || []).map((s) => s.toLowerCase().trim());
+        const mfr = (of.manufacturer_name || []).join(" ");
         let sc = 0;
         if (brands.length || generics.length) sc += 50;
         if (brands.some((b) => b === qLow)) sc += 140;
@@ -3392,8 +3398,12 @@
         if (subs.length > 1 && !qLow.includes(" ") && !qLow.includes("-") && !qLow.includes("/")) sc -= 25;
         if (r.indications_and_usage && r.indications_and_usage.length) sc += 15;
         if (r.dosage_and_administration && r.dosage_and_administration.length) sc += 15;
-        if (r.information_for_patients && r.information_for_patients.length) sc += 8;
-        if (of.manufacturer_name && of.manufacturer_name.length) sc += 5;
+        const infoLen = (r.information_for_patients || []).join(" ").replace(/repackaged by[\s\S]*$/i, "").trim().length;
+        if (infoLen > 240) sc += 22;
+        else if (infoLen > 80) sc += 12;
+        if (r.warnings_and_cautions && r.warnings_and_cautions.length) sc += 8;
+        if (r.dosage_forms_and_strengths && r.dosage_forms_and_strengths.length) sc += 6;
+        if (mfr) sc += repackRe.test(mfr) ? -10 : 8;
         return sc;
       };
       const sorted = [...data.results].sort((a, b) => {
@@ -3577,7 +3587,895 @@
       return acc;
     }
 
-    function extractPiHighlights(r) {
+    // Curated Offline Retail Pharmacist Counseling Library (route-aware, matched by ingredient/brand or FDA EPC class)
+    const RPH_COUNSEL_DB = [
+      // --- Corticosteroids (Route-Aware) ---
+      {
+        title: "Oral Corticosteroid",
+        route: "oral",
+        match: ["prednisone", "prednisolone", "methylprednisolone", "dexamethasone", "hydrocortisone", "budesonide"],
+        pearls: [
+          "Take in the morning (before 9 AM) with food or milk to minimize stomach upset and insomnia.",
+          "Do NOT stop abruptly after >7–14 days of therapy — follow the prescribed taper to avoid adrenal crisis.",
+          "May raise blood sugar (check BG more often if diabetic), elevate blood pressure, or cause mood/sleep changes; watch for signs of infection and avoid live vaccines on high doses."
+        ]
+      },
+      {
+        title: "Inhaled Corticosteroid (Controller)",
+        route: "inhaled",
+        match: ["fluticasone", "budesonide", "beclomethasone", "mometasone", "ciclesonide", "advair", "wixela", "symbicort", "breo", "trelegy", "breztri", "dulera", "qvar", "pulmicort", "flovent", "arnuity", "asmanex"],
+        pearls: [
+          "Rinse mouth with water and SPIT OUT after every use to prevent oral thrush and hoarseness.",
+          "Use daily for maintenance control — NOT for acute rescue (unless prescribed as SMART/AIR budesonide-formoterol therapy).",
+          "Check dose counter regularly and wipe mouthpiece dry; do not wash dry-powder inhalers with water."
+        ]
+      },
+      {
+        title: "Nasal Corticosteroid Spray",
+        route: "nasal",
+        match: ["fluticasone", "triamcinolone", "mometasone", "budesonide", "beclomethasone", "ciclesonide", "flonase", "nasacort", "nasonex"],
+        pearls: [
+          "Shake gently and prime before first use (or after 1–2 weeks unused); blow nose gently before spraying.",
+          "Aim nozzle slightly outward away from the center nasal septum while sniffing gently to reduce nosebleeds.",
+          "Consistent daily use works best — full allergy relief may take 1–2 weeks."
+        ]
+      },
+      {
+        title: "Topical Corticosteroid",
+        route: "topical",
+        match: ["clobetasol", "halobetasol", "betamethasone", "fluocinonide", "desoximetasone", "mometasone", "triamcinolone", "fluticasone", "hydrocortisone", "desonide", "alclometasone", "fluocinolone"],
+        pearls: [
+          "Apply a thin film only to affected skin (1 fingertip unit ≈ 0.5 g covers two adult palms) and wash hands afterward unless treating hands.",
+          "Avoid face, groin, axillae, and occlusive dressings unless specifically directed — high-potency steroids risk skin thinning.",
+          "Limit super-potent Class 1 steroids (e.g., clobetasol) to ≤50 g/week and short courses (typically ≤2 weeks)."
+        ]
+      },
+      // --- Respiratory Inhalers & Asthma/COPD ---
+      {
+        title: "SABA Rescue Inhaler",
+        route: "inhaled",
+        match: ["albuterol", "levalbuterol", "proair", "ventolin", "proventil", "xopenex"],
+        pearls: [
+          "Shake well before each spray; prime before first use or if unused >14 days (or dropped). Wait 1 minute between puffs.",
+          "Exhale fully, press canister as you inhale slowly and deeply, and hold breath for ~10 seconds (use a spacer if coordination is hard).",
+          "Rescue use >2 days/week (outside exercise prophylaxis) signals poor asthma control — notify prescriber; may cause mild tremor or fast heartbeat."
+        ]
+      },
+      {
+        title: "LAMA / LAMA-LABA Inhaler",
+        route: "inhaled",
+        match: ["tiotropium", "umeclidinium", "aclidinium", "glycopyrrolate", "revefenacin", "spiriva", "incruse", "anoro", "stiolto", "bevespi"],
+        pearls: [
+          "Daily maintenance bronchodilator for COPD/asthma — NOT for sudden shortness of breath (keep rescue inhaler handy).",
+          "Spiriva HandiHaler capsules are for inhalation ONLY — never swallow capsules; avoid getting powder/mist in eyes.",
+          "Common side effects include dry mouth; report urinary retention, blurred vision, or eye pain promptly."
+        ]
+      },
+      {
+        title: "Leukotriene Modifier",
+        match: ["montelukast", "singulair"],
+        pearls: [
+          "Take once daily in the evening for asthma (with or without food); NOT for acute asthma attacks.",
+          "FDA Boxed Warning: monitor for mood/behavior changes, agitation, vivid dreams, depression, or suicidal thoughts — stop and contact prescriber if these occur."
+        ]
+      },
+      // --- Antibiotics & Anti-Infectives (Combos First!) ---
+      {
+        title: "Amoxicillin-Clavulanate",
+        match: ["amoxicillin and clavulanate", "amoxicillin-clavulanate", "augmentin"],
+        pearls: [
+          "Take at the start of a meal or snack to improve clavulanate absorption and dramatically cut stomach upset/diarrhea.",
+          "Complete the full prescribed course even if feeling better; refrigerate reconstituted oral suspension and discard unused liquid after 10 days.",
+          "Report severe/watery diarrhea (even weeks later) or rash/hives; do not substitute two 250 mg tablets for one 500 mg tablet (different clavulanate totals)."
+        ]
+      },
+      {
+        title: "Penicillin / Amoxicillin",
+        match: ["amoxicillin", "penicillin v", "dicloxacillin", "ampicillin"],
+        pearls: [
+          "Amoxicillin may be taken with or without food (Penicillin V & dicloxacillin absorb best on an empty stomach, 1 hr before or 2 hrs after meals).",
+          "Finish the entire prescribed course even after symptoms improve; shake liquid suspensions well and discard after 14 days.",
+          "Seek prompt care for hives, facial swelling, or severe watery/bloody diarrhea."
+        ]
+      },
+      {
+        title: "Cefdinir",
+        match: ["cefdinir", "omnicef"],
+        pearls: [
+          "Separate from iron supplements, multivitamins with iron, and Al/Mg antacids by at least 2 hours (iron forms harmless reddish/rust-colored stools — not GI bleeding!).",
+          "May be taken with or without food; finish the full course. Store reconstituted suspension at room temperature (do not refrigerate) and discard after 10 days."
+        ]
+      },
+      {
+        title: "Cephalosporin Antibiotic",
+        match: ["cephalexin", "cefadroxil", "cefuroxime", "cefpodoxime", "cefixime", "cefprozil", "keflex"],
+        pearls: [
+          "May be taken with food if stomach upset occurs (cefuroxime & cefpodoxime absorb best WITH food).",
+          "Complete the full prescribed course even if symptoms resolve early; refrigerate most reconstituted oral suspensions and shake well before each dose.",
+          "Report severe/watery diarrhea or allergic rash/hives promptly."
+        ]
+      },
+      {
+        title: "Macrolide Antibiotic",
+        match: ["azithromycin", "clarithromycin", "erythromycin", "zithromax"],
+        pearls: [
+          "May be taken with or without food (taking with food helps minimize GI cramping/nausea); finish the full course.",
+          "Azithromycin suspension can be stored at room temperature and discarded after 10 days; separate from Al/Mg antacids if GI upset occurs.",
+          "Report dizziness, palpitations (QT prolongation risk), severe diarrhea, or yellowing of skin/eyes."
+        ]
+      },
+      {
+        title: "Tetracycline (Doxycycline / Minocycline)",
+        route: "oral",
+        match: ["doxycycline", "minocycline", "tetracycline"],
+        pearls: [
+          "Take with a full glass of water and stay upright for at least 30 minutes (never right before lying down) to prevent esophageal ulcers.",
+          "Separate from dairy, calcium, iron, magnesium, bismuth, and antacids by 2–3 hours (doxycycline may be taken with a light non-dairy snack if nauseated).",
+          "Use broad-spectrum sunscreen and protective clothing — causes pronounced sunburn/photosensitivity; finish full course."
+        ]
+      },
+      {
+        title: "Fluoroquinolone Antibiotic",
+        route: "oral",
+        match: ["ciprofloxacin", "levofloxacin", "moxifloxacin", "ofloxacin", "cipro", "levaquin"],
+        pearls: [
+          "Separate from calcium, iron, zinc, magnesium, aluminum antacids, sucralfate, and dairy-only meals by at least 2 hours before or 4–6 hours after.",
+          "Drink plenty of fluids and protect skin from sunburn; finish the full prescribed course.",
+          "STOP and call prescriber immediately for tendon pain/swelling (Achilles), numbness/tingling, sudden confusion, or severe diarrhea."
+        ]
+      },
+      {
+        title: "Metronidazole",
+        route: "oral",
+        match: ["metronidazole", "tinidazole", "flagyl"],
+        pearls: [
+          "Take with food to reduce stomach upset; metallic taste and harmless dark/reddish-brown urine are common.",
+          "Avoid alcohol and propylene-glycol products during therapy and for 72 hours after the last dose (nausea/flushing reaction).",
+          "Complete the full course; report numbness/tingling in hands or feet or severe rash."
+        ]
+      },
+      {
+        title: "Nitrofurantoin",
+        match: ["nitrofurantoin", "macrobid", "macrodantin"],
+        pearls: [
+          "MUST be taken WITH food or milk to maximize absorption and minimize nausea.",
+          "Harmless brownish/rust discoloration of urine is expected — do not be alarmed; finish the entire 5–7 day course.",
+          "Report new cough, shortness of breath, fever, or numbness/tingling promptly."
+        ]
+      },
+      {
+        title: "Sulfamethoxazole-Trimethoprim",
+        match: ["sulfamethoxazole", "trimethoprim", "bactrim", "septra"],
+        pearls: [
+          "Drink plenty of water (8+ glasses/day) to prevent kidney crystals and take with food if stomach upset occurs.",
+          "Use sunscreen (high sunburn/photosensitivity risk) and finish the full prescribed course.",
+          "STOP immediately and seek care for any new rash, blistering, mouth sores, or fever (Stevens-Johnson warning); watch K+ if on ACEi/ARB/spironolactone."
+        ]
+      },
+      {
+        title: "Clindamycin",
+        route: "oral",
+        match: ["clindamycin", "cleocin"],
+        pearls: [
+          "Take with a full glass of water and stay upright for 30 minutes to prevent esophageal irritation; may take with food.",
+          "HIGH C. diff risk: call prescriber promptly for watery or bloody diarrhea (even up to 2 months after finishing therapy) — do not self-treat with loperamide."
+        ]
+      },
+      {
+        title: "Paxlovid (Nirmatrelvir / Ritonavir)",
+        match: ["nirmatrelvir", "paxlovid"],
+        pearls: [
+          "Take 2 pink + 1 white tablet together (or renal-dose 1 pink + 1 white if eGFR 30–59) twice daily for 5 days; swallow whole with or without food.",
+          "Screen ALL chronic & OTC meds (statins, blood thinners, CCBs, St. John's wort) — ritonavir causes major CYP3A4 interactions.",
+          "Bitter/metallic taste (" + '"Paxlovid mouth"' + ") and mild diarrhea are common; finish all 5 days."
+        ]
+      },
+      {
+        title: "Oseltamivir (Tamiflu)",
+        match: ["oseltamivir", "tamiflu"],
+        pearls: [
+          "Start as soon as possible (ideally within 48 hours of flu symptom onset) and take WITH food to cut nausea/vomiting.",
+          "Complete all 5 days of treatment even if feeling better; refrigerate reconstituted suspension (good 17 days fridge or 10 days RT)."
+        ]
+      },
+      {
+        title: "Herpes / Zoster Antiviral",
+        match: ["valacyclovir", "acyclovir", "famciclovir", "valtrex"],
+        pearls: [
+          "Start at the very first tingle, burn, or rash (ideally within 48–72 hours for shingles/cold sores) for maximum benefit.",
+          "Stay well hydrated with plenty of water while taking to protect kidney function; may be taken with or without food."
+        ]
+      },
+      {
+        title: "Oral Antifungal (Azole)",
+        match: ["fluconazole", "itraconazole", "voriconazole", "ketoconazole", "diflucan"],
+        pearls: [
+          "Fluconazole may be taken with or without food (single 150 mg dose for yeast infection takes 1–3 days for full symptom relief).",
+          "Check for drug interactions (warfarin, statins, QT-prolonging meds); report yellowing of eyes/skin, dark urine, or severe rash."
+        ]
+      },
+      {
+        title: "Oral Nystatin",
+        route: "oral",
+        match: ["nystatin"],
+        pearls: [
+          "Shake well before measuring; swish thoroughly in mouth for as long as possible (1–2 minutes) coating cheeks/tongue, then swallow (or spit if directed).",
+          "Avoid eating or drinking for 30 minutes afterward; continue for at least 48 hours after white patches clear."
+        ]
+      },
+      {
+        title: "Oral Terbinafine",
+        route: "oral",
+        match: ["terbinafine", "lamisil"],
+        pearls: [
+          "Take once daily with or without food for the full 6 weeks (fingernails) or 12 weeks (toenails) — full healthy nail outgrowth takes months.",
+          "Report yellowing of eyes/skin, dark urine, persistent nausea, or loss of taste/smell promptly; avoid excessive alcohol."
+        ]
+      },
+      // --- Anticoagulants & Antiplatelets ---
+      {
+        title: "Rivaroxaban (Xarelto)",
+        match: ["rivaroxaban", "xarelto"],
+        pearls: [
+          "CRITICAL: 15 mg and 20 mg doses MUST be taken WITH food (typically evening meal) for full absorption; 2.5 mg & 10 mg may be taken with or without food.",
+          "Do NOT stop abruptly without prescriber guidance (elevated clot/stroke risk); watch for unusual bruising, pink/red urine, or black tarry stools.",
+          "Avoid OTC NSAIDs (ibuprofen, naproxen, extra aspirin) unless specifically approved by prescriber."
+        ]
+      },
+      {
+        title: "Apixaban (Eliquis)",
+        match: ["apixaban", "eliquis"],
+        pearls: [
+          "Take twice daily (~12 hours apart) with or without food; tablets may be crushed and mixed with water, apple juice, or applesauce if needed.",
+          "Do NOT stop abruptly without talking to prescriber (increased stroke/clot risk); if a dose is missed, take it the same day and resume BID — never double up.",
+          "Report unusual bleeding (nosebleeds >10 min, red/brown urine, black stools) and avoid OTC NSAIDs unless approved."
+        ]
+      },
+      {
+        title: "Dabigatran (Pradaxa)",
+        match: ["dabigatran", "pradaxa"],
+        pearls: [
+          "Swallow capsules WHOLE — NEVER open, chew, or crush (increases bleeding risk by ~75%); take with a full glass of water (with food if GI upset).",
+          "MUST stay in the original moisture-resistant bottle (do NOT transfer to a weekly pillbox!) and discard 4 months after opening.",
+          "Do not stop abruptly; watch for bleeding signs and avoid OTC NSAIDs unless approved."
+        ]
+      },
+      {
+        title: "Warfarin",
+        match: ["warfarin", "coumadin", "jantoven"],
+        pearls: [
+          "Take at the same time every evening; keep dietary Vitamin K (spinach, kale, broccoli, green tea) CONSISTENT week to week rather than avoiding it completely.",
+          "Keep all INR blood-test appointments and check with your pharmacist before starting ANY new Rx, antibiotic, OTC NSAID, or herbal product.",
+          "Seek prompt care for red/dark urine, black tarry stools, severe headache/fall, or bleeding that won't stop."
+        ]
+      },
+      {
+        title: "P2Y12 Antiplatelet",
+        match: ["clopidogrel", "prasugrel", "ticagrelor", "plavix", "effient", "brilinta"],
+        pearls: [
+          "Do NOT stop without cardiologist approval — stopping early after a stent risks life-threatening stent thrombosis.",
+          "Clopidogrel: avoid omeprazole/esomeprazole (use pantoprazole if a PPI is needed). Ticagrelor: keep daily aspirin ≤100 mg (81 mg); mild shortness of breath may occur.",
+          "Expect easier bruising; report black stools, red urine, or prolonged bleeding."
+        ]
+      },
+      // --- Diabetes & Weight Management ---
+      {
+        title: "Metformin",
+        match: ["metformin", "glucophage", "glumetza", "fortamet"],
+        pearls: [
+          "Take WITH meals (evening meal for ER) to minimize nausea, cramping, and diarrhea — GI side effects usually fade after 1–2 weeks.",
+          "Swallow extended-release (ER) tablets WHOLE — never crush or chew; harmless empty tablet " + '"ghost shells"' + " may appear in stool.",
+          "Limit heavy alcohol, stay hydrated, and pause around IV contrast/major surgery if instructed; monitor Vitamin B12 periodically on long-term therapy."
+        ]
+      },
+      {
+        title: "Oral Semaglutide (Rybelsus / Ozempic Oral)",
+        route: "oral",
+        match: ["rybelsus", "ozempic oral", "semaglutide"],
+        pearls: [
+          "Take FIRST THING in the morning on an empty stomach with ≤4 oz (120 mL) of PLAIN WATER ONLY — swallow whole, never crush/split.",
+          "Wait at least 30 minutes before eating, drinking anything else, or taking ANY other morning medications.",
+          "If a dose is missed, skip it and resume the next morning; stay hydrated and eat smaller, low-fat meals to ease nausea."
+        ]
+      },
+      {
+        title: "Injectable GLP-1 / GIP Agonist",
+        route: "subcutaneous",
+        match: ["semaglutide", "tirzepatide", "dulaglutide", "liraglutide", "ozempic", "wegovy", "mounjaro", "zepbound", "trulicity", "victoza", "saxenda"],
+        pearls: [
+          "Inject subcutaneously in abdomen, thigh, or upper arm once weekly (daily for liraglutide), rotating sites each dose; with or without meals.",
+          "Eat smaller, lower-fat meals and stay well hydrated to minimize nausea/reflux; store unopened pens refrigerated (never freeze).",
+          "Tirzepatide: use backup non-oral contraception for 4 weeks after starting and after each dose increase. Report severe persistent abdominal pain."
+        ]
+      },
+      {
+        title: "SGLT2 Inhibitor",
+        match: ["empagliflozin", "dapagliflozin", "canagliflozin", "ertugliflozin", "jardiance", "farxiga", "invokana", "steglatro"],
+        pearls: [
+          "Take once daily in the morning (with or without food) and drink plenty of water to prevent dehydration and dizziness.",
+          "Practice good hygiene — increases risk of genital yeast infections and UTIs.",
+          "Hold 3–4 days before scheduled surgery and seek care for nausea, vomiting, abdominal pain, or fruity breath (euglycemic DKA warning, even if BG <250)."
+        ]
+      },
+      {
+        title: "Sulfonylurea",
+        match: ["glipizide", "glimepiride", "glyburide"],
+        pearls: [
+          "Take with breakfast (glipizide IR 30 min before breakfast) and do NOT skip meals — carries high hypoglycemia risk.",
+          "Keep fast-acting carbs (glucose tabs, 4 oz juice) handy for shakiness, sweating, or confusion (Rule of 15); limit alcohol."
+        ]
+      },
+      {
+        title: "Insulin",
+        match: ["insulin glargine", "insulin degludec", "insulin lispro", "insulin aspart", "insulin detemir", "insulin regular", "insulin isophane", "insulin icodec", "insulin efsitora", "lantus", "basaglar", "semglee", "toujeo", "tresiba", "humalog", "novolog", "fiasp", "lyumjev", "humulin", "novolin", "awiqli", "onswik"],
+        epc: ["insulin"],
+        pearls: [
+          "Rotate subcutaneous injection sites (abdomen, thigh, upper arm) to prevent lipodystrophy; use a fresh pen needle each injection.",
+          "Never freeze insulin and never share pens; mark the in-use room-temperature discard date (typically 28 days; Toujeo/Tresiba 56 days; Awiqli 84 days).",
+          "Know low blood sugar signs (shakiness, sweating, confusion) and keep 15 g fast-acting carbs on hand; NEVER withdraw concentrated pens (U-200/U-300/U-500/U-700/U-1000) with a syringe."
+        ]
+      },
+      // --- Cardiovascular & Lipids ---
+      {
+        title: "ACE Inhibitor",
+        match: ["lisinopril", "enalapril", "ramipril", "benazepril", "quinapril", "fosinopril", "perindopril", "trandolapril", "captopril"],
+        epc: ["angiotensin converting enzyme inhibitor"],
+        pearls: [
+          "Take at the same time daily (with or without food); rise slowly from sitting/lying when first starting to avoid lightheadedness.",
+          "Avoid potassium salt substitutes unless approved; a dry, tickling cough can occur — talk to prescriber before stopping.",
+          "Seek EMERGENCY care for facial, lip, tongue, or throat swelling (angioedema); STOP immediately if pregnant."
+        ]
+      },
+      {
+        title: "ARB / ARNI",
+        match: ["losartan", "valsartan", "olmesartan", "irbesartan", "telmisartan", "candesartan", "azilsartan", "sacubitril", "entresto"],
+        epc: ["angiotensin 2 receptor blocker"],
+        pearls: [
+          "Take consistently each day with or without food; get up slowly if dizzy when starting or increasing doses.",
+          "Avoid potassium salt substitutes and excessive OTC NSAIDs; STOP immediately if pregnant (fetal toxicity).",
+          "Entresto (sacubitril/valsartan): MUST wait 36 hours when switching to/from any ACE inhibitor."
+        ]
+      },
+      {
+        title: "Dihydropyridine CCB",
+        match: ["amlodipine", "nifedipine", "felodipine", "nicardipine", "nisoldipine", "norvasc", "procardia"],
+        pearls: [
+          "Take once daily at the same time (swallow extended-release nifedipine/felodipine tablets WHOLE — never crush or chew).",
+          "Common side effects include mild ankle/foot swelling (elevating legs helps), flushing, or headache; rise slowly if lightheaded.",
+          "Avoid grapefruit juice with nifedipine/felodipine; do not stop abruptly if used for angina."
+        ]
+      },
+      {
+        title: "Non-DHP CCB (Diltiazem / Verapamil)",
+        match: ["diltiazem", "verapamil", "cardizem", "cartia", "tiazac"],
+        pearls: [
+          "Swallow ER/CD/XR capsules and tablets WHOLE (never crush or chew); take consistently with respect to meals.",
+          "Monitor heart rate and BP; rise slowly if dizzy; verapamil commonly causes constipation (increase fluids/fiber).",
+          "Avoid grapefruit juice and do not stop abruptly without prescriber guidance."
+        ]
+      },
+      {
+        title: "Beta-Blocker",
+        match: ["metoprolol", "carvedilol", "atenolol", "propranolol", "bisoprolol", "nebivolol", "labetalol", "nadolol", "sotalol", "toprol", "coreg"],
+        epc: ["beta-adrenergic blocker"],
+        pearls: [
+          "Do NOT stop abruptly — tapering is required to prevent rebound fast heart rate, high BP, or chest pain.",
+          "Take metoprolol and carvedilol WITH food to improve tolerability and reduce dizziness; rise slowly from sitting/standing.",
+          "May cause fatigue, cold hands/feet, or mask rapid-heartbeat signs of low blood sugar in diabetes (sweating still occurs)."
+        ]
+      },
+      {
+        title: "Loop Diuretic",
+        match: ["furosemide", "torsemide", "bumetanide", "lasix"],
+        epc: ["loop diuretic"],
+        pearls: [
+          "Take in the morning (and early afternoon if BID) to avoid waking up at night to urinate.",
+          "Rise slowly to avoid dizziness; weigh yourself daily if used for heart failure (call prescriber for +2–3 lb in a day or +5 lb in a week).",
+          "Monitor potassium/electrolytes as ordered and use sunscreen (mild sun sensitivity)."
+        ]
+      },
+      {
+        title: "Thiazide Diuretic",
+        match: ["hydrochlorothiazide", "chlorthalidone", "indapamide", "metolazone"],
+        epc: ["thiazide"],
+        pearls: [
+          "Take in the morning (with or without food) to prevent nighttime trips to the bathroom.",
+          "Get up slowly when standing to avoid lightheadedness; use broad-spectrum sunscreen (increases sunburn/non-melanoma skin cancer risk).",
+          "Watch for muscle cramps or weakness (low potassium) and report gout flares or elevated blood sugar."
+        ]
+      },
+      {
+        title: "Spironolactone / Eplerenone",
+        match: ["spironolactone", "eplerenone", "aldactone"],
+        pearls: [
+          "Take with food consistently to reduce GI upset; take earlier in the day if increased urination bothers sleep.",
+          "Avoid potassium salt substitutes and high-K+ supplements (hyperkalemia risk); keep lab appointments for potassium & kidney function."
+        ]
+      },
+      {
+        title: "Statin",
+        match: ["atorvastatin", "rosuvastatin", "simvastatin", "pravastatin", "lovastatin", "pitavastatin", "fluvastatin", "lipitor", "crestor", "zocor"],
+        epc: ["hmg-coa reductase inhibitor"],
+        pearls: [
+          "Atorvastatin & rosuvastatin can be taken any time of day; take simvastatin, pravastatin, and lovastatin (with dinner) in the EVENING for best effect.",
+          "Report unexplained muscle pain, tenderness, or weakness (especially with fever or dark tea-colored urine).",
+          "Avoid large amounts of grapefruit juice with simvastatin, lovastatin, or atorvastatin; avoid during pregnancy."
+        ]
+      },
+      {
+        title: "Sublingual Nitroglycerin",
+        route: "sublingual",
+        match: ["nitroglycerin", "nitrostat"],
+        pearls: [
+          "Sit down first! Dissolve 1 tablet under tongue at chest pain onset; if pain persists after 5 min, call 911 and may take up to 2 more doses 5 min apart (max 3 in 15 min).",
+          "Keep ONLY in the original tightly closed dark amber glass bottle (never a plastic pillbox) at room temperature; mild tingling/headache is normal.",
+          "NEVER combine with PDE5 inhibitors (sildenafil, tadalafil, vardenafil) — risks severe, fatal blood pressure drop."
+        ]
+      },
+      {
+        title: "Clonidine",
+        match: ["clonidine", "catapres"],
+        pearls: [
+          "Do NOT stop abruptly — causes severe rebound high blood pressure, agitation, and headache; take bedtime dose to limit drowsiness/dry mouth.",
+          "Transdermal patch: apply once every 7 days to clean, dry, hairless upper outer arm or chest; remove old patch and rotate sites (remove before MRI)."
+        ]
+      },
+      {
+        title: "Digoxin",
+        match: ["digoxin", "lanoxin"],
+        pearls: [
+          "Take at the same time daily and avoid high-fiber bran meals right with the dose; keep scheduled digoxin/potassium/kidney lab checks.",
+          "Call prescriber promptly for toxicity signs: nausea, loss of appetite, yellow-green halos/blurred vision, confusion, or pulse <60 bpm."
+        ]
+      },
+      {
+        title: "Amiodarone",
+        match: ["amiodarone", "pacerone"],
+        pearls: [
+          "Take consistently with respect to meals (taking with food helps GI upset) and avoid grapefruit juice.",
+          "Use high-SPF sunscreen & protective clothing (severe sunburn & blue-gray skin tint risk); report new cough/shortness of breath, vision changes, or tremor."
+        ]
+      },
+      // --- Endocrine & Bone ---
+      {
+        title: "Thyroid Hormone (Levothyroxine)",
+        match: ["levothyroxine", "liothyronine", "armour thyroid", "synthroid", "unithroid", "tirosint", "levoxyl"],
+        pearls: [
+          "Take on an EMPTY stomach with plain water 30–60 minutes before breakfast (or at bedtime ≥3–4 hours after last meal).",
+          "Separate by at least 4 hours from calcium, iron, multivitamins, antacids, sucralfate, and bile-acid resins; avoid taking right with coffee or soy.",
+          "Stay on the same manufacturer/brand when possible; full effect takes 6–8 weeks — report racing heart, tremor, or weight changes."
+        ]
+      },
+      {
+        title: "Oral Bisphosphonate",
+        match: ["alendronate", "risedronate", "ibandronate", "fosamax", "actonel", "boniva"],
+        pearls: [
+          "Take FIRST THING in the morning on an empty stomach with 6–8 oz of PLAIN TAP WATER ONLY (never coffee, juice, or mineral water).",
+          "Stay completely UPRIGHT (sitting or standing) and do not eat, drink, or take other meds for at least 30 min (60 min for ibandronate) to prevent severe esophageal burns.",
+          "Report new jaw pain, dental procedures, heartburn/difficulty swallowing, or unusual thigh/groin ache."
+        ]
+      },
+      {
+        title: "Combined Hormonal Contraceptive",
+        match: ["ethinyl estradiol", "levonorgestrel", "norgestimate", "norethindrone acetate", "drospirenone", "desogestrel", "etonogestrel"],
+        pearls: [
+          "Take 1 pill at the same time every day; if 1 active pill is missed (<24–48h), take it ASAP and continue daily; if ≥2 active pills missed, take the most recent missed pill and use backup contraception for 7 days.",
+          "Seek immediate care for ACHES warning signs: severe Abdominal pain, Chest pain/SOB, severe Headache, Eye/vision changes, or Severe leg swelling/pain (blood clot risk, especially smokers ≥35)."
+        ]
+      },
+      // --- GI ---
+      {
+        title: "Proton Pump Inhibitor (PPI)",
+        match: ["omeprazole", "pantoprazole", "esomeprazole", "lansoprazole", "rabeprazole", "dexlansoprazole", "prilosec", "protonix", "nexium", "prevacid"],
+        epc: ["proton pump inhibitor"],
+        pearls: [
+          "Take 30–60 minutes BEFORE your first meal of the day for maximal acid suppression (dexlansoprazole can be taken regardless of meals).",
+          "Swallow delayed-release tablets/capsules WHOLE — never crush or chew (omeprazole/lansoprazole capsules may be opened onto a spoonful of applesauce and swallowed without chewing).",
+          "May take 1–4 days for full symptom relief; long-term use merits periodic review (B12, Mg, bone health)."
+        ]
+      },
+      {
+        title: "Sucralfate",
+        match: ["sucralfate", "carafate"],
+        pearls: [
+          "Take on an EMPTY stomach (1 hour before or 2 hours after meals) so it coats the stomach lining directly.",
+          "Separate ALL other medications (especially levothyroxine, fluoroquinolones, warfarin, phenytoin) by at least 2 hours; may cause constipation."
+        ]
+      },
+      {
+        title: "Antiemetic (Ondansetron)",
+        match: ["ondansetron", "zofran"],
+        pearls: [
+          "ODT: peel foil backing gently with dry hands (do not push through foil), place on tongue to dissolve, and swallow with or without water.",
+          "Common side effects include headache and constipation; avoid combining with multiple QT-prolonging drugs."
+        ]
+      },
+      // --- CNS, Psych & Neuro ---
+      {
+        title: "SSRI Antidepressant",
+        match: ["sertraline", "escitalopram", "citalopram", "fluoxetine", "paroxetine", "fluvoxamine", "zoloft", "lexapro", "celexa", "prozac", "paxil"],
+        epc: ["selective serotonin reuptake inhibitor"],
+        pearls: [
+          "Full mood/anxiety benefit takes 4–6 weeks — take consistently every day (morning if activating, evening if drowsy; with food if nauseated).",
+          "Do NOT stop abruptly (causes dizziness, flu-like symptoms, or " + '"brain zaps"' + ") — always taper with prescriber.",
+          "Watch for worsening mood/suicidal thoughts early in therapy (especially <25 yrs), limit alcohol, and avoid combining with St. John's wort or MAOIs."
+        ]
+      },
+      {
+        title: "SNRI Antidepressant",
+        match: ["duloxetine", "venlafaxine", "desvenlafaxine", "levomilnacipran", "cymbalta", "effexor", "pristiq"],
+        epc: ["serotonin and norepinephrine reuptake inhibitor"],
+        pearls: [
+          "Swallow ER tablets/capsules WHOLE — do not crush or chew; take venlafaxine with food to reduce nausea.",
+          "NEVER stop abruptly (strong withdrawal dizziness/paresthesias, especially venlafaxine & duloxetine) — taper gradually with prescriber.",
+          "Full therapeutic effect takes 4–6 weeks; monitor blood pressure periodically and watch for serotonin-syndrome symptoms."
+        ]
+      },
+      {
+        title: "Bupropion",
+        match: ["bupropion", "wellbutrin", "zyban"],
+        pearls: [
+          "Swallow SR/XL tablets WHOLE — never crush, split, or chew (increases seizure risk!); take in the morning (and ≥8 hrs apart for SR) to avoid insomnia.",
+          "Do NOT double up on missed doses and avoid excessive alcohol; full benefit takes 4–6 weeks."
+        ]
+      },
+      {
+        title: "Trazodone",
+        match: ["trazodone", "desyrel"],
+        pearls: [
+          "Take at BEDTIME with a light snack to improve absorption and lessen next-morning dizziness/lightheadedness.",
+          "Rise slowly from bed, avoid alcohol/other sedatives, and seek emergency care for any prolonged painful erection (>4 hours)."
+        ]
+      },
+      {
+        title: "Mirtazapine",
+        match: ["mirtazapine", "remeron"],
+        pearls: [
+          "Take once daily at BEDTIME (drowsiness is actually MORE pronounced at lower 7.5–15 mg doses).",
+          "Increased appetite and weight gain are common; avoid alcohol and do not stop abruptly."
+        ]
+      },
+      {
+        title: "Gabapentin / Pregabalin",
+        match: ["gabapentin", "pregabalin", "neurontin", "lyrica"],
+        pearls: [
+          "May cause drowsiness, dizziness, or mild ankle swelling — avoid driving until you know how it affects you and avoid alcohol/opioids.",
+          "Do NOT stop abruptly (taper over ≥1 week to avoid withdrawal or rebound seizures).",
+          "Gabapentin: separate from aluminum/magnesium antacids (Maalox/Mylanta) by at least 2 hours."
+        ]
+      },
+      {
+        title: "Benzodiazepine",
+        match: ["alprazolam", "lorazepam", "clonazepam", "diazepam", "temazepam", "chlordiazepoxide", "oxazepam", "triazolam", "xanax", "ativan", "klonopin", "valium"],
+        epc: ["benzodiazepine"],
+        pearls: [
+          "HIGH-ALERT sedation: NEVER mix with alcohol or opioids (life-threatening slowed breathing/overdose risk); avoid driving when drowsy.",
+          "Do NOT stop abruptly after regular use — requires gradual prescriber taper to avoid severe withdrawal or seizures.",
+          "Store securely out of reach of children and others."
+        ]
+      },
+      {
+        title: "Sleep Aid (Z-Drug)",
+        match: ["zolpidem", "eszopiclone", "zaleplon", "ambien", "lunesta"],
+        pearls: [
+          "Take immediately before getting into bed with a full 7–8 hours available for sleep; works faster on an empty stomach.",
+          "Avoid alcohol and other sedatives; STOP and call prescriber if sleepwalking, sleep-driving, or next-day drowsiness occurs."
+        ]
+      },
+      {
+        title: "Lamotrigine",
+        match: ["lamotrigine", "lamictal"],
+        pearls: [
+          "CRITICAL RASH WARNING: STOP and contact prescriber immediately at the FIRST sign of any unexplained skin rash, blistering, fever, or mouth sores (Stevens-Johnson risk).",
+          "Follow the slow starter titration schedule strictly — if you miss >5 consecutive days, call prescriber before restarting (must re-titrate from low dose)."
+        ]
+      },
+      {
+        title: "Antiepileptic (AED)",
+        match: ["levetiracetam", "topiramate", "valproate", "divalproex", "carbamazepine", "oxcarbazepine", "phenytoin", "keppra", "topamax", "depakote", "tegretol", "trileptal", "dilantin"],
+        pearls: [
+          "Take consistently every day and NEVER stop abruptly (risk of rebound seizures); watch for drowsiness or mood/irritability changes.",
+          "Topiramate: drink plenty of water (kidney stone risk) and note tingling in fingers/toes. Carbamazepine/Phenytoin/Valproate: check drug interactions and pregnancy safety."
+        ]
+      },
+      {
+        title: "Lithium",
+        match: ["lithium", "lithobid"],
+        pearls: [
+          "Take with food to reduce stomach upset and keep daily WATER and SALT intake steady (dehydration or low salt spikes lithium levels!).",
+          "Avoid OTC NSAIDs (ibuprofen, naproxen) and keep regular lithium/kidney/thyroid lab checks.",
+          "Call prescriber promptly for toxicity signs: severe tremor, vomiting/diarrhea, slurred speech, confusion, or unsteady gait."
+        ]
+      },
+      {
+        title: "Atypical Antipsychotic",
+        match: ["quetiapine", "aripiprazole", "risperidone", "olanzapine", "ziprasidone", "lurasidone", "brexpiprazole", "cariprazine", "seroquel", "abilify", "risperdal", "zyprexa", "latuda", "geodon"],
+        pearls: [
+          "Take consistently daily; ziprasidone (≥500 kcal) and lurasidone (≥350 kcal) MUST be taken WITH food for proper absorption.",
+          "Rise slowly to avoid dizziness, avoid overheating/dehydration, and report involuntary muscle stiffness or facial movements.",
+          "Monitor weight, blood sugar, and lipids periodically; do not stop abruptly."
+        ]
+      },
+      {
+        title: "ADHD Stimulant",
+        match: ["amphetamine", "dextroamphetamine", "lisdexamfetamine", "methylphenidate", "dexmethylphenidate", "adderall", "vyvanse", "ritalin", "concerta", "focalin"],
+        pearls: [
+          "Take in the MORNING (avoid late-afternoon doses to prevent insomnia); eat a solid breakfast before appetite suppression kicks in.",
+          "Swallow Concerta/ER tablets whole (Vyvanse & Adderall XR capsules may be opened and mixed with yogurt/water/applesauce if needed).",
+          "Avoid excess caffeine; report chest pain, racing heart, high BP, or mood/irritability changes; store securely."
+        ]
+      },
+      {
+        title: "Triptan (Migraine Acute)",
+        match: ["sumatriptan", "rizatriptan", "eletriptan", "zolmitriptan", "naratriptan", "almotriptan", "frovatriptan", "imitrex", "maxalt"],
+        pearls: [
+          "Take at the FIRST sign of migraine headache (not for daily prevention); may repeat once after 2 hours if needed (respect daily max).",
+          "Limit use to ≤9 days/month to prevent medication-overuse (rebound) headaches; mild chest/throat tightness or flushing can occur — seek care if severe chest pain."
+        ]
+      },
+      {
+        title: "Carbidopa-Levodopa",
+        match: ["carbidopa", "levodopa", "sinemet", "rytary"],
+        pearls: [
+          "Take on a strict, consistent schedule; high-protein meals can blunt absorption (take 30 min before meals, or with a light low-protein cracker if nauseated).",
+          "Separate from iron supplements by 2 hours; rise slowly if dizzy; harmless darkening of urine/sweat may occur; never stop abruptly."
+        ]
+      },
+      // --- Pain, Gout & Rheumatology ---
+      {
+        title: "Oral NSAID",
+        route: "oral",
+        match: ["ibuprofen", "naproxen", "meloxicam", "celecoxib", "diclofenac", "indomethacin", "ketorolac", "etodolac", "nabumetone", "piroxicam", "motrin", "advil", "aleve", "mobic", "celebrex"],
+        epc: ["nonsteroidal anti-inflammatory drug"],
+        pearls: [
+          "Take WITH food or milk at the lowest effective dose for the shortest needed duration to protect your stomach.",
+          "Do NOT stack with other NSAIDs or OTC cold/pain combos; use caution with blood thinners, ACEi/ARBs, diuretics, kidney disease, or high BP.",
+          "Stop and seek care for black tarry stools, stomach pain, sudden swelling, or shortness of breath; avoid after 20 weeks of pregnancy."
+        ]
+      },
+      {
+        title: "Acetaminophen",
+        match: ["acetaminophen", "tylenol"],
+        pearls: [
+          "Check ALL OTC cold/flu/sleep and Rx pain products so TOTAL acetaminophen stays ≤3,000–4,000 mg/day (≤2,000 mg/day if regular alcohol use or liver disease).",
+          "May be taken with or without food; avoid heavy alcohol while taking."
+        ]
+      },
+      {
+        title: "Opioid Analgesic",
+        match: ["oxycodone", "hydrocodone", "morphine", "hydromorphone", "tramadol", "codeine", "fentanyl", "tapentadol", "oxymorphone", "methadone", "percocet", "norco", "vicodin", "dilaudid", "ultram"],
+        epc: ["opioid agonist"],
+        pearls: [
+          "HIGH-ALERT sedation: NEVER combine with alcohol, benzodiazepines, or sleep aids — keep OTC Naloxone (Narcan) on hand for emergencies.",
+          "Swallow ER tablets whole (never crush/chew); fentanyl patches: apply to clean dry skin q72h, avoid heating pads/hot tubs, and fold sticky sides together to dispose.",
+          "Prevent constipation early (increase fluids/fiber + stimulant laxative like senna if needed); watch total acetaminophen in combo tablets; store locked."
+        ]
+      },
+      {
+        title: "Buprenorphine / Naloxone",
+        route: "sublingual",
+        match: ["buprenorphine", "suboxone", "zubsolv", "subutex"],
+        pearls: [
+          "Place film/tablet UNDER the tongue (or inside cheek for buccal) until completely dissolved — do NOT chew, swallow, eat, or drink while dissolving.",
+          "Wait 1 hour after dissolving before brushing teeth (gently swish water & swallow right after dissolving to protect dental enamel).",
+          "Avoid alcohol/benzodiazepines and keep Naloxone on hand; store securely away from children."
+        ]
+      },
+      {
+        title: "Muscle Relaxant",
+        match: ["cyclobenzaprine", "methocarbamol", "tizanidine", "baclofen", "metaxalone", "carisoprodol", "flexeril", "robaxin", "zanaflex"],
+        pearls: [
+          "Causes significant drowsiness/dizziness — take first dose in the evening, avoid driving until alert, and avoid alcohol/opioids.",
+          "Tizanidine: take consistently with or without food (switching alters blood levels) and avoid ciprofloxacin/fluvoxamine. Baclofen: NEVER stop abruptly (withdrawal/seizure risk)."
+        ]
+      },
+      {
+        title: "Allopurinol",
+        match: ["allopurinol", "zyloprim"],
+        pearls: [
+          "Take WITH food and drink plenty of water (8+ glasses/day); do NOT stop taking during an acute gout flare (continue daily — flares may briefly increase when starting).",
+          "STOP immediately and call prescriber for any new rash, fever, or mouth sores (rare severe hypersensitivity reaction)."
+        ]
+      },
+      {
+        title: "Colchicine",
+        match: ["colchicine", "colcrys", "mitigare"],
+        pearls: [
+          "Acute gout flare: take 1.2 mg at first sign of flare, then 0.6 mg 1 hour later (max 1.8 mg in 1 hr) — do NOT repeat high-dose flare regimen for ≥3 days.",
+          "STOP and call prescriber if diarrhea, nausea, vomiting, or severe abdominal cramping develops (early toxicity sign); avoid grapefruit juice and clarithromycin."
+        ]
+      },
+      {
+        title: "Methotrexate (HIGH-ALERT WEEKLY)",
+        match: ["methotrexate", "trexall", "rasuvo", "otrexup"],
+        pearls: [
+          "HIGH-ALERT: For RA/psoriasis, take ONCE WEEKLY on the same day — NEVER daily! Daily dosing can be fatal.",
+          "Take prescribed folic acid daily (usually skipping methotrexate day if directed) to cut mouth sores and nausea; avoid alcohol and OTC NSAIDs unless approved.",
+          "Strict contraception required (causes severe birth defects); report persistent cough, fever, unusual bruising, or mouth ulcers promptly."
+        ]
+      },
+      {
+        title: "Hydroxychloroquine",
+        match: ["hydroxychloroquine", "plaquenil"],
+        pearls: [
+          "Take WITH food or milk to prevent nausea; full anti-inflammatory benefit in lupus/RA may take 1–3 months.",
+          "Schedule baseline and periodic dilated eye exams (rare retinal toxicity on long-term use); report vision changes or muscle weakness."
+        ]
+      },
+      // --- Urology, Allergy, Derm, Vitamins & Emergency ---
+      {
+        title: "Alpha-Blocker (BPH)",
+        match: ["tamsulosin", "alfuzosin", "silodosin", "terazosin", "doxazosin", "flomax", "uroxatral", "rapaflo"],
+        pearls: [
+          "Take tamsulosin 30 minutes after the same meal each day (alfuzosin/silodosin WITH food); swallow capsules/tablets WHOLE — never crush or open.",
+          "Rise slowly to avoid dizziness (especially first few doses of terazosin/doxazosin — take at bedtime); tell your eye surgeon before cataract surgery (floppy iris risk)."
+        ]
+      },
+      {
+        title: "5-Alpha Reductase Inhibitor",
+        match: ["finasteride", "dutasteride", "proscar", "propecia", "avodart"],
+        pearls: [
+          "May take 3–6 months of consistent daily use for full prostate/hair benefit; may be taken with or without food.",
+          "Women who are or may become pregnant must NEVER handle crushed/broken tablets or leaking capsules; do not donate blood until 6 months after stopping dutasteride."
+        ]
+      },
+      {
+        title: "PDE5 Inhibitor",
+        match: ["sildenafil", "tadalafil", "vardenafil", "avanafil", "viagra", "cialis"],
+        pearls: [
+          "Take ~30–60 minutes before sexual activity (high-fat meals delay sildenafil/vardenafil; tadalafil lasts up to 36 hrs or may be taken low-dose daily).",
+          "NEVER combine with ANY nitrate (nitroglycerin, isosorbide) or riociguat — causes life-threatening drop in blood pressure.",
+          "Seek emergency care for an erection lasting >4 hours or sudden vision/hearing loss."
+        ]
+      },
+      {
+        title: "Antihistamine",
+        match: ["cetirizine", "levocetirizine", "loratadine", "fexofenadine", "diphenhydramine", "hydroxyzine", "meclizine", "zyrtec", "xyzal", "claritin", "allegra", "benadryl", "vistaril", "atarax"],
+        pearls: [
+          "Hydroxyzine, diphenhydramine, and meclizine cause marked drowsiness/dry mouth — avoid driving & alcohol (avoid 1st-gen antihistamines in older adults ≥65).",
+          "Fexofenadine: take with WATER ONLY (apple, orange, and grapefruit juices block absorption!). Cetirizine/levocetirizine may cause mild drowsiness in some patients."
+        ]
+      },
+      {
+        title: "Topical Retinoid",
+        route: "topical",
+        match: ["tretinoin", "adapalene", "tazarotene", "trifarotene", "retin-a", "differin"],
+        pearls: [
+          "Apply a PEA-SIZED amount to clean, dry skin (wait 20 min after washing) at BEDTIME; start 2–3 nights/week and build up as tolerated.",
+          "Use daily SPF 30+ sunscreen and a gentle moisturizer (mild dryness/peeling in weeks 2–4 is normal); avoid waxing treated skin and avoid in pregnancy."
+        ]
+      },
+      {
+        title: "Oral Potassium Chloride",
+        match: ["potassium chloride", "klor-con", "k-tab"],
+        pearls: [
+          "ALWAYS take WITH a meal and a full 8 oz glass of water to prevent stomach/esophageal irritation.",
+          "Swallow ER tablets whole (Klor-Con/microencapsulated tablets may be split or dispersed in 4 oz water — swallow right away without chewing); avoid salt substitutes."
+        ]
+      },
+      {
+        title: "Oral Iron Supplement",
+        match: ["ferrous sulfate", "ferrous gluconate", "ferrous fumarate", "polysaccharide iron"],
+        pearls: [
+          "Absorbs best on an empty stomach with Vitamin C/orange juice (every-other-day dosing often improves absorption & cuts nausea); take with light food if GI upset occurs.",
+          "Separate from calcium, dairy, antacids, coffee/tea, levothyroxine, and tetracyclines/quinolones by ≥2 hours; harmless dark green/black stools and constipation are expected.",
+          "Keep strictly out of reach of children (iron overdose is life-threatening in kids)."
+        ]
+      },
+      {
+        title: "Vitamin D",
+        match: ["cholecalciferol", "ergocalciferol", "vitamin d"],
+        pearls: [
+          "Take WITH your largest meal containing some healthy fat to maximize absorption.",
+          "If prescribed high-dose 50,000 IU capsules, take ONCE WEEKLY (not daily!) for the prescribed duration."
+        ]
+      },
+      {
+        title: "Epinephrine Auto-Injector",
+        match: ["epinephrine", "epipen", "auvi-q"],
+        pearls: [
+          "Inject firmly into the OUTER MIDDLE THIGH (through clothing if needed) at the first sign of severe allergic reaction, hold 3–10 seconds per device, and call 911 immediately.",
+          "Always carry TWO auto-injectors; store at room temperature (never refrigerate or leave in hot car) and check window periodically for clear, colorless solution."
+        ]
+      },
+      {
+        title: "Naloxone Nasal Spray (Narcan)",
+        match: ["naloxone", "narcan", "kloxxado"],
+        pearls: [
+          "Do NOT prime or test spray! Lay person on back, insert nozzle into one nostril, press plunger firmly, and call 911 immediately.",
+          "If no response in 2–3 minutes, give a second dose in the other nostril; place person on their side (recovery position) and stay until EMS arrives."
+        ]
+      },
+      // --- Route-Only Fallbacks (Ophthalmic & Otic) ---
+      {
+        title: "Ophthalmic Drops / Ointment",
+        route: "ophthalmic",
+        routeFallback: true,
+        match: [],
+        pearls: [
+          "Wash hands, tilt head back, pull lower lid to form a pocket, and instill 1 drop without touching the dropper tip to your eye or lashes.",
+          "Close eye gently and press inner corner (nasolacrimal duct) for 1 minute; wait 5 minutes between different eye drops (apply ointments LAST).",
+          "Remove contact lenses before using preserved drops and wait 15 minutes before reinserting (do not wear contacts during active eye infection)."
+        ]
+      },
+      {
+        title: "Otic (Ear) Drops",
+        route: "otic",
+        routeFallback: true,
+        match: [],
+        pearls: [
+          "Warm bottle in your hands for 1–2 minutes before instilling to prevent dizziness (shake suspensions well).",
+          "Lie with affected ear facing up, gently pull outer ear UP & BACK (adults) or DOWN & BACK (children <3), instill drops, and stay lying down 3–5 minutes.",
+          "Do not touch dropper tip to the ear canal; complete the full prescribed course."
+        ]
+      }
+    ];
+
+    function detectLabelRoute(r) {
+      const of = r.openfda || {};
+      const routeText = [...(of.route || []), ...(of.dosage_form || []), ...(of.brand_name || []), ...(of.generic_name || [])].join(" ").toLowerCase();
+      if (/\b(ophthalmic|eye drop|eye ointment)\b/.test(routeText)) return "ophthalmic";
+      if (/\b(otic|auricular|ear drop)\b/.test(routeText)) return "otic";
+      if (/\b(nasal|intranasal)\b/.test(routeText)) return "nasal";
+      if (/\b(inhalation|respiratory|aerosol|inhaler|nebule|nebuliz|diskus|ellipta|respimat|handihaler|hfa)\b/.test(routeText)) return "inhaled";
+      if (/\b(topical|cutaneous|cream|ointment|lotion|gel|foam|shampoo|transdermal)\b/.test(routeText) && !/\b(oral|tablet|capsule)\b/.test(routeText)) return "topical";
+      if (/\b(sublingual|buccal)\b/.test(routeText)) return "sublingual";
+      if (/\b(subcutaneous|intramuscular|intravenous|injection|pen|syringe|vial)\b/.test(routeText) && !/\b(oral|tablet|capsule)\b/.test(routeText)) return "subcutaneous";
+      if (/\b(oral|tablet|capsule|syrup|suspension|solution|lozenge|chewable)\b/.test(routeText)) return "oral";
+      return "";
+    }
+
+    function lookupRphCounseling(r) {
+      const of = r.openfda || {};
+      const nameBlob = [
+        ...(of.generic_name || []),
+        ...(of.substance_name || []),
+        ...(of.brand_name || [])
+      ].join(" | ").toLowerCase();
+      const epcBlob = (of.pharm_class_epc || []).join(" | ").toLowerCase();
+      const route = detectLabelRoute(r);
+
+      const matchesTerm = (blob, term) => {
+        const escaped = term.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, "i").test(blob);
+      };
+
+      // 1. Specific ingredient / brand matches (route-compatible first)
+      for (const entry of RPH_COUNSEL_DB) {
+        if (entry.routeFallback) continue;
+        if (entry.route && route && entry.route !== route) continue;
+        if (entry.match.some((t) => matchesTerm(nameBlob, t))) {
+          return { title: entry.title, pearls: entry.pearls };
+        }
+      }
+      // 2. Retry ingredient match ignoring route only if entry has no route constraint or route was unknown
+      if (!route) {
+        for (const entry of RPH_COUNSEL_DB) {
+          if (entry.routeFallback) continue;
+          if (entry.match.some((t) => matchesTerm(nameBlob, t))) {
+            return { title: entry.title, pearls: entry.pearls };
+          }
+        }
+      }
+      // 3. FDA EPC class match
+      if (epcBlob) {
+        for (const entry of RPH_COUNSEL_DB) {
+          if (!entry.epc || !entry.epc.length) continue;
+          if (entry.route && route && entry.route !== route) continue;
+          if (entry.epc.some((c) => epcBlob.includes(c.toLowerCase()))) {
+            return { title: entry.title, pearls: entry.pearls };
+          }
+        }
+      }
+      // 4. Route-only fallback (e.g., uncommon ophthalmic or otic drops)
+      if (route) {
+        const rf = RPH_COUNSEL_DB.find((e) => e.routeFallback && e.route === route);
+        if (rf) return { title: rf.title, pearls: rf.pearls };
+      }
+      return null;
+    }
+
+    function extractPiHighlights(r, siblingLabels = []) {
       const of = r.openfda || {};
       const boxRaw = (r.boxed_warning || []).join(" ");
       const indRaw = (r.indications_and_usage || []).join(" ");
@@ -3622,36 +4520,62 @@
       if (!dosingHits.length) dosingHits = dedupeTrimItems(dosItems.filter((s) => !maxDoseNoiseRe.test(s)), 2, 520, maxDoseSets);
       const dosingSets = [...maxDoseSets, ...dosingHits.map(piContentWords)];
 
-      // 5. Administration & Counseling Pearls (Dosage & Administration + FDA Section 17 Patient Counseling + Special Storage/BUD)
-      const adminRe = /\b(with or without food|without food|with food|with meals|before breakfast|empty stomach|full glass of water|plain water|stay upright|do not lie down|lying down|swallow(?:ed)?\s+whole|do not (?:crush|chew|split|cut|break|open)|not crush|sprinkle|applesauce|in the morning|at bedtime|same time (?:each|every) day|missed dose|if a dose is missed|skip the missed|do not double|shake well|reconstitut|rinse.*mouth|spit out|prime|rotate.*(?:site|injection)|injection site|subcutaneous|intramuscular|abdomen|thigh|upper arm|dissolve|under the tongue|sublingual|thin layer|wash hands|avoid contact with|antacid|aluminum|magnesium|calcium|iron|dairy|grapefruit|hours before|hours after|simultaneously)\b/i;
-      const adminCandidates = dosItems.filter((s) => !maxDoseNoiseRe.test(s) && adminRe.test(s));
-      let adminFromDos = dedupeTrimItems(adminCandidates, 3, 520, dosingSets);
-      if (!adminFromDos.length && adminCandidates.length) adminFromDos = dedupeTrimItems(adminCandidates, 2, 520);
+      // 5. Administration & Counseling Pearls (Curated Bench RPh Library + FDA Sec 2 / Sec 17 + Sibling Label Borrowing + Storage/BUD)
+      const rphCounsel = lookupRphCounseling(r);
+      const rphSets = rphCounsel ? rphCounsel.pearls.map(piContentWords) : [];
 
-      // Pull practical patient counseling pearls from FDA Section 17 (information_for_patients) & precautions fallback
-      const infoPtRaw = (r.information_for_patients || []).join(" ");
-      const infoPtBoilerRe = /^(?:advise|instruct|inform|encourage)\s+(?:the\s+)?patients?\s+to\s+read\s+the\s+fda-approved|^see\s+fda-approved\s+patient\s+labeling|medication\s+guide\s+before\s+starting|pregnancy\s+exposure\s+registry|encouraged\s+to\s+register|calling\s+1-?8/i;
-      const counselPearlRe = /\b(with or without food|without food|with food|with meals|empty stomach|full glass of water|upright|do not lie down|swallow(?:ed)?\s+whole|do not (?:crush|chew|split|break)|missed dose|if a dose is missed|complete the (?:full|entire) course|skipping doses|antacid|aluminum|magnesium|calcium|iron|dairy|grapefruit|simultaneously|avoid alcohol|excessive alcohol|driving|operating machinery|drowsiness|dizziness|sedation|somnolence|sunlight|sunscreen|photosensitiv|ultraviolet|hypoglycemia|low blood sugar|rinse.*mouth|rotate.*site|never share|do not share|watery or bloody|diarrhea|discontinue.*immediately|allergic reaction|lactic acidosis|pancreatitis|rash|swelling|shortness of breath|jaundice|bleeding|bruising)\b/i;
-      const infoPtSents = splitSplItems(infoPtRaw).filter((s) => !infoPtBoilerRe.test(s) && !maxDoseNoiseRe.test(s));
+      const repackNoiseRe = /\b(?:repackaged\s+by|distributed\s+by|manufactured\s+(?:by|for)|marketed\s+by|rx\s+only|for\s+medical\s+information|to\s+report\s+suspected\s+adverse|medwatch|fda\.gov\/medwatch|1-?800-?fda-?1088)\b|\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b|^\d{2,5}\s+[A-Z][a-z]+\s+(?:Drive|Dr|Road|Rd|Street|St|Avenue|Ave|Blvd|Way|Pkwy|Lane|Ln)\b/i;
+      const isBareHeading = (s) => s.length < 48 && !/\b(take|use|avoid|do not|never|may|should|must|can|will|is|are|keep|store|call|tell|report|stop|swallow|apply|inhale|rinse|drink|eat|separate|wait|check|monitor)\b/i.test(s);
+
+      const adminRe = /\b(with or without food|without food|with food|with meals|with milk|before,?\s+during,?\s+or\s+immediately\s+after\s+meals|before breakfast|empty stomach|full glass of water|plain water|stay upright|do not lie down|lying down|swallow(?:ed)?\s+whole|do not (?:crush|chew|split|cut|break|open)|not crush|sprinkle|applesauce|in the morning|prior to \d+\s*am|at bedtime|same time (?:each|every) day|missed dose|if a dose is missed|skip the missed|do not double|shake well|reconstitut|rinse.*mouth|spit out|prime|spacer|rotate.*(?:site|injection)|injection site|subcutaneous|intramuscular|abdomen|thigh|upper arm|dissolve|under the tongue|sublingual|thin layer|wash hands|avoid contact with|antacid|aluminum|magnesium|calcium|iron|dairy|grapefruit|hours before|hours after|simultaneously|gradual(?:ly)?\s+(?:reduc|taper|withdraw)|abrupt(?:ly)?\s+(?:discontinu|stop)|do not (?:stop|discontinue)\s+abruptly)\b/i;
+      const adminCandidates = dosItems.filter((s) => !maxDoseNoiseRe.test(s) && !repackNoiseRe.test(s) && adminRe.test(s));
+      let adminFromDos = dedupeTrimItems(adminCandidates, rphCounsel ? 2 : 3, 460, [...dosingSets, ...rphSets]);
+      if (!adminFromDos.length && adminCandidates.length && !rphCounsel) adminFromDos = dedupeTrimItems(adminCandidates, 2, 460, rphSets);
+
+      // Pull practical patient counseling pearls from FDA Section 17 (with sibling same-drug label borrowing if repackager omitted Sec 17)
+      const cleanInfoText = (arr) => (arr || []).join(" ").replace(/repackaged\s+by[\s\S]*$/i, "").trim();
+      let infoPtRaw = cleanInfoText(r.information_for_patients || r.patient_medication_information);
+      let borrowedSec17 = false;
+      if (infoPtRaw.length < 80 && Array.isArray(siblingLabels) && siblingLabels.length > 1) {
+        const curKey = ((of.generic_name && of.generic_name[0]) || (of.substance_name && of.substance_name[0]) || (of.brand_name && of.brand_name[0]) || "").toLowerCase().trim();
+        const donor = siblingLabels.find((sib) => {
+          if (sib === r) return false;
+          const sof = sib.openfda || {};
+          const sibNames = [...(sof.generic_name || []), ...(sof.substance_name || []), ...(sof.brand_name || [])].map((x) => x.toLowerCase().trim());
+          const sameDrug = !curKey || sibNames.some((n) => n === curKey || n.startsWith(`${curKey} `) || curKey.startsWith(`${n} `));
+          return sameDrug && cleanInfoText(sib.information_for_patients || sib.patient_medication_information).length >= 120;
+        });
+        if (donor) {
+          infoPtRaw = cleanInfoText(donor.information_for_patients || donor.patient_medication_information);
+          borrowedSec17 = true;
+        }
+      }
+
+      const infoPtBoilerRe = /^(?:advise|instruct|inform|encourage)\s+(?:the\s+)?patients?\s+to\s+read\s+the\s+fda-approved|^see\s+fda-approved\s+patient\s+labeling|medication\s+guide\s+before\s+starting|pregnancy\s+exposure\s+registry|encouraged\s+to\s+register|calling\s+1-?8|^information\s+for\s+(?:the\s+)?patients?\s*$/i;
+      const counselPearlRe = /\b(with or without food|without food|with food|with meals|with milk|empty stomach|full glass of water|upright|do not lie down|swallow(?:ed)?\s+whole|do not (?:crush|chew|split|break)|missed dose|if a dose is missed|complete the (?:full|entire) course|skipping doses|antacid|aluminum|magnesium|calcium|iron|dairy|grapefruit|simultaneously|avoid alcohol|excessive alcohol|driving|operating machinery|drowsiness|dizziness|sedation|somnolence|get up slowly|standing up|postural hypotension|sunlight|sunscreen|photosensitiv|ultraviolet|hypoglycemia|low blood sugar|blood (?:sugar|glucose)|rinse.*mouth|rotate.*site|never share|do not share|watery or bloody|diarrhea|discontinue.*immediately|allergic reaction|lactic acidosis|pancreatitis|rash|swelling|angioedema|shortness of breath|jaundice|bleeding|bruising|abruptly|taper|adrenal|chickenpox|measles|live vaccine|signs of infection|potassium|muscle pain|tendon|contact lens)\b/i;
+      const infoPtSents = splitSplItems(infoPtRaw)
+        .map((s) => s.replace(/^Information\s+for\s+(?:the\s+)?Patients?\s*[:\-]?\s*/i, "").trim())
+        .filter((s) => s.length >= 24 && !infoPtBoilerRe.test(s) && !maxDoseNoiseRe.test(s) && !repackNoiseRe.test(s) && !isBareHeading(s));
       const infoPtMatched = infoPtSents.filter((s) => counselPearlRe.test(s));
-      const usedAdminSets = [...adminFromDos.map(piContentWords)];
-      const counselMax = Math.max(2, 5 - adminFromDos.length);
-      let counselHits = dedupeTrimItems(infoPtMatched.length ? infoPtMatched : infoPtSents, counselMax, 460, usedAdminSets);
-      // Fallback for older generic labels without Section 17 (e.g., older Doxycycline): scan precautions for practical counseling cues
-      if (!counselHits.length && !infoPtRaw.trim()) {
-        const precRaw = (r.precautions || r.warnings_and_cautions || []).join(" ");
-        const precCounselRe = /\b(sunlight|sunscreen|photosensitiv|full glass|adequate amounts of fluid|esophageal irritation|antacid|dairy|calcium|iron|alcohol|driving|drowsiness|watery or bloody|diarrhea)\b/i;
-        const precHits = splitSplItems(precRaw).filter((s) => precCounselRe.test(s));
-        counselHits = dedupeTrimItems(precHits, Math.max(2, 4 - adminFromDos.length), 460, usedAdminSets);
+      const usedAdminSets = [...rphSets, ...adminFromDos.map(piContentWords)];
+      const counselMax = rphCounsel ? Math.max(1, 3 - adminFromDos.length) : Math.max(2, 5 - adminFromDos.length);
+      let counselHits = dedupeTrimItems(infoPtMatched.length ? infoPtMatched : infoPtSents, counselMax, 440, usedAdminSets);
+
+      // Fallback for labels still lacking FDA counseling hits: scan precautions / warnings_and_cautions / general_precautions
+      if (!counselHits.length) {
+        const precRaw = [...(r.precautions || []), ...(r.general_precautions || []), ...(r.warnings_and_cautions || [])].join(" ");
+        const precCounselRe = /\b(sunlight|sunscreen|photosensitiv|full glass|adequate amounts of fluid|esophageal irritation|antacid|dairy|calcium|iron|alcohol|driving|drowsiness|dizziness|watery or bloody|diarrhea|gradual reduction|abruptly|taper|adrenal|infection|chickenpox|measles|live vaccine|blood glucose|potassium|angioedema|bleeding|muscle pain|tendon)\b/i;
+        const precHits = splitSplItems(precRaw).filter((s) => !repackNoiseRe.test(s) && !isBareHeading(s) && precCounselRe.test(s));
+        counselHits = dedupeTrimItems(precHits, rphCounsel ? 2 : Math.max(2, 4 - adminFromDos.length), 440, usedAdminSets);
       }
 
       // Special Storage / Handling / BUD pearl (only when non-routine handling applies)
       const storRaw = [...(r.storage_and_handling || []), ...(r.how_supplied || [])].join(" ");
       const specialStorRe = /\b(refrigerat|do not freeze|freeze|discard\s+(?:after|unused|within|any)|days?\s+(?:at\s+room\s+temperature|after\s+(?:first\s+use|opening|reconstitution|mixing))|protect\s+from\s+(?:light|moisture)|original\s+(?:blister|container|package|carton)|keep\s+(?:tightly\s+closed|in\s+the\s+refrigerator|out\s+of\s+the\s+reach)|reconstituted|room\s+temperature\s+for\s+up\s+to)\b/i;
-      const storCandidates = splitSplItems(storRaw).filter((s) => specialStorRe.test(s) && !/^NDC\b|bottles?\s+of\s+\d+|carton\s+of\s+\d+/i.test(s));
+      const storCandidates = splitSplItems(storRaw).filter((s) => specialStorRe.test(s) && !repackNoiseRe.test(s) && !/^NDC\b|bottles?\s+of\s+\d+|carton\s+of\s+\d+/i.test(s));
       const storageHits = dedupeTrimItems(storCandidates, 1, 320, [...usedAdminSets, ...counselHits.map(piContentWords)]);
 
-      const adminHits = [...adminFromDos, ...counselHits].slice(0, 6);
+      const adminHits = [...adminFromDos, ...counselHits].slice(0, rphCounsel ? 3 : 5);
       const storagePearl = storageHits[0] || "";
 
       // 6. Indications & Usage (complete list without boilerplate truncation or mid-list Limitation fragments)
@@ -3780,7 +4704,7 @@
       const lactAvoidRe = /\b(breastfeeding is not recommended|not recommended during|should not breastfeed|should not receive|avoid breastfeeding|discontinue nursing|do not breastfeed)\b/i;
       const lactAvoid = lactAvoidRe.test(lactClean.slice(0, 900));
 
-      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, adminHits, storagePearl, indHits, limitationNote, formsSummary, contraHits, organHits, pregHits, pregWarnDetected, lactHits, lactAvoid };
+      return { sched, pharmClass, boxedHeadline, boxedSummary, maxDoseHits, dosingHits, rphCounsel, borrowedSec17, adminHits, storagePearl, indHits, limitationNote, formsSummary, contraHits, organHits, pregHits, pregWarnDetected, lactHits, lactAvoid };
     }
 
     function formatSplHtml(rawText) {
@@ -3814,7 +4738,7 @@
 
     function renderPiDetail(r) {
       const m = getLabelMeta(r);
-      const h = extractPiHighlights(r);
+      const h = extractPiHighlights(r, piResults);
       const card = document.getElementById("pi-detail-card");
       const inactText = (r.inactive_ingredient || []).join("\n\n");
       const hits = [];
@@ -3892,12 +4816,22 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <!-- Administration & Counseling Box (Top Hero Bright Orange) -->
-              <div class="md:col-span-2 p-3.5 rounded-xl pi-admin-highlight space-y-2">
+              <div class="md:col-span-2 p-3.5 rounded-xl pi-admin-highlight space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="pi-admin-title text-[11px] font-extrabold uppercase tracking-wide">Administration &amp; Counseling</div>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-600 text-white">Key Counseling • Sec 2 &amp; 17</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-600 text-white">${h.rphCounsel ? `Bench RPh • ${esc(h.rphCounsel.title)}` : "Key Counseling • Sec 2 &amp; 17"}</span>
                 </div>
-                ${renderBullets(h.adminHits, "No food/crush/counseling instructions flagged — check Dosage & Administration and Section 17 below.")}
+                ${h.rphCounsel ? `
+                  <div class="space-y-1">
+                    ${renderBullets(h.rphCounsel.pearls, "")}
+                  </div>
+                  ${h.adminHits.length ? `
+                    <div class="pt-2 border-t pi-admin-divider space-y-1">
+                      <div class="pi-admin-subhead text-[10px] font-bold uppercase tracking-wide">FDA Label Notes (Sec 2 &amp; 17${h.borrowedSec17 ? " • Matched SPL" : ""})</div>
+                      ${renderBullets(h.adminHits, "")}
+                    </div>
+                  ` : ""}
+                ` : renderBullets(h.adminHits, "No food/crush/counseling instructions flagged — check Dosage & Administration and Section 17 below.")}
                 ${h.storagePearl ? `<div class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-orange-100 border border-orange-300 text-orange-950"><strong>Storage / Handling:</strong> ${esc(h.storagePearl)}</div>` : ""}
               </div>
 
