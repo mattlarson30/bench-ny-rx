@@ -934,7 +934,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">NYRx / NYS Medicaid Formulary Lookup</h2>
-            <p class="text-xs text-slate-500">PDP Quick List (Rev. 11/19/2026) &amp; PDSP Diabetic Supplies (Eff. 10/01/2026, Rev. 10/22/2026)</p>
+            <p class="text-xs text-slate-500">Clinical Criteria &amp; Coverage Guide / Preferred Drug Quick List (Rev. 11/19/2026) &amp; Preferred Diabetic Supply Program (Eff. 10/01/2026)</p>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px]">
+              <a href="https://newyork.fhsc.com/downloads/providers/nyrx_pdp_pdl.pdf" target="_blank" rel="noopener noreferrer" class="font-semibold text-orange-600 hover:underline inline-flex items-center gap-1">NYRx Clinical Criteria &amp; Coverage Guide (Rev. 11/19/2026) <i data-lucide="external-link" class="w-3 h-3"></i></a>
+              <a href="https://newyork.fhsc.com/downloads/providers/NYRx_PDP_quicklist.pdf" target="_blank" rel="noopener noreferrer" class="font-semibold text-orange-600 hover:underline inline-flex items-center gap-1">NYRx Preferred Drug Quick List (Rev. 11/19/2026) <i data-lucide="external-link" class="w-3 h-3"></i></a>
+              <a href="https://newyork.fhsc.com/providers/diabeticsupplies.asp" target="_blank" rel="noopener noreferrer" class="font-semibold text-orange-600 hover:underline inline-flex items-center gap-1">Preferred Diabetic Supply Program (Eff. 10/01/2026) <i data-lucide="external-link" class="w-3 h-3"></i></a>
+            </div>
           </div>
           <div class="bench-seg-bar flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
             <button type="button" id="nyrx-sub-ndc" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-orange-700 shadow-sm">Live Full NDC (37.7K)</button>
@@ -1678,6 +1683,49 @@
 
       <!-- SUB-TAB 2: GLP-1 / GIP -->
       <div id="conv-view-glp1" class="hidden space-y-4">
+        <!-- FDA Drug Safety Communication: NAION (Nov 9, 2026) -->
+        <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-950 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-rose-900">FDA Drug Safety Communication (Nov 9, 2026) — Class-Wide NAION Warning</div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">All GLP-1 RAs</span>
+          </div>
+          <p class="leading-relaxed">FDA added a class-wide <strong>Warnings &amp; Precautions</strong> update across <strong>all GLP-1 receptor agonists</strong> for rare <strong>non-arteritic anterior ischemic optic neuropathy (NAION)</strong> presenting as <strong>acute, painless monocular vision loss</strong>. Counsel patients to report sudden vision changes immediately — arrange <strong>prompt ophthalmology referral</strong> and <strong>consider discontinuing</strong> the GLP-1 RA.</p>
+        </div>
+
+        <!-- 2026 GLP-1 / GIP Approvals & Product Status -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">2026 FDA GLP-1 / GIP Approvals &amp; Market Status</h3>
+              <p class="text-xs text-slate-500">Newest incretin therapies &amp; brand withdrawal status for retail dispensing</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Updated Dec 2026</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <div class="font-bold text-slate-900">Glemway&reg; <span class="font-normal text-slate-600">(semaglutide + cagrilintide)</span></div>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">Boxed Warning</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed">Approved <strong>Dec 17, 2026</strong> for <strong>chronic weight management</strong> (once-weekly dual GLP-1 RA + amylin analogue). Carries thyroid C-cell tumor <strong>Boxed Warning</strong> (contraindicated in MTC / MEN 2) and class NAION/GI precautions.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <div class="font-bold text-slate-900">Foundayo&reg; <span class="font-normal text-slate-600">(orforglipron)</span></div>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white">Oral Tablet</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed"><strong>Oral non-peptide GLP-1 RA</strong> tablet (listed on Medicare GLP-1 Bridge; once-daily oral dosing without peptide fasting/water-volume restrictions). Class NAION and GI precautions apply.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <div class="font-bold text-slate-900">Byetta&reg; <span class="font-normal text-slate-600">(exenatide BID)</span></div>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-600 text-white">Brand Withdrawn</span>
+              </div>
+              <p class="text-slate-700 leading-relaxed">Brand <strong>Byetta voluntarily withdrawn</strong> from market — <strong>generic exenatide only</strong> remains available (verify NDC &amp; plan formulary before dispensing).</p>
+            </div>
+          </div>
+        </div>
+
         <!-- FDA-Labeled Semaglutide Switches (2026) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2056,16 +2104,20 @@
       <div id="conv-view-te" class="hidden space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900">NY Interchangeable Biosimilars</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h3 class="text-sm font-bold text-slate-900">NY Interchangeable Biosimilars</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Purple Book Dec 31, 2026 • 95 Approved / 52 Interchangeable</span>
+              </div>
               <a href="https://purplebooksearch.fda.gov/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-orange-600 hover:underline inline-flex items-center gap-1">FDA Purple Book <i data-lucide="external-link" class="w-3 h-3"></i></a>
             </div>
-            <p class="text-slate-500">NY Educ. Law &sect; 6816-a: Notify prescriber within 5 business days; verify live Purple Book.</p>
+            <p class="text-slate-500">NY Educ. Law &sect; 6816-a: Notify prescriber within 5 business days; verify exact presentation in live Purple Book.</p>
             <ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">
-              <li><strong>Lantus (Glargine U-100):</strong> Interchangeable = <strong>Semglee, Rezvoglar, Langlara</strong>. <strong>Basaglar is NOT</strong> interchangeable (505(b)(2)).</li>
-              <li><strong>NovoLog (Aspart):</strong> Interchangeable = <strong>Kirsty</strong> (verify newer aspart products in Purple Book).</li>
-              <li><strong>Humira (Adalimumab):</strong> Interchangeable = <strong>Cyltezo, Abrilada, Simlandi</strong> (match exact conc/citrate-free).</li>
-              <li><strong>Prolia/Xgeva &amp; Stelara:</strong> Confirm exact reference &amp; SC/IV formulation in Purple Book.</li>
+              <li><strong>Insulin Glargine — Lantus (3/3 Interchangeable):</strong> <strong>Semglee, Rezvoglar, Langlara</strong>. <strong>Basaglar is NOT</strong> interchangeable (505(b)(2)).</li>
+              <li><strong>Insulin Aspart — NovoLog (2/3 Interchangeable):</strong> Interchangeable = <strong>Kirsty, Merilog</strong>; biosimilar-only = <strong>Garzulys</strong>.</li>
+              <li><strong>Ustekinumab — Stelara (8/8 Interchangeable):</strong> All 8 biosimilars carry interchangeable designations — <em>device exception:</em> <strong>Wezlana 45 mg PFS is interchangeable</strong>, while the <strong>Wezlana 45 mg autoinjector is biosimilar-only</strong> (verify SC vs. IV presentation).</li>
+              <li><strong>Adalimumab — Humira:</strong> Interchangeable = <strong>Cyltezo, Abrilada, Simlandi</strong> (match exact concentration &amp; citrate-free status).</li>
+              <li><strong>Q4 2026 Approvals:</strong> <strong>Fidoncy / Sybdensi</strong> (denosumab — Prolia/Xgeva), <strong>Jyelei</strong> (aflibercept), <strong>Gomosdi / VICI</strong> (golimumab), and <strong>Nylaspeg</strong> (pegfilgrastim). Confirm exact reference &amp; SC/IV formulation in Purple Book.</li>
             </ul>
           </div>
 
@@ -2206,6 +2258,30 @@
           </div>
         </div>
 
+        <!-- NYRx Standing Orders (Rev. 12/08/2026) & Childhood Schedule / Measles Clinical Note -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="font-bold text-emerald-900">NYRx Standing Orders (Rev. 12/08/2026)</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">2026–2027 Products</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed">
+              <strong>2026–2027 COVID-19 Vaccines:</strong> <strong>Nuvaxovid</strong> (12+), <strong>Spikevax</strong> (2+), <strong>mNEXSPIKE</strong> (12+), and <strong>Comirnaty</strong> (5+).<br />
+              <strong>Mpox:</strong> <strong>Jynneos</strong> (18+).
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="font-bold text-amber-900">Childhood Schedule &amp; Measles Outbreak Note</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">CDC / AAP</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed">
+              <strong>CDC Childhood Schedule:</strong> Jan 2026 childhood schedule changes remain <strong>stayed by federal court order</strong> (reverted to the <strong>July 2, 2025</strong> schedule).<br />
+              <strong>Measles Outbreaks (AAP):</strong> Advises early <strong>MMR Dose 0 (6–11 mo)</strong> / <strong>early Dose 2</strong> for children living in or traveling to U.S. measles outbreak areas.
+            </p>
+          </div>
+        </div>
+
         <!-- Adult View -->
         <div id="vax-adult-view" class="space-y-4">
           <!-- Interactive Patient Screener -->
@@ -2262,7 +2338,7 @@
         <!-- Child & Adolescent View -->
         <div id="vax-child-view" class="hidden space-y-4">
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            <strong>CDC Catch-Up &amp; Minimum Interval Rules:</strong> 4 weeks = 28 days; intervals ≥4 months use calendar months. Doses given ≤4 days before minimum age/interval are valid; doses ≥5 days early must be repeated. <strong>Never restart an interrupted vaccine series.</strong>
+            <strong>CDC Catch-Up &amp; Minimum Interval Rules (July 2, 2025 Schedule in Effect):</strong> Jan 2026 childhood schedule changes remain stayed by federal court order. 4 weeks = 28 days; intervals ≥4 months use calendar months. Doses given ≤4 days before minimum age/interval are valid; doses ≥5 days early must be repeated. <strong>Never restart an interrupted vaccine series.</strong>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs text-left border-collapse">
@@ -2538,6 +2614,10 @@
           <div id="ix-chip-list" class="flex flex-wrap gap-1.5"></div>
           <button id="ix-clear-btn" type="button" class="text-xs text-slate-400 hover:text-rose-600 hidden">Clear regimen</button>
         </div>
+
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950 leading-relaxed">
+          <strong class="text-rose-900">FDA Safety Alert (Nov 9, 2026) — GLP-1 RAs &amp; NAION:</strong> Class-wide Warnings &amp; Precautions update across all GLP-1 receptor agonists (including semaglutide, tirzepatide, Glemway, Foundayo, dulaglutide, liraglutide, exenatide) for rare <strong>NAION</strong> (acute, painless monocular vision loss) — arrange <strong>prompt ophthalmology referral</strong> and <strong>consider discontinuing</strong>.
+        </div>
       </div>
 
       <div id="ix-status" class="hidden text-xs p-3.5 rounded-xl border"></div>
@@ -2689,11 +2769,11 @@
         </p>
         <ul class="list-disc pl-4 space-y-1">
           <li><strong>Live Package Inserts:</strong> openFDA Drug Labeling API &amp; NLM DailyMed SPL / PDF links.</li>
-          <li><strong>Medicaid Formularies (5 States, ~12,500 PDL Entries):</strong> NY NYRx (PDP Rev. 11/19/2026, PDSP Rev. 10/22/2026, ProDUR/POS Rejects Guide), IL HFS (Eff. 10/20/2026), OH ODM / Gainwell SPBM UPDL (Eff. 10/01/2026) &amp; PDSL (Eff. 07/01/2026), PA DHS Statewide PDL (2026), and CO Health First / MedImpact PDL V4 (Eff. 10/01/2026).</li>
+          <li><strong>Medicaid Formularies (5 States, ~12,500 PDL Entries):</strong> NY NYRx (Clinical Criteria &amp; Quick List Rev. 11/19/2026, PDSP Eff. 10/01/2026, ProDUR/POS Rejects Guide), IL HFS/MCOs (Eff. 01/01/2027), OH ODM / Gainwell SPBM UPDL (Eff. 01/01/2027) &amp; PDSL (Eff. 07/01/2026), PA DHS Statewide PDL (Eff. 01/04/2027), and CO Health First / MedImpact PDL (Eff. 01/01/2027).</li>
           <li><strong>Opioid MME:</strong> CDC Clinical Practice Guideline for Prescribing Opioids for Pain — MMWR 2022 (p. 42).</li>
-          <li><strong>Conversions &amp; DUR:</strong> GINA 2025/2026, ACC/AHA, ADA, AGS Beers/IDSA, ACR Gout, NY Educ. Law § 6816-a.</li>
+          <li><strong>Conversions &amp; DUR:</strong> FDA Purple Book (Dec 31, 2026: 95 approved / 52 interchangeable), FDA DSC NAION (Nov 9, 2026), GINA 2025/2026, ACC/AHA, ADA, AGS Beers/IDSA, ACR Gout, NY Educ. Law § 6816-a.</li>
           <li><strong>Veterinary:</strong> FDA CVM / Animal Drugs @ FDA, WSU PrIMe/WADDL (MDR1), 21 CFR Part 530 (AMDUCA), NYSDOH BNE / NY Educ. Law § 6810 &amp; § 6715.</li>
-          <li><strong>Immunizations:</strong> CDC Adult &amp; Child Schedules (Rev. 07/02/2025, amended 04/27/2026), CDC 2026–2027 Interim Influenza Guidance, CDC RSV (02/24/2026) &amp; Pneumococcal (02/25/2026) Clinical Guidance.</li>
+          <li><strong>Immunizations:</strong> CDC Adult &amp; Child Schedules (July 2, 2025 schedule in effect — Jan 2026 childhood changes stayed by federal court order), AAP measles outbreak guidance, NYRx Standing Orders (Rev. 12/08/2026), CDC 2026–2027 Interim Influenza Guidance.</li>
           <li><strong>Travel Medicine:</strong> CDC Yellow Book 2026 &amp; CDC Travelers' Health Country Pages (wwwnc.cdc.gov/travel), CDC Chikungunya (01/23/2026) &amp; Yellow Fever (10/26/2026) Guidance.</li>
           <li><strong>Prescriber Lookup:</strong> NYSDOH Medicaid Enrolled Provider Listing (health.data.ny.gov/resource/keti-qx5t), CMS NPPES NPI Registry v2.1, NYSED Office of the Professions, and DEA checksum validation.</li>
           <li><strong>Contraception:</strong> CDC U.S. Medical Eligibility Criteria (US MEC, 2024) &amp; U.S. Selected Practice Recommendations (US SPR, 2024), NYSDOH Non-Individual Specific Standing Order (PHL § 267-a / Educ. Law § 6801).</li>
@@ -4723,7 +4803,7 @@
         id: "glp1",
         scientificName: "GLP-1 / GIP Receptor Agonist (Incretin Mimetic)",
         epc: ["glp-1 receptor agonist"],
-        drugs: ["Semaglutide|Ozempic, Wegovy, Rybelsus", "Tirzepatide|Mounjaro, Zepbound", "Dulaglutide|Trulicity", "Liraglutide|Victoza, Saxenda", "Exenatide|Bydureon BCise"],
+        drugs: ["Semaglutide|Ozempic, Wegovy, Rybelsus", "Semaglutide-Cagrilintide|Glemway", "Tirzepatide|Mounjaro, Zepbound", "Orforglipron|Foundayo", "Dulaglutide|Trulicity", "Liraglutide|Victoza, Saxenda", "Exenatide|generic only; brand Byetta withdrawn"],
         related: [{ label: "Related: Oral T2D Classes (SGLT2i / DPP-4i / Biguanide)", drugs: ["Empagliflozin|Jardiance", "Dapagliflozin|Farxiga", "Sitagliptin|Januvia", "Metformin"] }]
       },
       {
@@ -6396,14 +6476,14 @@
     // ==================== MULTI-STATE MEDICAID (IL, OH, PA, CO) ====================
     const STATE_META = {
       IL: {
-        title: "Illinois Medicaid (HFS) — Preferred Drug List",
-        subtitle: "Illinois Dept. of Healthcare & Family Services • Official PDL Effective 10/20/2026",
+        title: "Illinois Medicaid (HFS / MCOs) — Preferred Drug List",
+        subtitle: "Illinois Dept. of Healthcare & Family Services / MCOs • Q1 2027 PDL Effective 01/01/2027",
         pdlUrl: "https://hfs.illinois.gov/medicalproviders/pharmacy/preferred.html",
         pdlLabel: "HFS Official PDL & Notices",
         quickCards: [
           { title: "FFS Billing (HFS)", tone: "orange", body: "BIN: <strong>017804</strong> • PCN: <strong>ILPOP</strong><br/>Help Desk: <strong>1-877-782-5565</strong>" },
-          { title: "Managed Care (HealthChoice IL)", tone: "emerald", body: "Unified PDL baseline; check MCO card (e.g., Aetna Better Health IL: BIN 610591 / PCN ADV / Grp RX881A, PA 1-866-329-4701)." },
-          { title: "2026 Key Clinical Rules", tone: "amber", body: "Oral PPIs require PA for age ≥21 (non-complicated GERD); ADHD PA if <6 or ≥19 yrs; Antipsychotics PA <8 yrs &amp; LTC; Budesonide neb no PA ≤7 yrs." }
+          { title: "Q1 2027 Quantity Limits (Eff. 1/1/2027)", tone: "emerald", body: "<strong>Epinephrine / Auvi-Q / Neffy:</strong> max <strong>4 units / 365 days</strong>.<br/><strong>COVID-19 vaccines:</strong> max <strong>2 doses / yr</strong>. Unified PDL baseline across HFS &amp; HealthChoice IL MCOs." },
+          { title: "Key Clinical Rules", tone: "amber", body: "Oral PPIs require PA for age ≥21 (non-complicated GERD); ADHD PA if <6 or ≥19 yrs; Antipsychotics PA <8 yrs &amp; LTC; Budesonide neb no PA ≤7 yrs." }
         ],
         diabeticHtml: `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -6412,8 +6492,8 @@
               <p class="text-xs text-slate-700"><strong>Contour Plus Blue</strong> meters and test strips are the preferred Illinois Medicaid products (Ascensia Diabetes Care). OneTouch, Accu-Chek, and FreeStyle returned to <strong>Non-Preferred (PA required)</strong> on April 15, 2026.</p>
             </div>
             <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
-              <div class="text-xs font-bold text-amber-900 uppercase">2026 Insulin Update (HFS Notice 02/18/2026)</div>
-              <p class="text-xs text-slate-700">Following discontinuation of generic NovoLog &amp; generic Tresiba, HFS designated brand <strong>Humalog (insulin lispro)</strong>, generic <strong>insulin lispro</strong>, and brand <strong>Lantus (insulin glargine)</strong> as preferred on the PDL.</p>
+              <div class="text-xs font-bold text-amber-900 uppercase">Preferred Insulins &amp; Q1 2027 Quantity Limits (Eff. 01/01/2027)</div>
+              <p class="text-xs text-slate-700">Preferred insulins: brand <strong>Humalog (insulin lispro)</strong>, generic <strong>insulin lispro</strong>, and brand <strong>Lantus (insulin glargine)</strong>. <strong>Eff. 01/01/2027 QLs:</strong> Epinephrine / Auvi-Q / Neffy capped at <strong>4 units / 365 days</strong>; COVID-19 vaccines capped at <strong>2 / yr</strong>.</p>
             </div>
           </div>
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700 space-y-1">
@@ -6427,33 +6507,33 @@
       },
       OH: {
         title: "Ohio Medicaid (ODM) — Unified Preferred Drug List (UPDL)",
-        subtitle: "Single PBM (Gainwell Technologies) covering ALL FFS &amp; 7 Managed Care Plans • Eff. 10/01/2026",
+        subtitle: "Single PBM (Gainwell Technologies) covering ALL FFS &amp; 7 Managed Care Plans • Q1 2027 UPDL Eff. 01/01/2027",
         pdlUrl: "https://medicaid.ohio.gov/stakeholders-and-partners/phm/unified-pdl",
         pdlLabel: "ODM UPDL & Gainwell SPBM",
         quickCards: [
           { title: "Single PBM (Gainwell SPBM)", tone: "orange", body: "BIN: <strong>024251</strong> • Group: <em>(none)</em><br/>MCO PCN: <strong>OHRXPROD</strong> • FFS PCN: <strong>OHRXPFFS</strong>" },
-          { title: "24/7 Pharmacy Help Desk & PA", tone: "emerald", body: "Phone: <strong>1-833-491-0344</strong> (24/7)<br/>PA Portal: <strong>Agadia PAHub</strong> (eff. 04/27/2026) • Needs 12-digit Medicaid ID." },
-          { title: "UPDL Clinical Rules", tone: "amber", body: "<strong>BvG</strong> = Brand preferred over generic. <strong>Legacy Category (*)</strong>: auto-approved if paid claim in past 120 days. All 7 MCOs share 1 UPDL." }
+          { title: "24/7 Pharmacy Help Desk & PA", tone: "emerald", body: "Phone: <strong>1-833-491-0344</strong> (24/7)<br/>PA Portal: <strong>Agadia PAHub</strong> • Needs 12-digit Medicaid ID." },
+          { title: "Q1 2027 UPDL Rules (Eff. 1/1/2027)", tone: "amber", body: "<strong>Preferred Ustekinumab:</strong> <strong>Pyzchiva</strong> (brand preferred) &amp; <strong>Starjemza</strong>. <strong>BvG</strong> = Brand preferred; <strong>Legacy (*)</strong> = 120-day continuity." }
         ],
         hasOhPdsl: true
       },
       PA: {
         title: "Pennsylvania Medicaid (DHS) — Statewide Preferred Drug List",
-        subtitle: "PA Dept. of Human Services • Statewide PDL 2026 (Applies to FFS PROMISe &amp; All PA HealthChoices MCOs)",
+        subtitle: "PA Dept. of Human Services • Statewide PDL Eff. 01/04/2027 (Applies to FFS PROMISe &amp; All PA HealthChoices MCOs)",
         pdlUrl: "https://www.papdl.com/preferred-drug-list.html",
-        pdlLabel: "PAPDL.com Official Portal",
+        pdlLabel: "PAPDL.com Official Portal (Eff. 1/4/2027)",
         quickCards: [
           { title: "FFS PROMISe Billing", tone: "orange", body: "BIN: <strong>600760</strong> • PCN/Grp: <em>N/A</em><br/>Help Desk: <strong>1-800-537-8862</strong> (M–F 8–4:30)" },
-          { title: "PDL Flag Legend", tone: "emerald", body: "<strong>PA</strong> = Clinical PA • <strong>AR</strong> = Age Restriction<br/><strong>AE</strong> = Age Exemption • <strong>QL</strong> = FFS Quantity Limit" },
-          { title: "Late-2026 Diabetic Updates", tone: "amber", body: "<strong>CGMs</strong> added to Statewide PDL eff. <strong>11/02/2026</strong> (must submit NDC). <strong>Insulin Syringes &amp; Pen Needles</strong> added Nov 2026." }
+          { title: "PDL Flag Legend (Eff. 1/4/2027)", tone: "emerald", body: "<strong>PA</strong> = Clinical PA • <strong>AR</strong> = Age Restriction<br/><strong>AE</strong> = Age Exemption • <strong>QL</strong> = FFS Quantity Limit" },
+          { title: "Diabetic &amp; Statewide PDL Updates", tone: "amber", body: "<strong>CGMs</strong> (eff. 11/02/2026) &amp; <strong>Insulin Syringes / Pen Needles</strong> (Nov 2026) on Statewide PDL (valid NDC required). <a href=\"https://www.papdl.com/preferred-drug-list.html\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"underline font-bold\">PAPDL (Eff. 1/4/2027)</a>." }
         ],
         diabeticHtml: `
           <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5 text-xs text-slate-800">
-            <div class="font-bold text-amber-900 uppercase">PA Statewide PDL Diabetic Supplies &amp; CGM Rules (2026)</div>
-            <p>Effective <strong>November 2, 2026</strong>, Continuous Glucose Monitors (CGMs) and diabetic supplies on the Statewide PDL must follow PAPDL preferred status (bill with valid <strong>NDC</strong>; non-preferred requires PA via CoverMyMeds/Surescripts or MCO pharmacy services). In November 2026 (MAB 2026-11-23), DHS also added <strong>Insulin Syringes &amp; Pen Needles</strong> to the Statewide PDL.</p>
+            <div class="font-bold text-amber-900 uppercase">PA Statewide PDL Diabetic Supplies &amp; CGM Rules (Eff. 01/04/2027 Cycle)</div>
+            <p>Continuous Glucose Monitors (CGMs, eff. Nov 2, 2026) and <strong>Insulin Syringes &amp; Pen Needles</strong> (MAB 2026-11-23) follow PA Statewide PDL preferred status (bill with valid <strong>NDC</strong>; non-preferred requires PA via CoverMyMeds/Surescripts or MCO pharmacy services). Verify latest Q1 2027 PDL updates at <a href="https://www.papdl.com/preferred-drug-list.html" target="_blank" rel="noopener noreferrer" class="text-orange-700 underline font-semibold">papdl.com/preferred-drug-list.html</a>.</p>
           </div>
           <div class="rounded-xl border border-slate-200 overflow-hidden">
-            <div class="bg-slate-50 px-3.5 py-2 border-b border-slate-200 text-xs font-bold text-slate-800">2026 Pennsylvania Medical Assistance BIN / PCN / Group Directory (Official DHS)</div>
+            <div class="bg-slate-50 px-3.5 py-2 border-b border-slate-200 text-xs font-bold text-slate-800">Pennsylvania Medical Assistance BIN / PCN / Group Directory (Official DHS)</div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="bg-slate-100 text-slate-600 uppercase text-[10px]">
@@ -6476,7 +6556,7 @@
       },
       CO: {
         title: "Colorado Medicaid (Health First Colorado / HCPF) — PDL",
-        subtitle: "Dept. of Health Care Policy &amp; Financing • Effective 10/01/2026 (V4) • PBM: MedImpact",
+        subtitle: "Dept. of Health Care Policy &amp; Financing • Q1 2027 PDL Effective 01/01/2027 • PBM: MedImpact",
         pdlUrl: "https://hcpf.colorado.gov/pharmacy-resources",
         pdlLabel: "HCPF Pharmacy Resources & Appendix P",
         quickCards: [
@@ -6529,8 +6609,11 @@
       if (meta.hasOhPdsl) {
         const items = STATES_MEDICAID_DATA.OH_PDSL || [];
         box.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+            <strong>Ohio Q1 2027 UPDL Update (Eff. 01/01/2027):</strong> Preferred ustekinumab products are <strong>Pyzchiva</strong> (<strong>brand preferred</strong>) and <strong>Starjemza</strong>.
+          </div>
           <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-            <strong>Ohio 2026 Preferred Diabetic Supply List (PDSL, Eff. 07/01/2026):</strong> Accu-Chek Guide, TrueMetrix / Relion TrueMetrix, Trueness meters &amp; strips; FreeStyle Libre 14-Day / 2 / 2 Plus / 3 / 3 Plus &amp; Dexcom G6 / G7 / G7 15-Day CGMs (OAC 5160-10-36). LifeScan OneTouch removed eff. 06/01/2025.
+            <strong>Ohio Preferred Diabetic Supply List (PDSL, Eff. 07/01/2026):</strong> Accu-Chek Guide, TrueMetrix / Relion TrueMetrix, Trueness meters &amp; strips; FreeStyle Libre 14-Day / 2 / 2 Plus / 3 / 3 Plus &amp; Dexcom G6 / G7 / G7 15-Day CGMs (OAC 5160-10-36). LifeScan OneTouch removed eff. 06/01/2025.
           </div>
           <input id="oh-pdsl-search" type="text" placeholder="Filter Ohio PDSL by product, manufacturer, category, or NDC..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-600" />
           <div id="oh-pdsl-table" class="rounded-xl border border-slate-200 overflow-hidden max-h-[460px] overflow-y-auto"></div>
@@ -6683,7 +6766,7 @@
     const STATE_DUR_GUIDES = {
       IL: {
         heading: "Illinois HFS ProDUR & POS Reject Override Guide",
-        source: "Sources: IL HFS Handbook for Pharmacies (P-208.34) • 2026 HFS PDL & Diabetic Supplies Notices",
+        source: "Sources: IL HFS Handbook for Pharmacies (P-208.34) • Q1 2027 HFS/MCO PDL (Eff. 01/01/2027) & Quantity Limits",
         filters: [
           { key: "ALL", label: "All" },
           { key: "EMERG", label: "72-Hr Grace" },
@@ -6763,7 +6846,7 @@
       },
       OH: {
         heading: "Ohio ODM / Gainwell SPBM — DUR & POS Reject Override Guide",
-        source: "Sources: Ohio Medicaid Single PBM (Gainwell) NCPDP D.0 Companion Guide • UPDL (Eff. 10/01/2026)",
+        source: "Sources: Ohio Medicaid Single PBM (Gainwell) NCPDP D.0 Companion Guide • Q1 2027 UPDL (Eff. 01/01/2027)",
         filters: [
           { key: "ALL", label: "All" },
           { key: "EMERG", label: "72-Hr (SCC 99)" },
@@ -6847,7 +6930,7 @@
       },
       PA: {
         heading: "Pennsylvania DHS PROMISe / HealthChoices — DUR & POS Reject Guide",
-        source: "Sources: PA DHS PROMISe NCPDP D.0 Companion Guide • 2026 Statewide PDL & MAB 2026-11-23",
+        source: "Sources: PA DHS PROMISe NCPDP D.0 Companion Guide • Statewide PDL (Eff. 01/04/2027) & MAB 2026-11-23",
         filters: [
           { key: "ALL", label: "All" },
           { key: "EMERG", label: "Emergency / Temp" },
@@ -6919,7 +7002,7 @@
       },
       CO: {
         heading: "Health First Colorado (MedImpact) — DUR & POS Reject Override Guide",
-        source: "Sources: HCPF Pharmacy Billing Manual • MedImpact PDL V4 (Eff. 10/01/2026) & Appendix P",
+        source: "Sources: HCPF Pharmacy Billing Manual • MedImpact Q1 2027 PDL (Eff. 01/01/2027) & Appendix P",
         filters: [
           { key: "ALL", label: "All" },
           { key: "EMERG", label: "72-Hr / ER" },
@@ -8068,7 +8151,7 @@
     // ==================== TAB 7: VACCINES (CDC 2026) ====================
     const VAX_ADULT_TABLE = [
       { name: "Influenza (2026–27 Trivalent)", c1: ["routine", "1 dose annually (IIV3, ccIIV3, RIV3, or LAIV3)"], c2: ["routine", "1 dose annually (LAIV3 thru 49)"], c3: ["routine", "1 dose annually (IIV3, ccIIV3, RIV3)"], c4: ["routine", "1 dose annually — HD-IIV3, RIV3, or aIIV3 preferred"], note: "Egg allergy needs no special precautions. Solid organ transplant 18–64 yrs: HD-IIV3 or aIIV3 acceptable. Single-dose thimerosal-free formulations." },
-      { name: "COVID-19 (Updated)", c1: ["routine", "1+ dose updated formulation"], c2: ["routine", "1+ dose updated formulation"], c3: ["routine", "1+ dose updated formulation"], c4: ["routine", "2 doses updated (6 mos apart; min 2 mos)"], note: "Moderately/severely immunocompromised: initial multi-dose series if unvaccinated + 2nd dose 6 mos later (min 2 mos) & additional doses via SCDM." },
+      { name: "COVID-19 (2026–2027 Updated)", c1: ["routine", "1+ dose updated formulation"], c2: ["routine", "1+ dose updated formulation"], c3: ["routine", "1+ dose updated formulation"], c4: ["routine", "2 doses updated (6 mos apart; min 2 mos)"], note: "NYRx Standing Orders (Rev. 12/08/2026): Nuvaxovid (12+), Spikevax (2+), mNEXSPIKE (12+), Comirnaty (5+). Moderately/severely immunocompromised: additional doses via SCDM." },
       { name: "RSV (Arexvy / Abrysvo / mResvia)", c1: ["risk", "Seasonal maternal Abrysvo (32–36 wks gestation)"], c2: ["risk", "Seasonal maternal Abrysvo (32–36 wks gestation)"], c3: ["risk", "1 dose if increased risk (50–74 yrs)"], c4: ["routine", "All ≥75 yrs: 1 dose (50–74 yrs if increased risk)"], note: "NOT an annual vaccine — single dose only. Administer Aug–Oct before RSV season if possible (maternal Abrysvo Sept–Jan)." },
       { name: "Pneumococcal (PCV20 / PCV21 / PCV15)", c1: ["risk", "PCV20/PCV21 (or PCV15+PPSV23) if risk factor"], c2: ["risk", "PCV20/PCV21 (or PCV15+PPSV23) if risk factor"], c3: ["routine", "1 dose PCV20 or PCV21 (or PCV15+PPSV23) ≥50 yrs"], c4: ["routine", "1 dose PCV20 or PCV21 if PCV-naive (SCDM if PCV13+PPSV23 at ≥65)"], note: "Routine age lowered to ≥50 yrs. PCV20 or PCV21 (Capvaxive) completes series. If PCV15 used, give PPSV23 ≥1 yr later (min 8 wks if immunocompromised/CSF leak/cochlear implant)." },
       { name: "Zoster Recombinant (RZV / Shingrix)", c1: ["risk", "2 doses if immunocompromised (≥19 yrs)"], c2: ["risk", "2 doses if immunocompromised (≥19 yrs)"], c3: ["routine", "2 doses (2–6 mos apart)"], c4: ["routine", "2 doses (2–6 mos apart)"], note: "Give regardless of prior shingles or prior Zostavax. Immunocompromised may use 1–2 mo interval." },
@@ -8081,7 +8164,7 @@
       { name: "Meningococcal ACWY (Menveo / MenQuadfi)", c1: ["risk", "1 or 2 doses if risk (asplenia, HIV, complement def., travel)"], c2: ["risk", "1 or 2 doses if risk"], c3: ["risk", "1 or 2 doses if risk"], c4: ["risk", "1 or 2 doses if risk"], note: "Booster q5y if ongoing risk. Pentavalent MenABCWY (Penbraya, Penmenvy) may be used when both MenACWY and MenB are indicated at same visit." },
       { name: "Meningococcal B (Bexsero / Trumenba)", c1: ["scdm", "SCDM 19–23 yrs; routine if asplenia/complement def."], c2: ["risk", "2 or 3 doses if asplenia, complement inhibitor, lab"], c3: ["risk", "2 or 3 doses if risk"], c4: ["risk", "2 or 3 doses if risk"], note: "Products are NOT interchangeable — complete series with same brand (or matched pentavalent MenABCWY)." },
       { name: "Hib", c1: ["risk", "1 dose (asplenia) or 3 doses (HSCT)"], c2: ["risk", "1 dose (asplenia) or 3 doses (HSCT)"], c3: ["risk", "1 dose (asplenia) or 3 doses (HSCT)"], c4: ["risk", "1 dose (asplenia) or 3 doses (HSCT)"], note: "Give ≥14 days prior to elective splenectomy." },
-      { name: "Mpox (JYNNEOS)", c1: ["risk", "2 doses (4 wks apart) if risk factor"], c2: ["risk", "2 doses (4 wks apart) if risk factor"], c3: ["risk", "2 doses (4 wks apart) if risk factor"], c4: ["risk", "2 doses (4 wks apart) if risk factor"], note: "Non-replicating live vaccine; safe in immunocompromised/HIV." }
+      { name: "Mpox (Jynneos — 18+)", c1: ["risk", "2 doses (4 wks apart) if risk factor"], c2: ["risk", "2 doses (4 wks apart) if risk factor"], c3: ["risk", "2 doses (4 wks apart) if risk factor"], c4: ["risk", "2 doses (4 wks apart) if risk factor"], note: "NYRx Standing Orders (Rev. 12/08/2026): Jynneos authorized 18+. Non-replicating live vaccine; safe in immunocompromised/HIV." }
     ];
 
     const VAX_CHILD_TABLE = [
@@ -8093,8 +8176,8 @@
       ["Pneumococcal (PCV15 / PCV20)", "2, 4, 6, 12–15 mos (4-dose series).", "High-risk children 2–18 yrs may need supplemental PCV20 or PPSV23 — check PneumoRecs."],
       ["Inactivated Polio (IPV)", "2, 4, 6–18 mos, 4–6 yrs.", "Final dose must be on or after age 4 yrs and ≥6 mos after previous dose."],
       ["Influenza (2026–27 Trivalent)", "Annual starting at 6 mos (IIV3/ccIIV3; LAIV3 if healthy ≥2 yrs).", "Children 6 mos–8 yrs need 2 doses (≥4 wks apart) if <2 prior lifetime flu doses."],
-      ["COVID-19 (Updated)", "≥6 mos (doses vary by age, prior history & immunocompromise).", "Follow current CDC/AAP age-specific product table."],
-      ["MMR & Varicella (Live)", "Dose 1: 12–15 mos; Dose 2: 4–6 yrs.", "Infants 6–11 mos traveling internationally: give 1 early MMR (does not count toward routine 2 doses)."],
+      ["COVID-19 (2026–2027 Updated)", "≥6 mos (doses vary by age, prior history & immunocompromise).", "NYRx Standing Orders (Rev. 12/08/2026): Spikevax (2+), Comirnaty (5+), Nuvaxovid (12+), mNEXSPIKE (12+)."],
+      ["MMR & Varicella (Live)", "Dose 1: 12–15 mos; Dose 2: 4–6 yrs.", "AAP Measles Outbreak Guidance: Give early MMR Dose 0 (6–11 mos; does not count toward routine 2 doses) and/or early Dose 2 (≥28 days after Dose 1) for children living in or traveling to U.S. measles outbreak areas or traveling internationally."],
       ["Hepatitis A (HepA)", "2 doses between 12–23 mos (≥6 mos apart).", "Catch-up for all unvaccinated children/adolescents 2–18 yrs."],
       ["HPV (Gardasil 9)", "Routine at 11–12 yrs (may start at 9 yrs).", "2 doses (6–12 mos apart) if started <15 yrs; 3 doses (0, 1–2, 6 mos) if started ≥15 yrs or immunocompromised."],
       ["Meningococcal (MenACWY / MenB)", "MenACWY: 11–12 yrs + booster at 16 yrs. MenB: SCDM at 16–18 yrs.", "Pentavalent MenABCWY (Penbraya, Penmenvy) may be used at age ≥10 yrs when both MenACWY and MenB are indicated same visit."]
@@ -9360,7 +9443,8 @@
       nsaid: ["ibuprofen", "naproxen", "meloxicam", "celecoxib", "diclofenac", "ketorolac", "indomethacin", "aspirin"],
       colchicine: ["colchicine"],
       inducer: ["rifampin", "rifabutin", "carbamazepine", "phenytoin", "phenobarbital", "primidone", "st john", "oxcarbazepine", "topiramate"],
-      chc: ["ethinyl estradiol", "norethindrone", "norgestimate", "levonorgestrel", "drospirenone", "yaz", "yasmin", "lo loestrin", "nuvaring", "xulane", "sprintec"]
+      chc: ["ethinyl estradiol", "norethindrone", "norgestimate", "levonorgestrel", "drospirenone", "yaz", "yasmin", "lo loestrin", "nuvaring", "xulane", "sprintec"],
+      glp1: ["semaglutide", "ozempic", "wegovy", "rybelsus", "glemway", "cagrilintide", "tirzepatide", "mounjaro", "zepbound", "foundayo", "orforglipron", "dulaglutide", "trulicity", "liraglutide", "victoza", "saxenda", "exenatide", "bydureon"]
     };
 
     const IX_RULES = [
@@ -9554,6 +9638,15 @@
             if (hit) found.push({ pair: `${d1} + ${d2}`, ...rule });
           });
         }
+      }
+      const glp1Hits = ixDrugs.filter((d) => matchGroup(d, "glp1"));
+      if (glp1Hits.length) {
+        found.push({
+          pair: glp1Hits.join(", "),
+          sev: "FDA SAFETY ALERT",
+          title: "GLP-1 RA Class Warning — Rare NAION (Nov 9, 2026 FDA DSC)",
+          desc: "Class-wide Warnings & Precautions update across all GLP-1 receptor agonists for rare non-arteritic anterior ischemic optic neuropathy (NAION — acute, painless monocular vision loss). Counsel on urgent ophthalmology referral and consider discontinuing if sudden vision loss occurs; also monitor oral co-medications affected by delayed gastric emptying."
+        });
       }
 
       if (found.length) {
